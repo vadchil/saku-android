@@ -1,0 +1,2 @@
+-keep class id.saku.tunai.SakuPlugin { *; }
+-keep class id.saku.tunai.Request { *; }

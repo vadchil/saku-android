@@ -1,0 +1,107 @@
+<p align="center">
+  <img src="www/icon-192.png" width="88" alt="Ikon Saku">
+</p>
+<h1 align="center">Saku</h1>
+<p align="center"><strong>Anggaran uang tunai untuk Android</strong><br>
+Bagi uang ke beberapa pos, catat setiap belanja, lalu cocokkan dengan isi dompet.</p>
+<p align="center"><strong>Android 7+</strong> &nbsp; · &nbsp; Rust &amp; Tauri 2 &nbsp; · &nbsp; Kotlin &nbsp; · &nbsp; <a href="LICENSE">MIT</a></p>
+<p align="center">
+  <a href="#tampilan">Tampilan</a> ·
+  <a href="#mulai-mencatat">Cara pakai</a> ·
+  <a href="#build-android">Build Android</a> ·
+  <a href="FIREBASE.md">Firebase</a> ·
+  <a href="CONTRIBUTING.md">Kontribusi</a>
+</p>
+
+Saku bisa dipakai **tanpa akun dan tanpa internet**. Misalnya, kamu punya Rp350.000. Bagi Rp200.000 untuk kebutuhan utama dan Rp150.000 untuk jajan. Setelah membeli camilan Rp10.000 dan menyisihkan Rp50.000 dari pos Jajan ke tabungan Sepatu, sisa Jajan menjadi Rp90.000. Uang tunai yang masih kamu pegang tetap Rp340.000 karena tabungan masih ada di dompet.
+
+## Tampilan
+
+| Ringkasan | Catat pengeluaran | Kalender |
+| :---: | :---: | :---: |
+| ![Saldo tunai dan sisa anggaran tiap pos](docs/screenshots/ringkasan.png) | ![Formulir nominal dan pilihan pos](docs/screenshots/catat.png) | ![Warna kalender mengikuti besar belanja harian](docs/screenshots/kalender.png) |
+
+| Riwayat | Laporan bulanan | Rekap untuk dibagikan |
+| :---: | :---: | :---: |
+| ![Riwayat belanja dan perpindahan saldo](docs/screenshots/riwayat.png) | ![Pola pengeluaran dan persentase tiap pos](docs/screenshots/laporan.png) | ![Pratinjau kartu rekap tanpa nominal](docs/screenshots/rekap.png) |
+
+Enam tangkapan layar dari emulator Android dengan data contoh. Tombol **Insight AI** di layar laporan hanya tersedia pada build dengan Firebase.
+
+## Mulai mencatat
+
+1. Pilih **Lanjut sebagai tamu**. Bagi saldo awal ke Kebutuhan Pokok, Sekunder, dan Tersier. Pos bisa diganti nama, dihapus jika belum digunakan, atau diarsipkan setelah saldonya dipindahkan.
+2. Ketuk **Catat pengeluaran**. Pilih nominal dan pos. Jika lupa mencatat kemarin, pilih tanggalnya lewat **Kalender**.
+3. Buat **Target tabungan** dengan saldo awal nol. Gunakan **Sisihkan uang** untuk memindahkan saldo antarpos. Pemindahan ini tidak dihitung sebagai belanja.
+4. Saat menghitung uang fisik, pilih **Cek dompet** dan periksa rincian selisih sebelum menyimpan koreksi. Sertakan uang yang kamu sisihkan jika masih ada di dompet.
+5. Buka **Laporan** untuk melihat pola belanja dan memilih kartu rekap. Periksa pratinjau sebelum berbagi. Nominal, nama pos, dan catatan transaksi tidak ditampilkan pada kartu.
+
+**Supaya tidak lupa** · Aktifkan pengingat harian dari ikon lonceng. Pasang widget 4 × 2 lewat Pengaturan untuk membuka Catat, Cek dompet, atau Kalender langsung dari layar awal. Widget menampilkan jumlah transaksi keluar hari ini tanpa nominal.
+
+## Di mana data disimpan?
+
+| | Tamu | Masuk dengan email atau Google |
+| --- | --- | --- |
+| Buku kas | Di perangkat | Salinan lokal per akun dan Cloud Firestore |
+| Tanpa internet | Sejak pertama dibuka | Setelah masuk pertama kali dan buku tersedia |
+| Ganti perangkat | Ekspor dan pulihkan JSON | Masuk ke akun yang sama |
+| Saat perubahan bertabrakan | Tidak berlaku | Perubahan berbeda digabung. Konflik perlu ditinjau |
+
+Saat akun masih kosong, pilih **Salin buku tamu ke akun** atau **Buat buku baru**. Salinan tamu asli tetap di HP dan bisa dibuka kembali setelah keluar. Jika akun sudah punya buku, Saku mengambilnya otomatis. Periksa status lewat **Pengaturan → Akun**. Android bisa menunda pengiriman di latar belakang. Setelah penghentian paksa, buka kembali Saku.
+
+> **Sebelum mencopot aplikasi atau berpindah HP**, simpan cadangan dari **Pengaturan → Cadangkan atau pulihkan**. File JSON tidak terenkripsi. Pemulihan mengganti buku yang aktif dan dapat tersinkron ke perangkat lain. Simpan cadangan secara pribadi.
+
+[Privasi dan keamanan](SECURITY.md) · [Panduan akun, sinkronisasi, dan AI](FIREBASE.md)
+
+## Build Android
+
+Saku menggunakan **Rust + Tauri 2**, antarmuka HTML, CSS, dan JavaScript, serta Kotlin untuk integrasi Android. Kode sumber ini bisa dibangun tanpa proyek Firebase, server, atau kunci milik pengelola.
+
+### Persiapan Windows
+
+- [Prasyarat Tauri untuk Windows dan Android](https://v2.tauri.app/start/prerequisites/) termasuk Microsoft C++ Build Tools, Windows SDK, dan Rust stable melalui rustup.
+- Node.js 22 atau 24 dengan npm, JDK 21 dengan `JAVA_HOME`, dan Android SDK Platform 37.
+- Android SDK Platform-Tools, Build-Tools 36.0.0 dan NDK 28.2.13676358. Atur `ANDROID_HOME` dan `NDK_HOME` bila lokasinya berbeda dari bawaan Android Studio.
+- Android 7.0 (API 24) atau lebih baru dengan Android System WebView yang mutakhir untuk menjalankan aplikasi.
+
+Dari PowerShell di folder hasil clone, pasang target Android dan bangun APK universal. Build pertama memerlukan koneksi untuk mengunduh dependensi.
+
+```powershell
+. .\environment.ps1
+rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+.\build.ps1
+```
+
+Skrip memasang dependensi dari lockfile, menjalankan tes, membangun, lalu menandatangani **`Saku.apk`** di folder proyek. Kunci untuk build pertamamu dibuat di luar repositori, di `%LOCALAPPDATA%\Saku-AndroidSigning`. Simpan kunci beserta sarana pemulihannya dengan aman. Pembaruan aplikasi memerlukan sertifikat yang sama.
+
+Untuk memeriksa build tanpa membuat atau memakai kunci penandatanganan, jalankan `.\build.ps1 -Unsigned`. APK tanpa tanda tangan belum bisa dipasang. Kode Android khusus sudah ada di `src-tauri/gen/android`. Jangan membuat ulang folder ini dengan `tauri android init`.
+
+### Firebase opsional
+
+Tanpa `google-services.json`, build lokal tidak meminta izin internet. Untuk mengaktifkan akun, sinkronisasi, dan Insight AI, gunakan **proyek Firebase milikmu sendiri** dan ikuti [FIREBASE.md](FIREBASE.md). Statistik lokal tetap tersedia tanpa AI. Pengiriman statistik ke layanan AI memerlukan persetujuan terpisah.
+
+## Struktur proyek
+
+| Lokasi | Isi |
+| --- | --- |
+| [www](www) | Antarmuka, perhitungan anggaran, kalender, rekap, penggabungan perubahan |
+| [src-tauri/src](src-tauri/src) | Validasi Rust, penyimpanan buku tamu, komunikasi dengan Android |
+| [app/src](src-tauri/gen/android/app/src) | Kotlin untuk widget, pengingat, penyimpanan per akun dan varian lokal atau Firebase |
+| [firestore.rules](firestore.rules) | Aturan akses buku per pengguna |
+| [tests](tests) | Pengujian anggaran, privasi rekap dan sinkronisasi |
+
+## Pengujian dan kontribusi
+
+```powershell
+npm.cmd ci
+npm.cmd test
+cargo test --locked --manifest-path src-tauri/Cargo.toml --lib
+npm.cmd run check:public
+```
+
+Baca [panduan kontribusi](CONTRIBUTING.md) untuk cara menguji mode pesawat, mengambil screenshot dengan data contoh, dan memeriksa isi commit. Untuk masalah yang menyangkut data pribadi, ikuti [panduan keamanan](SECURITY.md).
+
+## Lisensi dan atribusi
+
+Kode Saku menggunakan [Lisensi MIT](LICENSE). Saat mendistribusikan ulang, sertakan pemberitahuan hak cipta dan teks lisensinya.
+
+Font DM Sans disertakan dengan [SIL Open Font License 1.1](www/OFL.txt). Dependensi pihak ketiga mengikuti lisensinya masing-masing.

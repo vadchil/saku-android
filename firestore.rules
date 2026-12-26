@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function validPiece(d) {
+      return d.revision is string && d.revision.matches('[0-9a-f-]{36}')
+        && d.chunk is bytes && d.chunk.size() > 0 && d.chunk.size() <= 700000;
+    }
+    match /users/{uid}/books/main {
+      allow get: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['format','revision','chunk','count','updatedAt'])
+        && validPiece(request.resource.data)
+        && request.resource.data.format == 1
+        && request.resource.data.count is int
+        && request.resource.data.count >= 1 && request.resource.data.count <= 10
+        && request.resource.data.updatedAt == request.time;
+      match /parts/{part} {
+        allow get: if owner(uid) && part.matches('[1-9]');
+        allow create, update: if owner(uid) && part.matches('[1-9]')
+          && request.resource.data.keys().hasOnly(['revision','chunk'])
+          && validPiece(request.resource.data)
+          && request.resource.data.revision == getAfter(/databases/$(database)/documents/users/$(uid)/books/main).data.revision;
+        allow delete: if owner(uid) && part.matches('[1-9]');
+      }
+    }
+  }
+}

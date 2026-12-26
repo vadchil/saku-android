@@ -1,0 +1,114 @@
+'use strict';
+const $=s=>document.querySelector(s), main=$('main'), dialog=$('dialog');
+const paths={
+ prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',share:'M12 3v12m-5-7 5-5 5 5M4 12v8h16v-8',person:'M17 8a5 5 0 1 1-10 0 5 5 0 0 1 10 0M3 22a9 7 0 0 1 18 0',
+ other:'M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v5H4zM14 17h6m-3-3v6',
+ bell:'M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3ZM10 21h4',
+ home:'M3 9 12 2l9 7v11a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z',
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ history:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2',
+ report:'M4 19v-5m8 5V4m8 15V9',
+ calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18',
+ settings:'M9 4l1-2h4l1 2 2 1 2-.2 2.2 3.6L20 10v4l1.2 1.6-2.2 3.6-2-.2-2 1-1 2h-4l-1-2-2-1-2 .2-2.2-3.6L4 14v-4L2.8 8.4 5 4.8 7 5z M15.4 12a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 0 1 6.8 0',
+ wallet:'M20 8H5a2.5 2.5 0 0 1 0-5h13v5M2.5 5.5V18A2.5 2.5 0 0 0 5 20.5h15V8M21 12h-4a2.5 2.5 0 0 0 0 5h4Z',
+ eye:'M2 12q10-16 20 0-10 16-20 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ hide:'M3 3l18 18M9 5q7-2 13 7l-3 4M5 8l-3 4q6 9 14 6m-6-8a3 3 0 0 0 4 4',
+ plus:'M12 4v16M4 12h16',close:'M6 6l12 12M6 18 18 6',
+ basket:'M2 10h20l-2.4 10H4.4ZM6 10l4-7m8 7-4-7M9 14v2.5m6-2.5v2.5',
+ coffee:'M3 9h14v6q0 5-5 5H8q-5 0-5-5ZM17 10h2a3 3 0 0 1 0 6h-2M6 3v2m4-2v2m4-2v2',
+ pig:'M5 9q4-6 10-3l4-2v5l2 2h1v5h-2l-3 3v2h-3v-2H9v2H6v-4Q1 15 5 9M4 12Q1 12 2 9M10 9h3m4 3h.01',
+ bus:'M5 18h14V5Q19 2 12 2T5 5ZM5 12h14M8 15h.2m7.8 0h.2M7 19v2m10-2v2',
+ heart:'M12 21 3 12C-2 4 8-1 12 7 16-1 26 4 21 12Z',
+ bag:'M4 8h16l1 13H3ZM9 10V6a3 3 0 0 1 6 0v4',
+ book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+ move:'M3 7h17l-4-4M21 17H4l4 4',check:'M4 12l5 5L20 6',
+ cash:'M3 6h18v12H3ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6 12h.1m11.9 0h.1'
+};
+const ico=(k,n=20)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const today=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const dateStr=(d,full=false)=>new Date(d+'T12:00').toLocaleDateString('id-ID',{day:'numeric',month:full?'long':'short',year:'numeric',weekday:full?'long':undefined});
+const num=n=>n.toLocaleString('id-ID'),rp=n=>'Rp'+num(n);
+let page='home',month=today().slice(0,7),filter='all',potFilter=0,hidden=false,cache=null,state,view,timer;
+const show=n=>hidden?'••••••':rp(n);
+const colors={basket:['#dff5e9','#127651','#38b483'],coffee:['#fff0da','#b45b17','#f3a34b'],pig:['#ede7fc','#7554b8','#a080df'],bus:['#e0effd','#276db1','#5599d2'],heart:['#ffe7eb','#af4663','#e28796']};
+const palette=p=>{let [bg,fg,a]=colors[p.icon]||colors.bus;return `--bg:${bg};--fg:${fg};--accent:${a}`};
+const badge=p=>`<span style="${palette(p)}" class="badge">${ico(p.icon,24)}</span>`;
+const btn=(action,label,cls='btn',icon='')=>`<button type="button" class="${cls}" data-do="${action}">${icon?ico(icon):''}${label}</button>`;
+const ib=(action,title,ic)=>`<button type="button" class="icon" aria-label="${title}" title="${title}" data-do="${action}">${ico(ic,21)}</button>`;
+const option=(v,t,x)=>`<option value="${v}" ${v===x?'selected':''}>${esc(t)}</option>`;
+const choices=(id,skip)=>view.pots.filter(p=>p.id!==skip).map(p=>option(p.id,p.name+' · '+show(p.left),id)).join('');
+function toast(msg){clearTimeout(timer);$('#toast').textContent=msg;$('#toast').className='show';timer=setTimeout(()=>$('#toast').className='',3200)}
+let busy=false;
+async function save(next,msg,reset=false){
+ if(busy)return;
+ busy=true;
+ const submit=$('form [type=submit]');
+ if(submit)submit.disabled=true;
+ try{
+  ledger(next);
+  const data=await writeBook(next,cache,'',reset);
+  cache=data;state=next;dialog.close();render();refreshWidget();toast(msg);return true;
+ }catch(e){failure(e)}
+ finally{busy=false;if(submit)submit.disabled=false}
+}
+function txList(events){
+ return events.map(e=>{
+ let p=view.get(e.id),opening=e.type==='start',moving=e.type==='move',expense=e.type==='out';
+ let heading=opening?'Saldo awal':e.note||(moving?'Pindah saldo':expense?'Pengeluaran':'Uang masuk');
+ let desc=p.name+(moving?' ke '+view.get(e.to).name:'');
+ let when=e.date===today()?'Hari ini':dateStr(e.date);
+ return `<button class="tx" data-do="${opening?'pot:'+e.id:'detail:'+e.i}">${badge(moving?{icon:'move'}:p)}<span class="rest"><strong>${esc(heading)}</strong><small>${esc(desc)} · ${when}</small></span><strong class="nums ${moving?'':expense?'out':'in'}">${moving?'':expense?'−':'+'}${show(e.n)}</strong></button>`
+ }).join('')||'<div class="empty">Belum ada transaksi di sini.</div>';
+}
+function events(){
+ return [...state.entries.map((e,i)=>({...e,i})).reverse(),...state.pots.filter(p=>p.start).map(p=>({type:'start',id:p.id,n:p.start,date:p.date||state.day}))].sort((a,b)=>b.date.localeCompare(a.date))
+}
+function pos(p){
+ const g=goalInfo(p);
+ if(g.goal)return `<button class="pos" style="${palette(p)}" data-do="pot:${p.id}">
+ <span class="row">${badge(p)}<span class="rest"><strong>${esc(p.name)}</strong><small>Target ${show(g.goal)}</small></span><span class="right"><strong class="price nums">${show(p.left)}</strong><small>terkumpul</small></span></span>
+ <span class="track line"><span class="fill" style="width:${g.percent}%"></span></span>
+ <span class="split muted"><span>${g.missing?'Kurang '+show(g.missing):'Target tercapai'}</span><b>${g.percent}%</b></span></button>`;
+ let total=p.left+p.spent,percent=total?Math.round(p.left*100/total):0;
+ return `<button class="pos" style="${palette(p)}" data-do="pot:${p.id}">
+ <span class="row">${badge(p)}<span class="rest"><strong>${esc(p.name)}</strong><small>Anggaran ${show(total)}</small></span><span class="right"><strong class="price nums">${show(p.left)}</strong><small>tersisa</small></span></span>
+ <span class="track line"><span class="fill" style="width:${percent}%"></span></span>
+ <span class="split muted"><span>${total?'Terpakai '+show(p.spent):''}</span><b style="color:${percent<=20?'var(--red)':'var(--fg)'}">${percent?percent+'% tersisa':p.left?'&lt;1% tersisa':total?'Habis':'Belum diisi'}</b></span></button>`;
+}
+function dashboard(){
+ const current=statsFor(state,today().slice(0,7),today());
+ const amount=current.daysOut[Number(today().slice(-2))];
+return `<section class="hero"><div class="land" aria-hidden="true"><i class="orb"></i><i class="cloud"></i><i class="starlight"></i><i class="ridge"></i></div><div class="heroLabel">${ico('wallet',22)} Sisa uang tunai<button data-do="eye" aria-label="${hidden?'Tampilkan':'Sembunyikan'} saldo">${ico(hidden?'hide':'eye')}</button></div>
+<h1>${show(view.total)}</h1><button class="daily" data-do="today"><span>Keluar hari ini <b>${show(amount)}</b></span><span>Bulan ini <b>${show(current.out)}</b></span></button><div class="heroActions">${btn('out','Catat pengeluaran','btn','plus')}${btn('in','Tambah uang','btn alt','cash')}</div></section>
+${signedIn()?'<button id="syncNotice" data-do="account" hidden></button>':''}<div class="grid"><section><div class="split sectionTitle"><h2>Pos anggaran</h2>${btn('add','Tambah pos','link','plus')}</div>
+${view.pots.map(pos).join('')}<div class="actions budgetActions">${view.pots.length>1?btn('move','Pindah saldo','move','move'):''}${btn('goal','Target tabungan','move','pig')}</div></section>
+<section class="activity"><div class="storyCta">${badge({icon:"report"})}<div class="rest"><h3>Jejak bulan ini</h3></div>${btn('storyNow','Rekap','link')}</div><div class="split sectionTitle"><h2>Aktivitas terbaru</h2>${btn('history','Lihat semua','link')}</div><div class="panel">${txList(events().slice(0,4))}</div>
+<div class="split callout"><div><h3>Saldo sudah cocok?</h3></div>${btn('check','Cek dompet')}</div></section></div>
+<footer>${signedIn()?'<span data-sync></span>':'Tersimpan di perangkat ini.'} ${btn('backups','Cadangan data','link')}</footer>`;
+}
+function historyPage(){
+ let list=events().filter(e=>(filter==='all'||filter===e.type||filter==='in'&&e.type==='start')&&(!potFilter||e.id===potFilter||e.to===potFilter));
+ return `<div class="split top"><h1>Riwayat</h1>${btn('out','Catat','btn','plus')}</div>
+ <div class="split filters"><div class="chips">${[['all','Semua'],['out','Keluar'],['in','Masuk'],['move','Pindah']].map(([v,t])=>btn('filter:'+v,t,'chip '+(v===filter?'active':''))).join('')}</div>
+ <select id="filterPot" aria-label="Filter pos">${option(0,'Semua pos',potFilter)+view.all.map(p=>option(p.id,p.name,potFilter)).join('')}</select></div>
+ <div class="panel">${txList(list)}</div>`
+}
+function report(){
+ const list=state.entries.filter(e=>e.date.startsWith(month)&&e.type!=='move');
+ const sum=(t,id)=>list.filter(e=>e.type===t&&(!id||id===e.id)).reduce((a,e)=>a+e.n,0);
+ const out=sum('out');
+ return `<div class="split filters"><h1>Laporan</h1><input aria-label="Bulan laporan" id="month" type="month" max="${today().slice(0,7)}" value="${month}"></div>
+ <div class="summary"><div class="panel"><span class="muted">Uang masuk</span><b class="in">${show(sum('in'))}</b></div><div class="panel"><span class="muted">Pengeluaran</span><b>${show(out)}</b></div></div>
+ ${insightBlock()}<h2 class="sectionTitle">Belanja per pos</h2><div class="panel">${view.all.map(p=>{let n=sum('out',p.id);return `<div class="item" style="${palette(p)}"><div class="row">${badge(p)}<b class="rest">${esc(p.name)}</b><b>${show(n)}</b></div><div class="track"><div class="fill" style="width:${out?n*100/out:0}%"></div></div></div>`}).join('')}</div>
+ <p class="muted info">Persentase belanja dihitung dari total pengeluaran bulan ini. Saldo awal dan perpindahan antarpos tidak dihitung. Koreksi dompet masuk sesuai jenisnya.</p>`
+}
+function render(){
+ view=ledger(state);
+ $('nav').innerHTML=[['home','Ringkasan','grid'],['calendar','Kalender','calendar'],['history','Riwayat','history'],['report','Laporan','report']].map(([k,t,i])=>btn(k,t,k===page?'active':'',i)).join('');
+ updateClock();
+ main.innerHTML=({home:dashboard,calendar:calendarPage,history:historyPage,report})[page]();
+ paintSync();
+ if($('#filterPot'))$('#filterPot').onchange=e=>{potFilter=+e.target.value;render()};
+ if($('#month'))$('#month').onchange=e=>{if(e.target.value&&e.target.value<=today().slice(0,7)){month=e.target.value;chosenDay=0}render()}
+}

@@ -1,0 +1,67 @@
+'use strict';
+const LIMIT=999999999999;
+function initial(day){
+ return {v:1,pots:[
+  {id:1,name:'Kebutuhan Pokok',icon:'basket',start:0},
+  {id:2,name:'Sekunder',icon:'coffee',start:0},
+  {id:3,name:'Tersier',icon:'bag',start:0}
+ ],entries:[],day};
+}
+function ledger(s){
+ const validDate=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+ const amount=n=>Number.isSafeInteger(n)&&n>=0&&n<=LIMIT;
+ const valid=(v,msg='Data cadangan tidak valid.')=>{if(!v)throw Error(msg)};
+ valid(s.v===1&&Array.isArray(s.entries)&&s.pots?.length>0&&validDate(s.day));
+ let map=new Map(),names=new Set();
+ for(const p of s.pots){
+  valid((p.date===undefined||validDate(p.date))&&Number.isSafeInteger(p.id)&&p.id>0&&!map.has(p.id)&&typeof p.name==='string'&&p.name.trim().length&&p.name.length<=32&&['basket','coffee','pig','bus','heart','bag','home','book','other'].includes(p.icon)&&(p.archived===undefined||typeof p.archived==="boolean")&&amount(p.start)&&(p.goal===undefined||amount(p.goal)));
+  valid(!names.has(p.name.trim().toLowerCase()),'Nama pos sudah dipakai.');
+  names.add(p.name.trim().toLowerCase());
+  map.set(p.id,{...p,left:p.start,spent:0});
+ }
+ for(const e of s.entries){
+  valid(['in','out','move'].includes(e.type)&&validDate(e.date)&&amount(e.n)&&e.n>0&&map.has(e.id)&&typeof e.note==='string'&&e.note.length<=100);
+  let p=map.get(e.id);
+  p.left+=e.type==='in'?e.n:-e.n;
+  if(e.type==='out')p.spent+=e.n;
+  if(e.type==='move'){
+   valid(map.has(e.to)&&e.to!==e.id,'Pilih pos tujuan yang berbeda.');
+   map.get(e.to).left+=e.n;
+  }
+  valid(p.left>=0,'Saldo '+p.name+' tidak cukup. Pindahkan uang dari pos lain atau periksa nominal.');
+  valid(p.left<=LIMIT&&p.spent<=LIMIT,'Nominal terlalu besar.');
+ }
+ const pots=Array.from(map.values()),total=pots.reduce((n,p)=>n+p.left,0);
+ valid(amount(total),'Total saldo terlalu besar.');
+ const active=pots.filter(p=>!p.archived);
+ valid(active.length>0,'Sisakan satu pos aktif.');
+ valid(pots.every(p=>!p.archived||p.left===0),'Pulihkan dulu pos arsip sebelum mengubah transaksi itu.');
+ return {pots:active,all:pots,total,get:id=>map.get(+id)};
+}
+function goalInfo(p){
+ const goal=p.goal||0;
+ return {goal,missing:Math.max(0,goal-p.left),percent:goal?Math.min(100,Math.floor(100*p.left/goal)):0};
+}
+function upgrade(s){ledger(s);return s}
+function removePot(source,id){
+ const current=ledger(source),p=current.get(id);
+ if(!p||p.archived||current.pots.length<2)throw Error('Sisakan satu pos aktif.');
+ if(p.left)throw Error('Pindahkan sisa uang dari pos ini dulu.');
+ const next=JSON.parse(JSON.stringify(source));
+ if(next.entries.some(e=>e.id===id||e.to===id))next.pots.find(p=>p.id===id).archived=true;
+ else next.pots=next.pots.filter(p=>p.id!==id);
+ return next;
+}
+function adjust(state,actual,id,date){
+ const view=ledger(state),diff=actual-view.total;
+ if(!diff)return;
+ if(diff>0){state.entries.push({type:'in',date,id,n:diff,note:'Selisih cek dompet'});return}
+ let rest=-diff;
+ for(let p of [view.get(id),...view.pots.filter(p=>p.id!==id)]){
+  const n=Math.min(rest,p.left);
+  if(n)state.entries.push({type:'out',date,id:p.id,n,note:'Selisih cek dompet'});
+  rest-=n;
+  if(!rest)break;
+ }
+}
+if(typeof module!=='undefined')module.exports={ledger,initial,adjust,goalInfo,upgrade,removePot};
