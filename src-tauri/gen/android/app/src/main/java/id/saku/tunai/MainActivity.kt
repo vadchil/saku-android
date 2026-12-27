@@ -11,6 +11,18 @@ import app.tauri.plugin.JSObject
 import java.util.concurrent.Executors
 
 class MainActivity : TauriActivity() {
+    val appLock by lazy { AppLock(this) }
+
+    override fun onPause() {
+        appLock.cover()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        appLock.resume()
+    }
+
     private var pending: Invoke? = null
     private var copy: String? = null
     private val io = Executors.newSingleThreadExecutor()
@@ -33,6 +45,7 @@ class MainActivity : TauriActivity() {
             insets
         }
         ViewCompat.requestApplyInsets(content)
+        appLock.initialize()
         Reminders.schedule(this)
     }
 
@@ -84,5 +97,5 @@ class MainActivity : TauriActivity() {
             } catch (_: Exception) { call.reject("File tidak bisa diproses. Periksa ukuran atau lokasi file.") }
         }
     }
-    override fun onDestroy() { io.shutdown(); super.onDestroy() }
+    override fun onDestroy() { appLock.dispose(); io.shutdown(); super.onDestroy() }
 }

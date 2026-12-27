@@ -80,6 +80,7 @@ async function writeBook(next,previous,resolve='',reset=false){
  return data
 }
 async function showBook(data,first=false){
+ if(undoRecord&&data!==cache)dismissToast();
  cache=data;state=JSON.parse(data);ledger(state);
  picking=false;opening=false;
  if(!cloudReady){cloudReady=true;await enterBook(first)}

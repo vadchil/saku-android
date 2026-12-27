@@ -14,6 +14,14 @@ Sertakan versi Saku dan Android, mode tamu atau akun, serta dampak yang terlihat
 - **Insight AI** hanya berjalan setelah pengguna menyetujui permintaan. Saku mengirim persentase pos terbesar, porsi akhir pekan, dan arah perubahan belanja. Pemrosesan oleh penyedia mengikuti ketentuan layanannya. Laporan lokal bisa dipakai tanpa AI.
 - **Cadangan** berbentuk JSON yang bisa dibaca. Simpan di tempat pribadi. Menghapus aplikasi dapat menghilangkan data yang belum dikirim. Menghapus salinan lokal tidak menghapus data di server.
 
+## Kunci aplikasi dan mode privasi
+
+Kunci aplikasi bersifat opsional dan berlaku di perangkat yang mengaktifkannya. Android menangani verifikasi PIN, pola, sandi atau biometrik. Saku menyimpan pilihan aktif atau nonaktif dan tidak menerima PIN atau data sidik jari. Siapa pun yang dapat membuka kunci perangkat juga dapat membuka Saku. Jika kunci layar dihapus, atur kembali melalui Android untuk membuka Saku.
+
+Saku menutup tampilan buku saat aktivitas dijeda dan meminta verifikasi saat dibuka kembali. Ketika kunci aplikasi aktif, jendela menggunakan `FLAG_SECURE`. Ini merupakan perlindungan antarmuka. File cadangan JSON dan data di perangkat tidak mendapatkan lapisan enkripsi tambahan dari fitur ini.
+
+Mode privasi menyamarkan nominal dan catatan pada layar aplikasi. Nama pos, persentase, tanggal, jumlah transaksi di widget, dan file yang diekspor masih dapat terlihat. Ikon mata dapat menonaktifkannya tanpa verifikasi tambahan saat aplikasi terbuka.
+
 ## Pembaruan Android
 
 APK resmi menghubungi API publik GitHub untuk mencari rilis stabil terbaru. GitHub menerima metadata koneksi seperti alamat IP. Pemeriksa tidak mengirim buku kas, akun Firebase atau token. Pengguna bisa mematikan pemeriksaan otomatis di **Pengaturan → Pembaruan**. Unduhan dan pemasangan memerlukan pilihan pengguna.

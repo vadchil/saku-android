@@ -32,12 +32,20 @@ Enam tangkapan layar dari emulator Android dengan data contoh. Tombol **Insight 
 ## Mulai mencatat
 
 1. Pilih **Lanjut sebagai tamu**. Bagi saldo awal ke Kebutuhan Pokok, Sekunder, dan Tersier. Pos bisa diganti nama, dihapus jika belum digunakan, atau diarsipkan setelah saldonya dipindahkan.
-2. Ketuk **Catat pengeluaran**. Pilih nominal dan pos. Jika lupa mencatat kemarin, pilih tanggalnya lewat **Kalender**.
+2. Ketuk **Catat cepat**. Periksa pos, lalu ketuk nominal untuk langsung menyimpan. Pilih **Nominal lain atau tambah catatan** untuk mengisi detail. Jika lupa mencatat kemarin, pilih tanggalnya lewat **Kalender**.
 3. Buat **Target tabungan** dengan saldo awal nol. Gunakan **Sisihkan uang** untuk memindahkan saldo antarpos. Pemindahan ini tidak dihitung sebagai belanja.
 4. Saat menghitung uang fisik, pilih **Cek dompet** dan periksa rincian selisih sebelum menyimpan koreksi. Sertakan uang yang kamu sisihkan jika masih ada di dompet.
 5. Buka **Laporan** untuk melihat pola belanja dan memilih kartu rekap. Periksa pratinjau sebelum berbagi. Nominal, nama pos, dan catatan transaksi tidak ditampilkan pada kartu.
 
 **Supaya tidak lupa** · Aktifkan pengingat harian dari ikon lonceng. Pasang widget 4 × 2 lewat Pengaturan untuk membuka Catat, Cek dompet, atau Kalender langsung dari layar awal. Widget menampilkan jumlah transaksi keluar hari ini tanpa nominal.
+
+## Catatan harian dan privasi
+
+- **Catat cepat** memilih pos belanja terakhir yang masih punya saldo. Nominal yang melebihi sisa pos tidak bisa dipilih. Pintasan Catat di widget membuka menu yang sama.
+- **Urungkan** tersedia selama 10 detik setelah pencatatan cepat atau penghapusan transaksi. Jika buku berubah, periksa riwayat sebelum mencatat lagi.
+- **Riwayat** bisa dicari dengan kata dalam catatan, nama pos, atau nominal tepat seperti `Rp12.000`. Tekan ikon kalender untuk menyaring tanggal awal dan akhir. Filter jenis dan pos tetap bisa dipakai bersamaan.
+- **Mode privasi** bisa diubah lewat ikon mata di Ringkasan atau **Pengaturan → Privasi dan keamanan**. Saat aktif, nominal dan catatan disamarkan. Pencarian dibatasi ke pos dan jenis, sedangkan Catat cepat membuka formulir dengan input tersamarkan.
+- **Kunci aplikasi** memakai verifikasi layar Android, termasuk biometrik bila tersedia. Aktifkan dari **Pengaturan → Privasi dan keamanan** setelah mengatur kunci layar HP. Pilihan ini berlaku di perangkat tersebut untuk akun dan buku tamu.
 
 ## Memperbarui Saku
 

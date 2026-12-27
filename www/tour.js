@@ -55,7 +55,7 @@ function resumeBook(tour){
  else {page='home';render();scrollTo(0,0);shortcut()}
 }
 const basics=[
- ['.hero [data-do="out"]','Catat pengeluaran','Setelah belanja, pilih nominal dan pos yang dipakai.'],
+ ['.hero [data-do="out"]','Catat cepat','Pilih pos, lalu ketuk nominal untuk langsung menyimpan. Salah ketuk? Pilih Urungkan.'],
  ['.pos','Atur pos','Ketuk pos untuk mengubah saldo awal atau namanya.'],
  ['[data-do="goal"]','Buat target tabungan','Tentukan target, lalu sisihkan uang dari pos lain.'],
  ['nav [data-do="calendar"]','Cek kalender','Ketuk tanggal untuk melihat atau menambah catatan belanja.'],

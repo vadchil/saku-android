@@ -29,7 +29,13 @@ class SakuPlugin(private val host: Activity) : Plugin(host) {
         val screen = host as MainActivity
         screen.runOnUiThread {
             try {
+                if (screen.appLock.locked && arg.action in setOf("export","import","email","google","share","updateInstall","lockChange","notifications","pin","allow")) {
+                    invoke.reject("Buka kunci Saku dulu.")
+                    return@runOnUiThread
+                }
                 when (arg.action) {
+                    "lockStatus" -> invoke.resolve(screen.appLock.status())
+                    "lockChange" -> screen.appLock.change(arg.payload == "true",invoke)
                     "updateStatus","updateCheck","updateAuto","updateDownload","updateInstall","updateCancel","updateToggle","updateLater",
                     "account","email","google","logout","insight","syncOpen","syncPoll","syncWrite","syncStop" -> Cloud.run(screen,arg,invoke)
                     "widget" -> { SakuWidget.sync(screen,arg.payload); invoke.resolve() }

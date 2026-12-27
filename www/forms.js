@@ -7,9 +7,36 @@ function modal(title,html,submit,onSave){
  $('form').onsubmit=e=>{e.preventDefault();try{onSave?.()}catch(err){$('form .error').textContent=err.message}};
  dialog.querySelectorAll('.money input').forEach(el=>el.addEventListener('input',()=>{let v=el.value.replace(/\D/g,'').slice(0,12);el.value=v?num(+v):''}));
 }
-const money=(label,n='',id='amount')=>`<label for="${id}">${label}</label><div class="money"><span>Rp</span><input id="${id}" required inputmode="numeric" placeholder="0" autocomplete="off" value="${n===''?'':num(n)}"></div>`;
+const money=(label,n='',id='amount')=>`<label for="${id}">${label}</label><div class="money"><span>Rp</span><input id="${id}" type="${hidden?'password':'text'}" required inputmode="numeric" placeholder="0" autocomplete="off" value="${n===''?'':num(n)}"></div>`;
 const read=(id='amount')=>Number($('#'+id).value.replaceAll('.',''));
 const clone=()=>JSON.parse(JSON.stringify(state));
+function quickExpense(){
+ if(hidden){transaction('out',Daily.quickPot(view.pots,state.entries));return}
+ let selected=Daily.quickPot(view.pots,state.entries);
+ modal('Catat cepat',`<p class="muted">Hari ini · ${dateStr(today())}</p>
+ <label for="quickPot">Ambil dari pos</label>
+ <select id="quickPot">${choices(selected)}</select>
+ <p class="quickHint">Ketuk nominal untuk langsung menyimpan.</p>
+ <div class="quickAmounts"></div>
+ ${btn('fullExpense','Nominal lain atau tambah catatan','link wide','plus')}`);
+ const renderAmounts=()=>{
+  const p=view.get(selected);
+  const amounts=[2000,5000,10000,15000,20000,50000];
+  $('.quickAmounts').innerHTML=amounts.map(n=>
+    `<button type="button" class="btn soft" data-cost="${n}" ${n>p.left?'disabled':''}>${rp(n)}</button>`).join('');
+  $('.quickHint').textContent=p.left<amounts[0]?'Pilih pos lain atau masukkan nominal lain.':'Ketuk nominal untuk langsung menyimpan.'
+ };
+ renderAmounts();
+ $('#quickPot').onchange=e=>{selected=Number(e.target.value);renderAmounts()};
+ $('[data-do="fullExpense"]').onclick=()=>transaction('out',selected);
+ $('.quickAmounts').onclick=e=>{
+  const b=e.target.closest('[data-cost]');
+  if(!b||b.disabled||busy)return;
+  const n=Number(b.dataset.cost),next=clone();
+  next.entries.push({type:'out',id:selected,n,date:today(),note:''});
+  save(next,'Pengeluaran dicatat',false,true)
+ }
+}
 function transaction(type,id,index,destination){
  if(type==='move'&&view.pots.length<2){toast('Tambahkan pos kedua dulu.');return}
  const prev=state.entries[index];
@@ -19,12 +46,12 @@ function transaction(type,id,index,destination){
  let title=move?'Pindah saldo':out?'Catat pengeluaran':'Tambah uang';
  modal(editing?'Edit transaksi':title,`
  ${money('Nominal',prev?.n)}
- <div class="chips">${[5000,10000,15000,20000,50000].map(n=>btn('quick:'+n,num(n),'chip')).join('')}</div>
+ <div class="chips" ${hidden?'hidden':''}>${[5000,10000,15000,20000,50000].map(n=>btn('quick:'+n,num(n),'chip')).join('')}</div>
  <label>${move?'Dari pos':'Pos anggaran'}</label><div id="choice"></div>
  ${move?'<label for="to">Ke pos</label><select id="to"></select>':''}
  <div class="info" id="balance"></div>
  <label for="note">Catatan <span class="muted">(opsional)</span></label>
- <input id="note" maxlength="100" placeholder="${move?'Misalnya, sisihkan untuk tabungan':out?'Misalnya, es teh':'Misalnya, uang saku'}" value="${esc(prev?.note||'')}">
+ <input id="note" type="${hidden?'password':'text'}" autocomplete="off" maxlength="100" placeholder="${move?'Misalnya, sisihkan untuk tabungan':out?'Misalnya, es teh':'Misalnya, uang saku'}" value="${esc(prev?.note||'')}">
  <label for="date">Tanggal</label><input id="date" required type="date" max="${today()}" value="${prev?.date||today()}">`,editing?'Simpan perubahan':move?'Pindahkan saldo':out?'Simpan pengeluaran':'Simpan uang masuk',()=>{
   let next=clone(),n=read();if(!n)throw Error('Isi nominal lebih dari Rp0.');
   let data={type,n,id:chosen,date:$('#date').value,note:$('#note').value.trim()};
@@ -91,16 +118,47 @@ function checkWallet(){
 }
 function detail(i){
  let e=state.entries[i];
- modal(e.type==='out'?'Pengeluaran':e.type==='in'?'Uang masuk':'Pindah saldo',`<div class="info"><h2>${rp(e.n)}</h2>${esc(view.get(e.id).name)}${e.type==='move'?' ke '+esc(view.get(e.to).name):''}<p class="muted">${dateStr(e.date,true)}</p><p>${esc(e.note)}</p></div>${btn('edit:'+i,'Edit transaksi','btn wide')}${btn('delete:'+i,'Hapus transaksi','btn danger wide')}`)
+ modal(e.type==='out'?'Pengeluaran':e.type==='in'?'Uang masuk':'Pindah saldo',`<div class="info"><h2>${rp(e.n)}</h2>${esc(view.get(e.id).name)}${e.type==='move'?' ke '+esc(view.get(e.to).name):''}<p class="muted">${dateStr(e.date,true)}</p><p>${hidden&&e.note?'Catatan disamarkan':esc(e.note)}</p></div>${btn('edit:'+i,'Edit transaksi','btn wide')}${btn('delete:'+i,'Hapus transaksi','btn danger wide')}`)
 }
 function preference(action,label,icon,extra=''){
  return btn(action,`<span class="prefIcon">${ico(icon,22)}</span><span class="rest">${label}</span>${extra?'<small>'+esc(extra)+'</small>':''}${ico('next',17)}`,'pref')
+}
+async function securitySettings(){
+ const title='Privasi dan keamanan';
+ subSettings(title,'<p class="muted">Memeriksa kunci layar…</p>');
+ const form=dialog.querySelector('form');
+ let status;
+ try{status=await device('lockStatus')}catch(e){if(form.isConnected)failure(e);return}
+ if(!form.isConnected||!dialog.open)return;
+ const active=status?.enabled===true;
+ subSettings(title,`<section class="securityBlock">
+ <h3>${ico('lock')} Kunci aplikasi</h3>
+ <p class="muted">${status?.secure?'Gunakan sidik jari atau kunci layar Android saat membuka dan kembali ke Saku.':'Atur PIN, pola, atau sandi layar di pengaturan Android terlebih dahulu.'}</p>
+ <p class="muted">Saat aktif, tangkapan layar diblokir. Semua orang yang dapat membuka kunci HP ini juga bisa membuka Saku.</p>
+ ${btn('lockToggle',active?'Nonaktifkan kunci':'Aktifkan kunci',active?'btn soft wide':'btn wide','lock')}
+ </section>
+ <section class="securityBlock"><h3>${ico(hidden?'hide':'eye')} Mode privasi</h3>
+ <p class="muted">Samarkan nominal dan catatan transaksi di layar. File cadangan tetap berisi data lengkap.</p>
+ ${btn('privacyToggle',hidden?'Tampilkan nominal':'Sembunyikan nominal','btn soft wide')}
+ </section>`);
+ const button=$('[data-do="lockToggle"]');
+ button.disabled=!status?.secure;
+ button.onclick=async()=>{
+  button.disabled=true;
+  try{
+   const result=await device('lockChange',String(!active));
+   if(!button.isConnected)return;
+   if(result?.enabled!==!active)throw Error('Kunci aplikasi belum berubah.');
+   await securitySettings()
+  }catch(err){if(button.isConnected){button.disabled=false;failure(err)}}
+ };
+ $('[data-do="privacyToggle"]').onclick=()=>{togglePrivacy();securitySettings()}
 }
 function settings(){
  modal('Pengaturan',`<div class="preferences">
  <h3>Anggaran</h3><div>${preference('managePots','Saldo awal dan pos','wallet')}${preference('reminder','Pengingat harian','bell')}</div>
  <h3>Aplikasi</h3><div>${preference('pin','Pasang widget','grid')}${preference('tutorial','Ulangi panduan','book')}${profile.enabled?preference('updates','Pembaruan','download',updater.rowText()):''}</div>
- <h3>Akun dan data</h3><div>${preference('account','Akun','person',syncText())}${preference('backups','Cadangkan atau pulihkan','history')}</div></div>`);
+ <h3>Akun dan data</h3><div>${preference('security','Privasi dan keamanan','lock')}${preference('account','Akun','person',syncText())}${preference('backups','Cadangkan atau pulihkan','history')}</div></div>`);
  device('status').then(s=>{
   const row=$('.pref[data-do="reminder"]');
   if(row)row.outerHTML=preference('reminder','Pengingat harian','bell',s.time||'Nonaktif')
@@ -131,14 +189,16 @@ document.addEventListener('click',e=>{
  let [act,value]=button.dataset.do.split(':'),id=+value;
  switch(act){
  case 'calendar':case 'home':case 'report':case 'history':case 'entries':
-  page=act==='entries'?'history':act;filter='all';potFilter=id||0;dialog.close();render();scrollTo(0,0);break;
- case 'eye':hidden=!hidden;render();break;
+  clearSearch();page=act==='entries'?'history':act;filter='all';potFilter=id||0;dialog.close();render();scrollTo(0,0);break;
+ case 'eye':togglePrivacy();break;
+ case 'security':securitySettings();break;
  case 'close':dialog.close();break;
- case 'in':case 'out':case 'move':transaction(act,id);break;
+ case 'out':if(id)transaction(act,id);else quickExpense();break;
+ case 'in':case 'move':transaction(act,id);break;
  case 'quick':$('#amount').value=num(id);$('#amount').dispatchEvent(new Event('input'));break;
  case 'detail':detail(id);break;
  case 'edit':transaction(state.entries[id].type,null,id);break;
- case 'delete':modal('Hapus transaksi?','<p>Saldo pos akan dihitung ulang tanpa transaksi '+rp(state.entries[id].n)+' ini.</p>','Ya, hapus',()=>{let next=clone();next.entries.splice(id,1);save(next,'Transaksi dihapus')});break;
+ case 'delete':modal('Hapus transaksi?','<p>Saldo pos akan dihitung ulang tanpa transaksi '+rp(state.entries[id].n)+' ini.</p>','Ya, hapus',()=>{let next=clone();next.entries.splice(id,1);save(next,'Transaksi dihapus',false,true)});break;
  case 'pot':case 'add':pot(id);break;
  case 'remove':retire(id);break;
  case 'check':checkWallet();break;

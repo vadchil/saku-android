@@ -1,6 +1,9 @@
 'use strict';
 const $=s=>document.querySelector(s), main=$('main'), dialog=$('dialog');
 const paths={
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2',
+ bolt:'M14 2 4 14h7l-1 8 10-12h-7z',
  download:'M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
  prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',share:'M12 3v12m-5-7 5-5 5 5M4 12v8h16v-8',person:'M17 8a5 5 0 1 1-10 0 5 5 0 0 1 10 0M3 22a9 7 0 0 1 18 0',
  other:'M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v5H4zM14 17h6m-3-3v6',
@@ -29,9 +32,16 @@ const ico=(k,n=20)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="n
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const today=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
 const dateStr=(d,full=false)=>new Date(d+'T12:00').toLocaleDateString('id-ID',{day:'numeric',month:full?'long':'short',year:'numeric',weekday:full?'long':undefined});
-const num=n=>n.toLocaleString('id-ID'),rp=n=>'Rp'+num(n);
+const num=n=>n.toLocaleString('id-ID'),rp=n=>hidden?'••••••':'Rp'+num(n);
 let page='home',month=today().slice(0,7),filter='all',potFilter=0,hidden=false,cache=null,state,view,timer;
-const show=n=>hidden?'••••••':rp(n);
+const show=rp;
+try{hidden=localStorage.getItem('saku.private')==='1'}catch{}
+function togglePrivacy(){
+ hidden=!hidden;
+ clearSearch();
+ try{localStorage.setItem('saku.private',hidden?'1':'0')}catch{toast('Mode ini hanya berlaku selama Saku terbuka.')}
+ render()
+}
 const colors={basket:['#dff5e9','#127651','#38b483'],coffee:['#fff0da','#b45b17','#f3a34b'],pig:['#ede7fc','#7554b8','#a080df'],bus:['#e0effd','#276db1','#5599d2'],heart:['#ffe7eb','#af4663','#e28796']};
 const palette=p=>{let [bg,fg,a]=colors[p.icon]||colors.bus;return `--bg:${bg};--fg:${fg};--accent:${a}`};
 const badge=p=>`<span style="${palette(p)}" class="badge">${ico(p.icon,24)}</span>`;
@@ -39,9 +49,36 @@ const btn=(action,label,cls='btn',icon='')=>`<button type="button" class="${cls}
 const ib=(action,title,ic)=>`<button type="button" class="icon" aria-label="${title}" title="${title}" data-do="${action}">${ico(ic,21)}</button>`;
 const option=(v,t,x)=>`<option value="${v}" ${v===x?'selected':''}>${esc(t)}</option>`;
 const choices=(id,skip)=>view.pots.filter(p=>p.id!==skip).map(p=>option(p.id,p.name+' · '+show(p.left),id)).join('');
-function toast(msg){clearTimeout(timer);$('#toast').textContent=msg;$('#toast').className='show';timer=setTimeout(()=>$('#toast').className='',3200)}
+let undoRecord=null;
+function dismissToast(){
+ clearTimeout(timer);undoRecord=null;
+ $('#toast').className='';$('#toast').replaceChildren()
+}
+function toast(msg,before){
+ dismissToast();
+ const bar=$('#toast');
+ bar.textContent=msg;
+ if(before){
+  const last={before,after:cache,owner:profile.uid||'',until:Date.now()+10000};
+  undoRecord=last;
+  const button=document.createElement('button');
+  button.type='button';button.textContent='Urungkan';
+  button.onclick=async()=>{
+   if(busy||syncBusy||changingAccount){return}
+   if(undoRecord!==last||conflict||!Daily.canUndo(last,cache,profile.uid||'',Date.now())){
+    toast('Buku sudah berubah. Periksa riwayat.');return
+   }
+   button.disabled=true;
+   await save(last.before,'Perubahan diurungkan')
+  };
+  bar.appendChild(button)
+ }
+ bar.className='show';
+ timer=setTimeout(dismissToast,before?10000:3200)
+}
 let busy=false;
-async function save(next,msg,reset=false){
+async function save(next,msg,reset=false,undoable=false){
+ const before=undoable?state:null;
  if(busy)return;
  busy=true;
  const submit=$('form [type=submit]');
@@ -49,14 +86,14 @@ async function save(next,msg,reset=false){
  try{
   ledger(next);
   const data=await writeBook(next,cache,'',reset);
-  cache=data;state=next;dialog.close();render();refreshWidget();toast(msg);return true;
+  cache=data;state=next;dialog.close();render();refreshWidget();toast(msg,before);return true;
  }catch(e){failure(e)}
  finally{busy=false;if(submit)submit.disabled=false}
 }
 function txList(events){
  return events.map(e=>{
  let p=view.get(e.id),opening=e.type==='start',moving=e.type==='move',expense=e.type==='out';
- let heading=opening?'Saldo awal':e.note||(moving?'Pindah saldo':expense?'Pengeluaran':'Uang masuk');
+ let heading=opening?'Saldo awal':(!hidden&&e.note)||(moving?'Pindah saldo':expense?'Pengeluaran':'Uang masuk');
  let desc=p.name+(moving?' ke '+view.get(e.to).name:'');
  let when=e.date===today()?'Hari ini':dateStr(e.date);
  return `<button class="tx" data-do="${opening?'pot:'+e.id:'detail:'+e.i}">${badge(moving?{icon:'move'}:p)}<span class="rest"><strong>${esc(heading)}</strong><small>${esc(desc)} · ${when}</small></span><strong class="nums ${moving?'':expense?'out':'in'}">${moving?'':expense?'−':'+'}${show(e.n)}</strong></button>`
@@ -80,20 +117,55 @@ function pos(p){
 function dashboard(){
  const current=statsFor(state,today().slice(0,7),today());
  const amount=current.daysOut[Number(today().slice(-2))];
-return `<section class="hero"><div class="land" aria-hidden="true"><i class="orb"></i><i class="cloud"></i><i class="starlight"></i><i class="ridge"></i></div><div class="heroLabel">${ico('wallet',22)} Sisa uang tunai<button data-do="eye" aria-label="${hidden?'Tampilkan':'Sembunyikan'} saldo">${ico(hidden?'hide':'eye')}</button></div>
-<h1>${show(view.total)}</h1><button class="daily" data-do="today"><span>Keluar hari ini <b>${show(amount)}</b></span><span>Bulan ini <b>${show(current.out)}</b></span></button><div class="heroActions">${btn('out','Catat pengeluaran','btn','plus')}${btn('in','Tambah uang','btn alt','cash')}</div></section>
+return `<section class="hero"><div class="land" aria-hidden="true"><i class="orb"></i><i class="cloud"></i><i class="starlight"></i><i class="ridge"></i></div><div class="heroLabel">${ico('wallet',22)} Sisa uang tunai<button data-do="eye" aria-label="${hidden?'Tampilkan':'Sembunyikan'} nominal">${ico(hidden?'hide':'eye')}</button></div>
+<h1>${show(view.total)}</h1><button class="daily" data-do="today"><span>Keluar hari ini <b>${show(amount)}</b></span><span>Bulan ini <b>${show(current.out)}</b></span></button><div class="heroActions">${btn('out','Catat cepat','btn','bolt')}${btn('in','Tambah uang','btn alt','cash')}</div></section>
 <div id="updateNotice" hidden></div>${signedIn()?'<button id="syncNotice" data-do="account" hidden></button>':''}<div class="grid"><section><div class="split sectionTitle"><h2>Pos anggaran</h2>${btn('add','Tambah pos','link','plus')}</div>
 ${view.pots.map(pos).join('')}<div class="actions budgetActions">${view.pots.length>1?btn('move','Pindah saldo','move','move'):''}${btn('goal','Target tabungan','move','pig')}</div></section>
 <section class="activity"><div class="storyCta">${badge({icon:"report"})}<div class="rest"><h3>Jejak bulan ini</h3></div>${btn('storyNow','Rekap','link')}</div><div class="split sectionTitle"><h2>Aktivitas terbaru</h2>${btn('history','Lihat semua','link')}</div><div class="panel">${txList(events().slice(0,4))}</div>
 <div class="split callout"><div><h3>Saldo sudah cocok?</h3></div>${btn('check','Cek dompet')}</div></section></div>
 <footer>${signedIn()?'<span data-sync></span>':'Tersimpan di perangkat ini.'} ${btn('backups','Cadangan data','link')}</footer>`;
 }
+let searchText='',fromDate='',toDate='';
+function clearSearch(){
+ searchText='';fromDate='';toDate=''
+}
+function refreshHistory(){
+ const box=$('#results');
+ if(!box)return;
+ const query={kind:filter,pot:potFilter,from:fromDate,to:toDate,text:searchText};
+ const invalid=fromDate&&toDate&&fromDate>toDate;
+ const list=invalid?[]:events().filter(e=>Daily.matches(e,view,query,hidden));
+ $('#resultCount').textContent=invalid?'Tanggal awal melewati tanggal akhir.':list.length+' transaksi';
+ $('#resetSearch').hidden=!(searchText||fromDate||toDate||potFilter||filter!=='all');
+ $('#range').classList.toggle('active',!!(fromDate||toDate));
+ box.innerHTML=list.length?txList(list):'<div class="empty">Tidak ada transaksi yang cocok.</div>'
+}
 function historyPage(){
- let list=events().filter(e=>(filter==='all'||filter===e.type||filter==='in'&&e.type==='start')&&(!potFilter||e.id===potFilter||e.to===potFilter));
- return `<div class="split top"><h1>Riwayat</h1>${btn('out','Catat','btn','plus')}</div>
+ return `<div class="split top"><h1>Riwayat</h1>${btn('out','Catat cepat','btn','plus')}</div>
+ <div class="historyTools">
+  <label class="findTx">${ico('search')}<input type="search" id="find" maxlength="100" autocomplete="off" aria-label="Cari transaksi" value="${esc(searchText)}" placeholder="${hidden?'Cari pos atau jenis transaksi':'Catatan, pos, atau nominal'}"></label>
+  <button type="button" id="range" aria-expanded="${!!(fromDate||toDate)}" aria-controls="rangeDates" aria-label="Filter tanggal">${ico('calendar')}</button>
+ </div>
+ <div id="rangeDates" ${fromDate||toDate?'':'hidden'}>
+  <label>Dari<input type="date" id="fromDate" max="${today()}" value="${fromDate}"></label>
+  <label>Sampai<input type="date" id="toDate" max="${today()}" value="${toDate}"></label>
+ </div>
  <div class="split filters"><div class="chips">${[['all','Semua'],['out','Keluar'],['in','Masuk'],['move','Pindah']].map(([v,t])=>btn('filter:'+v,t,'chip '+(v===filter?'active':''))).join('')}</div>
  <select id="filterPot" aria-label="Filter pos">${option(0,'Semua pos',potFilter)+view.all.map(p=>option(p.id,p.name,potFilter)).join('')}</select></div>
- <div class="panel">${txList(list)}</div>`
+ <div class="split countRow"><small id="resultCount" role="status"></small><button type="button" id="resetSearch" class="link">Atur ulang</button></div>
+ <div class="panel" id="results"></div>`
+}
+function bindHistory(){
+ $('#find').oninput=e=>{searchText=e.target.value;refreshHistory()};
+ $('#range').onclick=()=>{
+  $('#rangeDates').hidden=!$('#rangeDates').hidden;
+  $('#range').setAttribute('aria-expanded',String(!$('#rangeDates').hidden))
+ };
+ $('#fromDate').onchange=e=>{fromDate=e.target.value;refreshHistory()};
+ $('#toDate').onchange=e=>{toDate=e.target.value;refreshHistory()};
+ $('#resetSearch').onclick=()=>{filter='all';potFilter=0;clearSearch();render()};
+ $('#filterPot').onchange=e=>{potFilter=+e.target.value;refreshHistory()};
+ refreshHistory()
 }
 function report(){
  const list=state.entries.filter(e=>e.date.startsWith(month)&&e.type!=='move');
@@ -110,6 +182,6 @@ function render(){
  updateClock();
  main.innerHTML=({home:dashboard,calendar:calendarPage,history:historyPage,report})[page]();
  paintSync();updater.notice();
- if($('#filterPot'))$('#filterPot').onchange=e=>{potFilter=+e.target.value;render()};
+ if(page==='history')bindHistory();
  if($('#month'))$('#month').onchange=e=>{if(e.target.value&&e.target.value<=today().slice(0,7)){month=e.target.value;chosenDay=0}render()}
 }

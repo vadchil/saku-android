@@ -1,0 +1,32 @@
+'use strict';
+// Pure helpers are shared by the WebView and the ledger tests.
+const Daily=(()=>{
+ function quickPot(pots,entries){
+  const spending=pots.filter(p=>!p.goal);
+  const options=spending.length?spending:pots;
+  const usable=options.filter(p=>p.left>0);
+  for(let i=entries.length-1;i>=0;i--){
+   const e=entries[i];
+   if(e.type==='out'&&usable.some(p=>p.id===e.id))return e.id
+  }
+  return (usable[0]||options[0]).id
+ }
+ function matches(e,book,query,privateMode){
+  const {kind,pot,from,to,text}=query;
+  if(kind!=='all'&&kind!==e.type&&!(kind==='in'&&e.type==='start'))return false;
+  if(pot&&pot!==e.id&&pot!==e.to)return false;
+  if((from&&e.date<from)||(to&&e.date>to))return false;
+  const q=text.trim().toLowerCase();
+  if(!q)return true;
+  const digits=q.replace(/^rp\s*/,'').replace(/[.,\s]/g,'');
+  if(!privateMode&&/^\d+$/.test(digits)&&Number(digits)===e.n)return true;
+  const label={start:'saldo awal',out:'pengeluaran',in:'uang masuk',move:'pindah saldo'}[e.type];
+  const fields=[label,book.get(e.id).name,e.type==='move'?book.get(e.to).name:'',privateMode?'':e.note];
+  return fields.some(value=>value&&value.toLowerCase().includes(q))
+ }
+ function canUndo(last,current,owner,now){
+  return !!last&&last.after===current&&last.owner===owner&&now<last.until
+ }
+ return {quickPot,matches,canUndo}
+})();
+if(typeof module!=='undefined')module.exports=Daily;

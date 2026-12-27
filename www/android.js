@@ -48,7 +48,7 @@ async function shortcut(){
  try{
   const res=await device('shortcut');
   if(res.shortcut==='check')checkWallet();
-  if(res.shortcut==='out')transaction('out');
+  if(res.shortcut==='out')quickExpense();
   if(res.shortcut==='calendar')goToday();
   return !!res.shortcut;
  }catch(e){failure(e)}finally{checking=false}
