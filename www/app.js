@@ -1,6 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s), main=$('main'), dialog=$('dialog');
 const paths={
+ repeat:'M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15m-14 16-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3',
  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
  lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2',
  bolt:'M14 2 4 14h7l-1 8 10-12h-7z',
@@ -84,9 +85,10 @@ async function save(next,msg,reset=false,undoable=false){
  const submit=$('form [type=submit]');
  if(submit)submit.disabled=true;
  try{
-  ledger(next);
+  const posted=Smart.post(next,ledger(next),today());
+  if(posted)ledger(next);
   const data=await writeBook(next,cache,'',reset);
-  cache=data;state=next;dialog.close();render();refreshWidget();toast(msg,before);return true;
+  cache=data;state=next;dialog.close();render();refreshWidget();toast(posted?msg+' · Jadwal diproses':msg,before);return true;
  }catch(e){failure(e)}
  finally{busy=false;if(submit)submit.disabled=false}
 }
@@ -96,31 +98,33 @@ function txList(events){
  let heading=opening?'Saldo awal':(!hidden&&e.note)||(moving?'Pindah saldo':expense?'Pengeluaran':'Uang masuk');
  let desc=p.name+(moving?' ke '+view.get(e.to).name:'');
  let when=e.date===today()?'Hari ini':dateStr(e.date);
- return `<button class="tx" data-do="${opening?'pot:'+e.id:'detail:'+e.i}">${badge(moving?{icon:'move'}:p)}<span class="rest"><strong>${esc(heading)}</strong><small>${esc(desc)} · ${when}</small></span><strong class="nums ${moving?'':expense?'out':'in'}">${moving?'':expense?'−':'+'}${show(e.n)}</strong></button>`
+ return `<button class="tx" data-do="${opening?'pot:'+e.id:'detail:'+e.i}">${badge(moving?{icon:'move'}:p)}<span class="rest"><strong>${esc(heading)}</strong><small>${esc(desc)} · ${when}${e.auto?' · Berulang':''}</small></span><strong class="nums ${moving?'':expense?'out':'in'}">${moving?'':expense?'−':'+'}${show(e.n)}</strong></button>`
  }).join('')||'<div class="empty">Belum ada transaksi di sini.</div>';
 }
 function events(){
  return [...state.entries.map((e,i)=>({...e,i})).reverse(),...state.pots.filter(p=>p.start).map(p=>({type:'start',id:p.id,n:p.start,date:p.date||state.day}))].sort((a,b)=>b.date.localeCompare(a.date))
 }
-function pos(p){
+function pos(p,budget){
  const g=goalInfo(p);
  if(g.goal)return `<button class="pos" style="${palette(p)}" data-do="pot:${p.id}">
  <span class="row">${badge(p)}<span class="rest"><strong>${esc(p.name)}</strong><small>Target ${show(g.goal)}</small></span><span class="right"><strong class="price nums">${show(p.left)}</strong><small>terkumpul</small></span></span>
  <span class="track line"><span class="fill" style="width:${g.percent}%"></span></span>
  <span class="split muted"><span>${g.missing?'Kurang '+show(g.missing):'Target tercapai'}</span><b>${g.percent}%</b></span></button>`;
- let total=p.left+p.spent,percent=total?Math.round(p.left*100/total):0;
+ const used=budget?.used??p.spent,total=budget?.limit??(p.left+used);
+ const percent=total?Math.max(0,Math.round((total-used)*100/total)):0;
  return `<button class="pos" style="${palette(p)}" data-do="pot:${p.id}">
- <span class="row">${badge(p)}<span class="rest"><strong>${esc(p.name)}</strong><small>Anggaran ${show(total)}</small></span><span class="right"><strong class="price nums">${show(p.left)}</strong><small>tersisa</small></span></span>
+ <span class="row">${badge(p)}<span class="rest"><strong>${esc(p.name)}</strong><small>${budget?.limit?'Batas':'Anggaran'} ${show(total)}</small></span><span class="right"><strong class="price nums">${show(p.left)}</strong><small>tersisa</small></span></span>
  <span class="track line"><span class="fill" style="width:${percent}%"></span></span>
- <span class="split muted"><span>${total?'Terpakai '+show(p.spent):''}</span><b style="color:${percent<=20?'var(--red)':'var(--fg)'}">${percent?percent+'% tersisa':p.left?'&lt;1% tersisa':total?'Habis':'Belum diisi'}</b></span></button>`;
+ <span class="split muted"><span>${total?'Terpakai '+show(used):''}</span><b style="color:${percent<=20?'var(--red)':'var(--fg)'}">${used>total?'Lewat batas':percent?percent+'% tersisa':used<total?'&lt;1% tersisa':total?'Habis':'Belum diisi'}</b></span></button>`;
 }
 function dashboard(){
+ const budget=Smart.calculate(state,view,today());
  const current=statsFor(state,today().slice(0,7),today());
  const amount=current.daysOut[Number(today().slice(-2))];
 return `<section class="hero"><div class="land" aria-hidden="true"><i class="orb"></i><i class="cloud"></i><i class="starlight"></i><i class="ridge"></i></div><div class="heroLabel">${ico('wallet',22)} Sisa uang tunai<button data-do="eye" aria-label="${hidden?'Tampilkan':'Sembunyikan'} nominal">${ico(hidden?'hide':'eye')}</button></div>
 <h1>${show(view.total)}</h1><button class="daily" data-do="today"><span>Keluar hari ini <b>${show(amount)}</b></span><span>Bulan ini <b>${show(current.out)}</b></span></button><div class="heroActions">${btn('out','Catat cepat','btn','bolt')}${btn('in','Tambah uang','btn alt','cash')}</div></section>
-<div id="updateNotice" hidden></div>${signedIn()?'<button id="syncNotice" data-do="account" hidden></button>':''}<div class="grid"><section><div class="split sectionTitle"><h2>Pos anggaran</h2>${btn('add','Tambah pos','link','plus')}</div>
-${view.pots.map(pos).join('')}<div class="actions budgetActions">${view.pots.length>1?btn('move','Pindah saldo','move','move'):''}${btn('goal','Target tabungan','move','pig')}</div></section>
+${budgetStrip(budget)}<div id="updateNotice" hidden></div>${signedIn()?'<button id="syncNotice" data-do="account" hidden></button>':''}<div class="grid"><section><div class="split sectionTitle"><h2>Pos anggaran</h2>${btn('add','Tambah pos','link','plus')}</div>
+${view.pots.map(p=>pos(p,budget.items.find(x=>x.p.id===p.id))).join('')}<div class="actions budgetActions">${view.pots.length>1?btn('move','Pindah saldo','move','move'):''}${btn('goal','Target tabungan','move','pig')}</div></section>
 <section class="activity"><div class="storyCta">${badge({icon:"report"})}<div class="rest"><h3>Jejak bulan ini</h3></div>${btn('storyNow','Rekap','link')}</div><div class="split sectionTitle"><h2>Aktivitas terbaru</h2>${btn('history','Lihat semua','link')}</div><div class="panel">${txList(events().slice(0,4))}</div>
 <div class="split callout"><div><h3>Saldo sudah cocok?</h3></div>${btn('check','Cek dompet')}</div></section></div>
 <footer>${signedIn()?'<span data-sync></span>':'Tersimpan di perangkat ini.'} ${btn('backups','Cadangan data','link')}</footer>`;

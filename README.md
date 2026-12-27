@@ -39,6 +39,18 @@ Enam tangkapan layar dari emulator Android dengan data contoh. Tombol **Insight 
 
 **Supaya tidak lupa** · Aktifkan pengingat harian dari ikon lonceng. Pasang widget 4 × 2 lewat Pengaturan untuk membuka Catat, Cek dompet, atau Kalender langsung dari layar awal. Widget menampilkan jumlah transaksi keluar hari ini tanpa nominal.
 
+## Smart Budget
+
+Ketuk **Smart Budget** di bawah saldo pada Ringkasan. Misalnya, saldo Jajan Rp150.000 dengan tagihan Rp30.000 dan 12 hari tersisa. Sebelum belanja hari ini, sarannya Rp10.000 per hari. Kalau sudah belanja Rp4.000, saran hari ini tinggal Rp6.000.
+
+- **Periode dan batas pos** mengikuti tanggal mulai pilihanmu. Tanggal 31 jatuh pada hari terakhir di bulan yang lebih pendek, lalu kembali ke tanggal 31 jika tersedia. Kalender dan laporan tetap mengikuti bulan kalender.
+- **Batas tiap periode** boleh dikosongkan untuk mengikuti saldo. Jika ada riwayat, kamu bisa memakai rata-rata hingga tiga periode sebelumnya. Opsi bawaan menambahkan sisa jatah ke periode baru tanpa menambah uang tunai. Mengubah tanggal mulai atau opsi bawaan mengatur ulang bawaan semua pos. Mengubah batas satu pos mengatur ulang bawaan pos itu saja.
+- **Sisa hari ini** memperhitungkan saldo, batas, pengeluaran dan tagihan terjadwal. Tabungan dan pindah saldo dikecualikan. Jadwal pemasukan baru dihitung setelah dicatat. Saran harian dan perkiraan kapan dana habis tidak menghalangi pencatatan.
+- **Simulasi belanja** memperlihatkan dampak rencana belanja pada jatah hari ini dan hari berikutnya tanpa mengubah buku.
+- **Transaksi berulang** mencatat pemasukan atau pengeluaran setiap hari, minggu, atau bulan. Tentukan tanggal akhir bila perlu. Ketuk jadwal untuk mengedit, menjeda, melewati satu kejadian, atau menghapus jadwal. Transaksi lama tetap ada. Saat dilanjutkan, tanggal selama jeda dilewati.
+
+Jadwal diproses di perangkat saat Saku aktif atau dibuka kembali, termasuk saat offline. Jadwal hanya mencatat transaksi di buku Saku dan tidak melakukan pembayaran. Jika saldo pos kurang, cek jadwal yang tertunda sebelum menambah dana. Saku akan mencoba mencatatnya lagi setelah saldo cukup. Perbarui semua perangkat sebelum menggunakan jadwal pada akun yang sama.
+
 ## Catatan harian dan privasi
 
 - **Catat cepat** memilih pos belanja terakhir yang masih punya saldo. Nominal yang melebihi sisa pos tidak bisa dipilih. Pintasan Catat di widget membuka menu yang sama.

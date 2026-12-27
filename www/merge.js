@@ -22,7 +22,7 @@ const Books=(()=>{
  }
  function prepare(book,reset=false){
   if(reset||!valid(book.series))book.series=key();
-  for(const e of book.entries)if(reset||!valid(e.key))e.key=key();
+  for(const e of book.entries)if((reset&&!e.auto)||!valid(e.key))e.key=key();
   return check(book)
  }
  function same(a,b){
@@ -37,7 +37,10 @@ const Books=(()=>{
   // Preserve ledger order. Remote additions precede the local offline additions.
   for(const id of new Set([...there.keys(),...here.keys()])){
    const b=before.get(id),l=here.get(id),r=there.get(id);
-   const next=same(l,r)?l:same(b,l)?r:same(b,r)?l:null;
+   let next=same(l,r)?l:same(b,l)?r:same(b,r)?l:null;
+   if(next===null&&field==='rid'&&l&&r&&same({...l,next:r.next},r))
+    next=l.next>r.next?l:r;
+   if(next===null&&field==='rid')throw Error('Jadwal yang sama berubah di dua perangkat.');
    if(next===null)throw Error(field==='key'?'Transaksi yang sama berubah di dua perangkat.':'Pos yang sama berubah di dua perangkat.');
    if(next)rows.push(next)
   }
@@ -49,8 +52,17 @@ const Books=(()=>{
   if(!base||base.series!==local.series||base.series!==remote.series)
    throw Error('Ada dua buku berbeda untuk akun ini.');
   check(base);check(local);
-  return check({...remote,pots:mergeRows(base.pots,local.pots,remote.pots,'id'),
-    entries:mergeRows(base.entries,local.entries,remote.entries,'key')})
+  const merged={...remote,pots:mergeRows(base.pots,local.pots,remote.pots,'id'),
+    entries:mergeRows(base.entries,local.entries,remote.entries,'key')};
+  if(!same(local.plan,base.plan)){
+   if(!same(remote.plan,base.plan)&&!same(local.plan,remote.plan))throw Error('Periode anggaran berubah di dua perangkat.');
+   merged.plan=local.plan
+  }
+  for(const [field,key] of [['caps','id'],['rules','rid']]){
+   if(base[field]||local[field]||remote[field])
+    merged[field]=mergeRows(base[field]||[],local[field]||[],remote[field]||[],key)
+  }
+  return check(merged)
  }
  return {prepare,check,combine,potId}
 })();

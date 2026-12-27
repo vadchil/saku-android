@@ -1,4 +1,5 @@
 'use strict';
+const budgetEngine=typeof module!=='undefined'?require('./smart.js'):Smart;
 const LIMIT=999999999999;
 function initial(day){
  return {v:1,pots:[
@@ -19,7 +20,9 @@ function ledger(s){
   names.add(p.name.trim().toLowerCase());
   map.set(p.id,{...p,left:p.start,spent:0});
  }
+ budgetEngine.validate(s,map);
  for(const e of s.entries){
+  valid(e.auto===undefined||(typeof e.auto==='string'&&/^[a-f0-9]{24}$/.test(e.auto)));
   valid(['in','out','move'].includes(e.type)&&validDate(e.date)&&amount(e.n)&&e.n>0&&map.has(e.id)&&typeof e.note==='string'&&e.note.length<=100);
   let p=map.get(e.id);
   p.left+=e.type==='in'?e.n:-e.n;
@@ -47,7 +50,9 @@ function removePot(source,id){
  const current=ledger(source),p=current.get(id);
  if(!p||p.archived||current.pots.length<2)throw Error('Sisakan satu pos aktif.');
  if(p.left)throw Error('Pindahkan sisa uang dari pos ini dulu.');
+ if(source.rules?.some(r=>r.id===id))throw Error('Hapus jadwal berulang untuk pos ini dulu.');
  const next=JSON.parse(JSON.stringify(source));
+ if(next.caps)next.caps=next.caps.filter(c=>c.id!==id);
  if(next.entries.some(e=>e.id===id||e.to===id))next.pots.find(p=>p.id===id).archived=true;
  else next.pots=next.pots.filter(p=>p.id!==id);
  return next;

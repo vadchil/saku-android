@@ -56,7 +56,7 @@ function transaction(type,id,index,destination){
   let next=clone(),n=read();if(!n)throw Error('Isi nominal lebih dari Rp0.');
   let data={type,n,id:chosen,date:$('#date').value,note:$('#note').value.trim()};
   if(move)data.to=+$('#to').value;
-  if(editing)next.entries[index]={...data,key:prev.key};else next.entries.push(data);
+  if(editing)next.entries[index]={...prev,...data,key:prev.key};else next.entries.push(data);
   save(next,editing?'Perubahan disimpan':move?'Saldo dipindahkan':out?'Pengeluaran dicatat':'Uang ditambahkan');
  });
  function update(){
@@ -156,7 +156,7 @@ async function securitySettings(){
 }
 function settings(){
  modal('Pengaturan',`<div class="preferences">
- <h3>Anggaran</h3><div>${preference('managePots','Saldo awal dan pos','wallet')}${preference('reminder','Pengingat harian','bell')}</div>
+ <h3>Anggaran</h3><div>${preference('budget','Smart Budget','wallet')}${preference('rules','Transaksi berulang','repeat')}${preference('managePots','Saldo awal dan pos','wallet')}${preference('reminder','Pengingat harian','bell')}</div>
  <h3>Aplikasi</h3><div>${preference('pin','Pasang widget','grid')}${preference('tutorial','Ulangi panduan','book')}${profile.enabled?preference('updates','Pembaruan','download',updater.rowText()):''}</div>
  <h3>Akun dan data</h3><div>${preference('security','Privasi dan keamanan','lock')}${preference('account','Akun','person',syncText())}${preference('backups','Cadangkan atau pulihkan','history')}</div></div>`);
  device('status').then(s=>{

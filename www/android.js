@@ -54,6 +54,7 @@ async function shortcut(){
  }catch(e){failure(e)}finally{checking=false}
 }
 async function enterBook(first=false){
+ await runSchedules(true);
  $('header').hidden=false;
  updater.start();
  render();
@@ -62,7 +63,7 @@ async function enterBook(first=false){
  if(!fromWidget&&(first||!seenTour()))startTour(first?basics:changes);
  document.addEventListener('visibilitychange',()=>{wake();shortcut()});
  window.addEventListener('focus',shortcut);
- dialog.addEventListener('close',shortcut);
+ dialog.addEventListener('close',()=>{wake();shortcut()});
  coach.addEventListener('close',()=>{wake();shortcut()});
  setInterval(wake,60000);
 }

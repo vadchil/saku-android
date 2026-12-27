@@ -17,6 +17,7 @@ function wake(){
   if(month===lastDay.slice(0,7)){month=d.slice(0,7);chosenDay=0}
   lastDay=d;render();refreshWidget()
  }
+ if(!dialog.open)runSchedules();
 }
 function refreshWidget(){
  const day=today(),count=state.entries.filter(e=>e.type==='out'&&e.date===day).length;
@@ -70,6 +71,9 @@ function setup(){
  }
 }
 function retire(id){
+ if(state.rules?.some(r=>r.id===id)){
+  modal('Pos masih punya jadwal','<p>Hapus jadwal berulang untuk pos ini sebelum mengarsipkan atau menghapusnya.</p>'+btn('rules','Lihat jadwal','btn wide'));return
+ }
  const p=view.get(id);
  if(p.left){
   modal('Masih ada '+rp(p.left),`<p>Pindahkan sisa uang ${esc(p.name)} ke pos lain dulu. Kalau ini salah input, sesuaikan saldo awal.</p>${btn('move:'+id,'Pindah saldo','btn wide')}`);return

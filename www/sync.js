@@ -86,6 +86,7 @@ async function showBook(data,first=false){
  if(!cloudReady){cloudReady=true;await enterBook(first)}
  else{
   if(potFilter&&!state.pots.some(p=>p.id===potFilter))potFilter=0;
+  await runSchedules(true);
   render();refreshWidget()
  }
  paintSync()
