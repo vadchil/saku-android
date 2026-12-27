@@ -13,7 +13,11 @@ const Major=(()=>{
   return valid(n)?n:0
  }
  function receipt(lines,now){
-  const candidates=[],clean=lines.map(l=>String(l).replace(/\s+/g,' ').trim()).filter(Boolean);
+  // OCR may segment one price or date into several boxes on a single line.
+  const clean=lines.map(l=>String(l).replace(/\s+/g,' ').trim()
+   .replace(/(\d)\s*([.,/-])\s*(?=\d)/g,'$1$2')
+   .replace(/(\d) (?=\d{3}(?:[., ]|$))/g,'$1.')).filter(Boolean);
+  const candidates=[];
   let date='',pending=false;
   for(const line of clean){
    const d=line.match(/\b(\d{1,4})[./-](\d\d?)[./-](\d{2,4})\b/);
@@ -29,6 +33,9 @@ const Major=(()=>{
     pending=false;continue
    }
    const last=line.match(/(?:rp\.?\s*)?(\d+(?:[.,]\d+)*)(?:\s*(?:idr|rp|,-))?\s*$/i);
+   if(last&&/\d\s*[^\d\s.,:]\s*$/.test(line.slice(0,last.index))&&!/^rp/i.test(last[0])){
+    pending=false;continue
+   }
    if(last){
     const n=nominal(last[1]);
     if(n>=100&&valid(n)&&(!/^\d{9,}$/.test(last[1])||total||pending)){

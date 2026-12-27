@@ -50,7 +50,7 @@ function scanPage(pot,wallet=1){
  <p class="smartNote">ML Kit membaca foto di HP. Foto tidak disimpan di buku atau dikirim untuk pemrosesan AI. Google dapat menerima metrik penggunaan dan performa ML Kit.</p>
  <div id="scanStatus" role="status"></div>${btn('receiptManual','Isi manual','link wide')}`);
  const screen=$('dialog form');
- const fill=receipt=>{
+ const fill=(receipt,lines=[])=>{
   transaction('out',pot,undefined,null,wallet);
   if(!receipt)return;
   const amount=$('#amount');
@@ -59,7 +59,8 @@ function scanPage(pot,wallet=1){
   const text=receipt.n?'Periksa total, tanggal, dan pos sebelum menyimpan.':receipt.options.length?'Pilih nominal yang benar atau ketik sendiri.':'Total tidak terbaca. Isi nominal secara manual.';
   const scan=$('dialog [data-do="scan"]');
   scan.outerHTML=`<div class="scanReview"><strong>Hasil scan</strong><p>${text}</p>
-  <div class="chips">${receipt.options.map(n=>btn('quick:'+n,show(n),'chip')).join('')}</div></div>`;
+  <div class="chips">${receipt.options.map(n=>btn('quick:'+n,show(n),'chip')).join('')}</div>
+  <details><summary>Teks yang terbaca</summary><p>${lines.map(x=>esc(String(x))).join('<br>')}</p></details></div>`;
   dialog.scrollTop=0
  };
  $('dialog [data-do="receiptManual"]').onclick=()=>fill(null);
@@ -71,7 +72,7 @@ function scanPage(pot,wallet=1){
    const out=await device('scan',source);
    if(!screen.isConnected||!dialog.open)return;
    if(out.cancelled){status.textContent='';return}
-   fill(Major.receipt(out.lines||[],today()))
+   fill(Major.receipt(out.lines||[],today()),out.lines)
   }catch(e){status.textContent=String(e?.message||e)}
   finally{screen.querySelectorAll('button').forEach(x=>x.disabled=false)}
  }

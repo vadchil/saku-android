@@ -23,6 +23,14 @@ test('rupiah, singkatan, desimal dan OCR total',()=>{
  assert.deepEqual(receipt(['15/03/26','SUB TOTAL 30.000','PPN 3.000','TOTAL BAYAR','Rp33.000','TUNAI 50.000','KEMBALI 17.000'],now),{date:now,n:33000,options:[33000]});
  assert.equal(receipt(['TOTAL 20000','Grand Total Rp 19.000'],now).n,19000)
 });
+test('struk dengan pemisah pecah tidak menganggap tiga digit terakhir sebagai total',()=>{
+ for(const price of ['14. 500','14 .500','14 . 500','14 500','14.500, 00']){
+  const r=receipt(['12 / 12 / 2025','TOTAL Rp '+price,'TUNAI Rp 20.000','KEMBALI Rp 5.500'],now);
+  assert.deepEqual(r,{date:'2025-12-12',n:14500,options:[14500]})
+ }
+ assert.equal(receipt(['Total Rp 14 · 500'],now).n,0);
+ assert.equal(receipt(['Total Rp 1. 234. 500'],now).n,1234500)
+});
 test('total ambigu dan tanggal tidak sah perlu konfirmasi',()=>{
  assert.deepEqual(receipt(['31-02-26','16/03/26','Total 10000','Total 20000'],now),{date:'',n:0,options:[10000,20000]});
  assert.equal(receipt(['Roti 10.000','Tunai 20000'],now).n,0)
