@@ -10,12 +10,15 @@ function insightBlock(){
  <p>${change}</p>
  <div class="row">${btn('story','Lihat rekap','btn') }${profile.enabled?btn('ai','Insight AI','link'):''}</div></section>`;
 }
-function aiPreview(){
- const s=statsFor(state,month,today()),stats=aiFields(s);
+function aiPreview(topic){
+ if(hidden){modal('Mode privasi','Tampilkan nominal dulu untuk memakai Insight AI.');return}
+ const s=statsFor(state,topic?today().slice(0,7):month,today()),stats=aiFields(s);
+ const subject={purchase:'Simulasi pembelian',saving:'Menabung',budget:'Batas harian',spending:'Pengeluaran'}[topic];
+ if(subject)stats.topic=topic;
  const trend=({'-1':'Turun',0:'Tetap',1:'Naik',9:'Belum cukup data'})[stats.trend];
- modal('Tinjau sebelum kirim',`<p>Jika kamu setuju, Saku akan mengirim tiga statistik berikut ke Gemini melalui Firebase AI Logic.</p>
- <div class="info">Porsi pos terbesar <b>${stats.share}%</b><br>Porsi akhir pekan <b>${stats.weekend}%</b><br>Tren bulanan <b>${trend}</b></div>
- <p class="muted">Nominal, tanggal, nama pos, dan catatan tidak dikirim. Layanan gratis Google dapat menggunakan masukan dan hasil untuk meningkatkan produk. Kamu tetap bisa memakai ringkasan lokal.</p>`,'Kirim dan buat insight',async()=>{
+ modal('Tinjau sebelum kirim',`<p>Jika kamu setuju, Saku mengirim ${subject?'topik dan ':''}tiga statistik bulanan berikut ke Gemini melalui Firebase AI Logic.</p>
+ <div class="info">${subject?'Topik <b>'+subject+'</b><br>':''}Porsi pos terbesar <b>${stats.share}%</b><br>Porsi akhir pekan <b>${stats.weekend}%</b><br>Tren bulanan <b>${trend}</b></div>
+ <p class="muted">Pertanyaan asli, nominal, foto, tanggal, nama pos, dan catatan tidak dikirim. Layanan gratis Google dapat menggunakan masukan dan hasil untuk meningkatkan produk. Kamu tetap bisa memakai ringkasan lokal.</p>`,'Kirim dan buat insight',async()=>{
   const submit=$('form [type=submit]');submit.disabled=true;submit.textContent='Menyiapkan insight…';
   try {
    const r=await device('insight',JSON.stringify(stats));

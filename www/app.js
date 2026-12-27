@@ -1,6 +1,13 @@
 'use strict';
 const $=s=>document.querySelector(s), main=$('main'), dialog=$('dialog');
 const paths={
+ scan:'M3 9V5q0-2 2-2h4m6 0h4q2 0 2 2v4m0 6v4q0 2-2 2h-4m-6 0H5q-2 0-2-2v-4M2 12h20M8 8h8m-8 8h5',
+ smile:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 10h.1M16 10h.1M8 14q4 5 8 0',
+ food:'M4 3v6q3 4 6 0V3M7 3v18M19 3q-6 3-5 11h5V3v18',
+ bike:'M9 17a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M22 17a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M6 17l4-9h6l-3 9H6m7 0L9 5H7m12 12L15 3h3',
+ gift:'M3 8h18v4H3zM5 12v9h14v-9M12 21V8Q4 7 7 3q3-2 5 5 2-7 5-5 3 4-5 5',
+ game:'M7 6h10q3 0 4 7l1 5q-2 4-6-2H8q-4 6-6 2l1-5q1-7 4-7M6 11h4M8 9v4M16 10h.1M18 12h.1',
+
  bank:'M2 9h20L12 3 2 9Zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20',
  phone:'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm3 3h4m-3 14h2',
  repeat:'M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15m-14 16-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3',
@@ -47,7 +54,7 @@ function togglePrivacy(){
  render()
 }
 const colors={basket:['#dff5e9','#127651','#38b483'],coffee:['#fff0da','#b45b17','#f3a34b'],pig:['#ede7fc','#7554b8','#a080df'],bus:['#e0effd','#276db1','#5599d2'],heart:['#ffe7eb','#af4663','#e28796']};
-const palette=p=>{let [bg,fg,a]=colors[p.icon]||colors.bus;return `--bg:${bg};--fg:${fg};--accent:${a}`};
+const palette=p=>{let [bg,fg,a]=colors[p.icon]||colors.bus;if(p.color){a=p.color;bg=a;const [r,g,b]=a.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);fg=r*.2126+g*.7152+b*.0722>.179?"#000":"#fff"}return `--bg:${bg};--fg:${fg};--accent:${a}`};
 const badge=p=>`<span style="${palette(p)}" class="badge">${ico(p.icon,24)}</span>`;
 const btn=(action,label,cls='btn',icon='')=>`<button type="button" class="${cls}" data-do="${action}">${icon?ico(icon):''}${label}</button>`;
 const ib=(action,title,ic)=>`<button type="button" class="icon" aria-label="${title}" title="${title}" data-do="${action}">${ico(ic,21)}</button>`;
@@ -91,7 +98,7 @@ async function save(next,msg,reset=false,undoable=false){
   const posted=Smart.post(next,ledger(next),today());
   if(posted)ledger(next);
   const data=await writeBook(next,cache,'',reset);
-  cache=data;state=next;dialog.close();render();refreshWidget();toast(posted?msg+' · Jadwal diproses':msg,before);
+  cache=data;state=next;dialog.close();render();refreshWidget();haptic();toast(posted?msg+' · Jadwal diproses':msg,before);
   if(!reset&&msg!=='Perubahan diurungkan')pikoToast(previous,oldView);
   return true;
  }catch(e){failure(e)}
@@ -121,7 +128,7 @@ function pos(p,budget){
  return `<button class="pos" style="${palette(p)}" data-do="pot:${p.id}">
  <span class="row">${badge(p)}<span class="rest"><strong>${esc(p.name)}</strong><small>${budget?.limit?'Batas':'Anggaran'} ${show(total)}</small></span><span class="right"><strong class="price nums">${show(p.left)}</strong><small>tersisa</small></span></span>
  <span class="track line"><span class="fill" style="width:${percent}%"></span></span>
- <span class="split muted"><span>${total?'Terpakai '+show(used):''}</span><b style="color:${percent<=20?'var(--red)':'var(--fg)'}">${used>total?'Lewat batas':percent?percent+'% tersisa':used<total?'&lt;1% tersisa':total?'Habis':'Belum diisi'}</b></span></button>`;
+ <span class="split muted"><span>${total?'Terpakai '+show(used):''}</span><b style="color:${percent<=20?'var(--red)':'var(--green)'}">${used>total?'Lewat batas':percent?percent+'% tersisa':used<total?'&lt;1% tersisa':total?'Habis':'Belum diisi'}</b></span></button>`;
 }
 function dashboard(){
  const budget=Smart.calculate(state,view,today());
@@ -129,7 +136,7 @@ function dashboard(){
  const amount=current.daysOut[Number(today().slice(-2))];
 return `<section class="hero"><div class="land" aria-hidden="true"><i class="orb"></i><i class="cloud"></i><i class="starlight"></i><i class="ridge"></i></div><div class="heroLabel">${view.wallets.length>1?'Total saldo':'Sisa uang tunai'}<button data-do="eye" aria-label="${hidden?'Tampilkan':'Sembunyikan'} nominal">${ico(hidden?'hide':'eye')}</button><button type="button" class="walletLink" data-do="wallets">${ico('wallet',17)} Dompet</button></div>
 <h1>${show(view.total)}</h1><button class="daily" data-do="today"><span>Keluar hari ini <b>${show(amount)}</b></span><span>Bulan ini <b>${show(current.out)}</b></span></button><div class="heroActions">${btn('out','Catat cepat','btn','bolt')}${btn('in','Tambah uang','btn alt','cash')}</div></section>
-${budgetStrip(budget)}<div id="updateNotice" hidden></div>${signedIn()?'<button id="syncNotice" data-do="account" hidden></button>':''}<div class="grid"><section><div class="split sectionTitle"><h2>Pos anggaran</h2>${btn('add','Tambah pos','link','plus')}</div>
+${newsBanner()}${budgetStrip(budget)}<div id="updateNotice" hidden></div>${signedIn()?'<button id="syncNotice" data-do="account" hidden></button>':''}<div class="grid"><section><div class="split sectionTitle"><h2>Pos anggaran</h2>${btn('add','Tambah pos','link','plus')}</div>
 ${view.pots.map(p=>pos(p,budget.items.find(x=>x.p.id===p.id))).join('')}<div class="actions budgetActions">${view.pots.length>1?btn('move','Pindah saldo','move','move'):''}${btn('goal','Target tabungan','move','pig')}</div></section>
 <section class="activity"><div class="storyCta">${badge({icon:"report"})}<div class="rest"><h3>Jejak bulan ini</h3></div>${btn('storyNow','Rekap','link')}</div><div class="split sectionTitle"><h2>Aktivitas terbaru</h2>${btn('history','Lihat semua','link')}</div><div class="panel">${txList(events().slice(0,4))}</div>
 <div class="split callout"><div><h3>Saldo sudah cocok?</h3></div>${btn('check','Cek dompet')}</div></section></div>
@@ -153,7 +160,7 @@ function refreshHistory(){
 function historyPage(){
  return `<div class="split top"><h1>Riwayat</h1>${btn('out','Catat cepat','btn','plus')}</div>
  <div class="historyTools">
-  <label class="findTx">${ico('search')}<input type="search" id="find" maxlength="100" autocomplete="off" aria-label="Cari transaksi" value="${esc(searchText)}" placeholder="${hidden?'Cari pos atau jenis transaksi':'Catatan, pos, atau nominal'}"></label>
+  <label class="findTx">${ico('search')}<input type="search" id="find" maxlength="100" autocomplete="off" aria-label="Cari transaksi" value="${esc(searchText)}" placeholder="${hidden?'Cari pos atau jenis transaksi':'Catatan, pos, nominal, tanggal'}"></label>
   <button type="button" id="range" aria-expanded="${!!(fromDate||toDate)}" aria-controls="rangeDates" aria-label="Filter tanggal">${ico('calendar')}</button>
  </div>
  <div id="rangeDates" ${fromDate||toDate?'':'hidden'}>
@@ -164,7 +171,7 @@ function historyPage(){
  <select id="filterPot" aria-label="Filter pos">${option(0,'Semua pos',potFilter)+view.all.map(p=>option(p.id,p.name,potFilter)).join('')}</select>
  ${view.allWallets.length>1?`<select id="filterWallet" aria-label="Filter dompet">${option(0,'Semua dompet',walletFilter)+walletOptions(walletFilter,undefined,true)}</select>`:''}</div>
  <div class="split countRow"><small id="resultCount" role="status"></small><button type="button" id="resetSearch" class="link">Atur ulang</button></div>
- <div class="panel" id="results"></div>`
+ <small class="swipeHelp">Geser kanan untuk edit, kiri untuk hapus.</small><div class="panel" id="results"></div>`
 }
 function bindHistory(){
  $('#find').oninput=e=>{searchText=e.target.value;refreshHistory()};
@@ -185,7 +192,7 @@ function report(){
  const out=sum('out');
  return `<div class="split filters"><h1>Laporan</h1><input aria-label="Bulan laporan" id="month" type="month" max="${today().slice(0,7)}" value="${month}"></div>
  <div class="summary"><div class="panel"><span class="muted">Uang masuk</span><b class="in">${show(sum('in'))}</b></div><div class="panel"><span class="muted">Pengeluaran</span><b>${show(out)}</b></div></div>
- ${pikoPrompt()}${insightBlock()}<h2 class="sectionTitle">Belanja per pos</h2><div class="panel">${view.all.map(p=>{let n=sum('out',p.id);return `<div class="item" style="${palette(p)}"><div class="row">${badge(p)}<b class="rest">${esc(p.name)}</b><b>${show(n)}</b></div><div class="track"><div class="fill" style="width:${out?n*100/out:0}%"></div></div></div>`}).join('')}</div>
+ ${reportTools()}${pikoPrompt()}${insightBlock()}<h2 class="sectionTitle">Belanja per pos</h2><div class="panel">${view.all.map(p=>{let n=sum('out',p.id);return `<div class="item" style="${palette(p)}"><div class="row">${badge(p)}<b class="rest">${esc(p.name)}</b><b>${show(n)}</b></div><div class="track"><div class="fill" style="width:${out?n*100/out:0}%"></div></div></div>`}).join('')}</div>
  <p class="muted info">Persentase belanja dihitung dari total pengeluaran bulan ini. Saldo awal, transfer antardompet, dan perpindahan antarpos tidak dihitung. Koreksi dompet masuk sesuai jenisnya.</p>`
 }
 function render(){

@@ -23,8 +23,8 @@ async function reminder(){
  });
  $('#clock').onchange=()=>$('#enabled').checked=true;
 }
-async function deviceAction(act){
- const result=await device(act,act==='export'?cache:'');
+async function deviceAction(act,size=''){
+ const result=await device(act,act==='export'?cache:size);
  if(result?.cancelled)return;
  if(act==='notifications')return;
  if(act==='pin'){
@@ -50,10 +50,15 @@ async function shortcut(){
   if(res.shortcut==='check')checkWallet();
   if(res.shortcut==='out')quickExpense();
   if(res.shortcut==='calendar')goToday();
+  if(res.shortcut==='scan')scanPage();
+  if(res.shortcut==='askPiko')askPiko();
+  if(res.shortcut==='budget')budgetPage();
+  if(res.shortcut==='reports'){page='report';render()}
   return !!res.shortcut;
  }catch(e){failure(e)}finally{checking=false}
 }
 async function enterBook(first=false){
+ if(first)markNews();
  await runSchedules(true);
  $('header').hidden=false;
  updater.start();

@@ -19,6 +19,9 @@ const Daily=(()=>{
   if((from&&e.date<from)||(to&&e.date>to))return false;
   const q=text.trim().toLowerCase();
   if(!q)return true;
+  const when=q.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+  if(when)return e.date===when[3]+'-'+when[2].padStart(2,'0')+'-'+when[1].padStart(2,'0');
+  if(e.date&&e.date.startsWith(q)&&/^\d{4}-\d\d/.test(q))return true;
   const digits=q.replace(/^rp\s*/,'').replace(/[.,\s]/g,'');
   if(!privateMode&&/^\d+$/.test(digits)&&Number(digits)===e.n)return true;
   const label={opening:'saldo awal',transfer:'transfer antardompet',start:'saldo awal',out:'pengeluaran',in:'uang masuk',move:'pindah saldo'}[e.type];

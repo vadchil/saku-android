@@ -1,0 +1,135 @@
+'use strict';
+const Major=(()=>{
+ const periods=typeof module!=='undefined'?require('./period.js'):{shiftMonth};
+ const budget=typeof module!=='undefined'?require('./smart.js'):Smart;
+ const rp=n=>'Rp'+n.toLocaleString('id-ID');
+ const valid=n=>Number.isSafeInteger(n)&&n>0&&n<=999999999999;
+ function nominal(text){
+  const m=text.toLowerCase().match(/(?:rp\.?\s*)?(\d+(?:[.,]\d+)*)\s*(ribu|rb|k|juta|jt)?\b/);
+  if(!m)return 0;
+  const scale=!m[2]?1:/^j/.test(m[2])?1e6:1e3;
+  const amount=m[1].replace(/[.,]00$/,'').replace(/[.,](?=\d{3}(?:[.,]|$))/g,'').replace(',','.');
+  const n=Math.round(Number(amount)*scale);
+  return valid(n)?n:0
+ }
+ function receipt(lines,now){
+  const candidates=[],clean=lines.map(l=>String(l).replace(/\s+/g,' ').trim()).filter(Boolean);
+  let date='',pending=false;
+  for(const line of clean){
+   const d=line.match(/\b(\d{1,4})[./-](\d\d?)[./-](\d{2,4})\b/);
+   if(d){
+    let [y,m,day]=d[1].length===4?[d[1],d[2],d[3]]:[d[3],d[2],d[1]];
+    if(y.length===2)y='20'+y;
+    const s=[y,m.padStart(2,'0'),day.padStart(2,'0')].join('-');
+    if(!date&&s<=now&&s>='2000-01-01'&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s)date=s;
+    pending=false;continue
+   }
+   const total=/\b(grand\s*total|total(?:\s+(?:bayar|belanja|harga|akhir|pembayaran))?|jumlah\s+bayar|amount due|tagihan)\b/i.test(line);
+   if(/sub\s*total|kembali|change|tunai|cash|diskon|pajak|ppn|tax|hemat|telp|tel[.:]|nomor|no[.:]|invoice|total\s*(?:item|qty|barang)|^\s*bayar\b/i.test(line)){
+    pending=false;continue
+   }
+   const last=line.match(/(?:rp\.?\s*)?(\d+(?:[.,]\d+)*)(?:\s*(?:idr|rp|,-))?\s*$/i);
+   if(last){
+    const n=nominal(last[1]);
+    if(n>=100&&valid(n)&&(!/^\d{9,}$/.test(last[1])||total||pending)){
+     const rank=total?(/grand|bayar|akhir|amount due/i.test(line)?4:3):pending?3:1;
+     candidates.push({n,rank})
+    }
+   }
+   pending=total&&!last
+  }
+  candidates.sort((a,b)=>b.rank-a.rank);
+  const options=[...new Set(candidates.map(c=>c.n))].slice(0,8);
+  const certain=candidates[0]?.rank>=3&&!candidates.some(c=>c.rank===candidates[0].rank&&c.n!==candidates[0].n);
+  return {n:certain?options[0]:0,date,options}
+ }
+ function monthly(book,view,month,now,previous=periods.shiftMonth(month,-1)){
+  const last=month===now.slice(0,7)?Number(now.slice(-2)):31;
+  const months=Array.from({length:6},(_,i)=>({month:periods.shiftMonth(month,i-5),income:0,out:0}));
+  const rows=[],pots=new Map(),wallets=new Map();
+  const add=(map,key,index,n)=>{
+   const pair=map.get(key)||[0,0];pair[index]+=n;map.set(key,pair)
+  };
+  const sums=[[0,0],[0,0]];
+  for(const e of book.entries){
+   if(e.date>now)continue;
+   const m=e.date.slice(0,7),day=Number(e.date.slice(-2));
+   const flow=e.type==='in'||e.type==='out';
+   if(flow){
+    const point=months.find(x=>x.month===m);
+    if(point)point[e.type==='in'?'income':'out']+=e.n;
+    const ix=m===month?0:m===previous&&day<=last?1:-1;
+    if(ix>=0){
+     sums[e.type==='in'?0:1][ix]+=e.n;
+     if(e.type==='out'){add(pots,e.id,ix,e.n);add(wallets,e.wallet??1,ix,e.n)}
+    }
+   }
+   if(m!==month)continue;
+   const kind={out:'Pengeluaran',in:'Uang masuk',move:'Pindah pos',transfer:'Transfer',opening:'Saldo awal'}[e.type];
+   const pot=e.type==='transfer'?'':view.get(e.id).name+(e.type==='move'?' → '+view.get(e.to).name:'');
+   const wallet=e.type==='move'?'':view.wallet(e.wallet).name+(e.type==='transfer'?' → '+view.wallet(e.dest).name:'');
+   rows.push([e.date,kind,pot,wallet,e.n,e.note])
+  }
+  const groups=(map,name)=>[...map].map(([id,[a,b]])=>({id,name:name(id),a,b})).sort((a,b)=>b.a-a.a);
+  const byPot=groups(pots,id=>view.get(id).name),byWallet=groups(wallets,id=>view.wallet(id).name);
+  const [income,out]=sums;
+  const net=income.map((n,i)=>n-out[i]);
+  const summary=[['Uang masuk',...income],['Pengeluaran',...out],['Arus bersih',...net],
+   ...byPot.map(x=>['Pos · '+x.name,x.a,x.b]),...byWallet.map(x=>['Dompet · '+x.name,x.a,x.b])];
+  const cut=Math.min(last,new Date(+previous.slice(0,4),+previous.slice(5),0).getDate());
+  return {month,previous,last,cut,months,out,income,net,byPot,byWallet,summary,rows:rows.sort((a,b)=>a[0].localeCompare(b[0]))}
+ }
+ function exportData(r){
+  return {month:r.month,previous:r.previous+' (1–'+r.cut+')',summary:r.summary,rows:r.rows}
+ }
+ function answer(question,book,view,now){
+  const q=question.trim().toLowerCase(),b=budget.calculate(book,view,now);
+  const month=now.slice(0,7);
+  const named=items=>items.filter(p=>q.includes(p.name.toLowerCase())).sort((a,b)=>b.name.length-a.name.length)[0];
+  const pot=named(view.pots),wallet=named(view.wallets),goals=view.pots.filter(p=>p.goal);
+  const result=(title,text,topic='spending')=>({title,text,topic});
+  if(/beli|belanja seharga|kalau.*\d|bayar.*\d/.test(q)&&!/(nabung|menabung|tabung|sisih)/.test(q)){
+   const n=nominal(q);
+   if(!n)return result('Simulasi belanja','Tulis harga barang, misalnya “Beli sepatu Rp300.000 dari Jajan”.','purchase');
+   const row=pot&&!pot.goal?b.items.find(x=>x.p.id===pot.id):null;
+   const free=row?row.free:b.free;
+   const source=row?'Pos '+row.p.name:'Semua pos belanja';
+   const effect=n>free?'Kurang '+rp(n-free)+' dari dana bebas.':'Sisa dana bebas '+rp(free-n)+'. Jika dibagi selama '+b.days+' hari termasuk hari ini, rata-ratanya '+rp(Math.floor((free-n)/b.days))+' per hari.';
+   return result('Simulasi '+rp(n),source+' punya '+rp(free)+' di luar tabungan dan tagihan. '+effect+(wallet&&wallet.left<n?' Saldo '+wallet.name+' juga belum cukup.':'')+' Cek saldo pos dan dompet sebelum membeli.','purchase')
+  }
+  if(/tabung|nabung|sisih|target/.test(q)){
+   const duration=q.match(/(\d{1,3})\s*bulan/);
+   const n=nominal(q.replace(/\d+\s*bulan/g,''));
+   const goal=named(goals)||(!n&&goals.length===1&&!/untuk|buat/.test(q)?goals[0]:null);
+   if(!goal&&!n)return result('Rencana tabungan','Sebutkan nama target atau nominal, misalnya “Nabung 3 juta dalam 6 bulan”.','saving');
+   const missing=goal?Math.max(0,goal.goal-goal.left):n;
+   const months=Number(duration?.[1])||6;
+   const monthly=Math.ceil(missing/months);
+   return result(goal?'Target '+goal.name:'Rencana '+rp(n),!missing?'Target sudah tercapai.':'Masih perlu '+rp(missing)+'. Untuk '+months+' bulan, sisihkan '+rp(monthly)+' per bulan atau sekitar '+rp(Math.ceil(missing/(months*30)))+' per hari (30 hari per bulan).'+(monthly>b.free?' Setoran ini melebihi dana bebas saat ini. Coba tenggat lebih panjang.':''),'saving')
+  }
+  if(/saldo|sisa|jatah|anggaran|tagihan/.test(q)){
+   if(wallet)return result(wallet.name,'Saldo tercatat '+rp(wallet.left)+'.','budget');
+   if(pot)return result(pot.name,'Saldo pos '+rp(pot.left)+'. '+(pot.goal?'Ini pos tabungan.':'Saran belanja hari ini '+rp(b.items.find(x=>x.p.id===pot.id).daily)+'.'),'budget');
+   return result('Sisa hari ini '+rp(b.daily),'Total saldo '+rp(view.total)+'. Dana bebas '+rp(b.free)+' untuk '+b.days+' hari, setelah memperhitungkan batas pos, tabungan, dan tagihan '+rp(b.reserved)+'.','budget')
+  }
+  if(/keluar|belanja|habis|boros|naik|meningkat|besar|banyak|masuk|penghasilan|minggu|hari ini|jajan|hemat|uang|turun/.test(q)||pot||wallet){
+   const prior=/bulan lalu/.test(q),r=monthly(book,view,prior?periods.shiftMonth(month,-1):month,now);
+   const income=/masuk|penghasilan/.test(q);
+   if(/hari ini|minggu/.test(q)||pot||wallet){
+    const start=q.includes('hari ini')?now:q.includes('minggu')?budget.add(now,-6):r.month+'-01';
+    const end=prior&&!/minggu|hari ini/.test(q)?month+'-01':budget.add(now,1);
+    const matches=book.entries.filter(e=>e.date>=start&&e.date<end&&e.type===(income?'in':'out')&&(!pot||e.id===pot.id)&&(!wallet||(e.wallet??1)===wallet.id));
+    return result((income?'Masuk ':'Keluar ')+rp(matches.reduce((a,e)=>a+e.n,0)),matches.length+' transaksi'+(pot?' di pos '+pot.name:'')+(wallet?' lewat '+wallet.name:'')+' dari '+start+' sampai '+budget.add(end,-1)+'.')
+   }
+   if(income)return result('Masuk '+rp(r.income[0]),'Uang masuk selama '+r.month+', di luar transfer dan saldo awal.');
+   const top=r.byPot[0],up=r.byPot.filter(x=>x.a>x.b).sort((a,b)=>(b.a-b.b)-(a.a-a.b))[0];
+   if(!top||!top.a)return result('Belum ada belanja','Belum ada pengeluaran tercatat pada '+r.month+'.');
+   const diff=r.out[0]-r.out[1];
+   const delta=r.out[1]?' Dibanding tanggal 1–'+r.cut+' pada '+r.previous+', total '+(diff===0?'tetap':(diff>0?'naik ':'turun ')+rp(Math.abs(diff)))+'.'+(up?' Kenaikan terbesar di '+up.name+' (+'+rp(up.a-up.b)+').':''):' Belum ada pembanding di bulan sebelumnya.';
+   return result('Keluar '+rp(r.out[0]),'Pos terbesar pada '+r.month+' adalah '+top.name+' ('+rp(top.a)+').'+delta)
+  }
+  return result('Aku belum paham','Coba tanya soal pengeluaran, saldo dompet, target tabungan atau dampak pembelian.','help')
+ }
+ return {nominal,receipt,monthly,exportData,answer}
+})();
+if(typeof module!=='undefined')module.exports=Major;

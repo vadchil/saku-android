@@ -38,7 +38,7 @@ function ledger(s){
  }
  let map=new Map(),names=new Set();
  for(const p of s.pots){
-  valid((p.date===undefined||validDate(p.date))&&Number.isSafeInteger(p.id)&&p.id>0&&!map.has(p.id)&&typeof p.name==='string'&&p.name.trim().length&&p.name.length<=32&&['basket','coffee','pig','bus','heart','bag','home','book','other'].includes(p.icon)&&(p.archived===undefined||typeof p.archived==="boolean")&&amount(p.start)&&(p.goal===undefined||amount(p.goal)));
+  valid((p.date===undefined||validDate(p.date))&&Number.isSafeInteger(p.id)&&p.id>0&&!map.has(p.id)&&typeof p.name==='string'&&p.name.trim().length&&p.name.length<=32&&['basket','coffee','pig','bus','heart','bag','home','book','other','food','bike','gift','game','smile','phone','bank','cash'].includes(p.icon)&&(p.color===undefined||typeof p.color==='string'&&/^#[0-9a-fA-F]{6}$/.test(p.color))&&(p.archived===undefined||typeof p.archived==="boolean")&&amount(p.start)&&(p.goal===undefined||amount(p.goal)));
   valid(!names.has(p.name.trim().toLowerCase()),'Nama pos sudah dipakai.');
   names.add(p.name.trim().toLowerCase());
   credit(p.wallet,p.start);

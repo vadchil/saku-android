@@ -1,0 +1,62 @@
+.newsLine,.hueLine,.barLegend{display:flex;align-items:center;gap:10px}
+.newsLine{justify-content:space-between;margin-top:12px;padding:2px 6px 2px 14px;border-radius:16px;background:var(--pale);color:var(--green)}
+.hueLine{margin:14px 0 8px}
+.hueLine label{margin:0;flex:1}
+.hueLine input{padding:4px;width:56px}
+.reportTools,.monthPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.reportTools .btn{padding:10px 6px;gap:5px;font-size:.89rem;line-height:1.2}
+.monthPair label{min-width:0;margin:0}
+.monthPair input{display:block;margin-top:6px;padding:8px 5px;font-size:.88rem;font-weight:400}
+.barLegend{justify-content:center;color:var(--muted);margin:22px 0 12px;font-size:.8rem}
+.barLegend span:before{content:"";display:inline-block;border-radius:50%;height:9px;width:9px;margin-right:6px}
+.flowChart{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.flowChart button{flex-direction:column;padding:9px 0;border-radius:12px;min-width:0}
+.flowChart button[aria-pressed=true]{background:var(--pale)}
+.flowChart button[aria-pressed=true] small{color:var(--green)}
+.flowChart span{display:flex;align-items:flex-end;height:90px;gap:3px;border-bottom:1px solid var(--line);padding:0 5px}
+.flowChart i,.barLegend span:before{background:#229968}
+.flowChart i{width:9px;border-radius:4px 4px 0 0}
+.flowChart i+i,.barLegend span+span:before{background:#ec9543}
+.compareRow{display:grid;grid-template-columns:1fr 1.1fr 1.1fr;gap:6px;font-size:.84rem;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.compareRow :not(:first-child){text-align:right}
+.compareRow small{font-size:inherit}
+.compareTitle{margin-top:18px;color:var(--green)}
+.compareRow+h3{margin-top:22px}
+.scanFrame,.scanReview,#reply{border-radius:18px;padding:16px;background:var(--pale);overflow-wrap:anywhere;margin:14px 0}
+.scanFrame{padding:32px 18px;text-align:center;border:2px dashed #75bd96;color:var(--green)}
+.scanFrame h3{margin:12px 0 0}
+.scanFrame p,.scanReview p,#reply p{margin:6px 0;font-size:.93rem}
+#reply h3{margin:0;color:var(--green)}
+#reply .link{margin:8px 0 0;padding-bottom:0}
+#scanStatus,#exportStatus{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+.promptList{display:grid;gap:7px;margin:18px 0}
+.promptList .chip{border-radius:14px;text-align:left;justify-content:flex-start;overflow-wrap:anywhere;min-width:0}
+.swipeHelp{display:block;margin-bottom:10px}
+#results{overflow:hidden}
+#results .tx{touch-action:pan-y;position:relative}
+#results .tx:is(.swipeLeft,.swipeRight){transition:none}
+#results .tx:is(.swipeLeft,.swipeRight):before{position:absolute;display:grid;place-items:center;height:80%;width:60px;font-weight:bold;color:var(--green);background:var(--pale);border-radius:12px}
+#results .swipeLeft:before{content:"Hapus";left:calc(100% + 7px);color:#a23a2f;background:#ffe4dd}
+#results .swipeRight:before{content:"Edit";right:calc(100% + 7px)}
+@media(max-width:360px){.reportTools .btn{font-size:.8rem}.compareRow{font-size:.77rem}.monthPair input{font-size:.78rem}.flowChart i{width:7px}}
+:root.dark{--ink:#edf7ef;--green:#98e5b6;--muted:#b2c7bf;--pale:#1d4437;--line:#324f46;--red:#ffafa2;color-scheme:dark}
+.dark body,.dark body:has(.welcome){background:#10231f}
+.dark :is(header,nav,dialog:not(#coach),input,select,.panel,.pos,.chip,#tools .icon,.smartStrip,#range,.preferences>div,.budgetMenu,.pikoWeek,.pikoPrize,.releaseCard,.analysis,.storyCta,.date,.tip,.sampleCash,.tickets>div,.sampleWeek,.period .icon,.introTop .icon){
+ background-color:#18332b;color:var(--ink);border-color:var(--line)
+}
+.dark select{background-image:none;appearance:auto}
+.dark :is(.brand,.pref small,.pref>svg,.preferences h3,.intro p,.introCopy p,.tipBody p,.releaseNotes li,.releaseNotes p,.releaseNotes details div,.budgetSummary small,.callout .muted,.under,.under button,.tickets b,.pikoPrize p,.pikoScene p,.pikoPrompt small,.week>b){color:var(--muted)}
+.dark :is(.btn.soft,.btn.soft:hover,.info,.empty,.prefIcon,.callout,.pikoPrompt,.pikoScene,.pikoPrize.earned,.pikoDays b,.track,.pikoTrack,.level1,.icon:not(.hero .icon),#syncNotice:not([hidden]),#updateNotice:not([hidden])){background-color:var(--pale);color:var(--ink);border-color:var(--line)}
+.dark .hero .daily b{color:#d2f88e}
+.dark .btn.soft{color:var(--green)}
+.dark :is(.btn.danger,.pikoCaution){background:#502e2b;color:#ffbfb2}
+.dark :is(.level2,.level3,.level4){background:#68412c;color:#fff4da}
+.dark .level3{background:#8a422a}
+.dark .level4{background:#a73526}
+.dark :is(nav .active,.chip.active,.pikoDays .done b){background:#a3edbb;color:#103729}
+.dark :is(.pikoScene.night,.pikoPrompt,.analysis,.storyCta){background-image:none}
+.dark .greet,.dark .daily b,.dark .tipBody small{color:var(--green)}
+.dark :is(.pref,.tx,.item,.budgetSummary p){border-color:var(--line)}
+.dark .tip:before{background-color:#18332b}
+.dark :is(.btn:not(.soft,.danger,.hero .btn),#toast){background:#186447;color:white}
+.dark :is(.sampleCash,.sampleWeek,.tickets>div,.introTop .icon){color:var(--ink)}

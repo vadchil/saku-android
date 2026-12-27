@@ -19,6 +19,7 @@ function quickExpense(){
  <select id="quickPot">${choices(selected)}</select>
  <p class="quickHint">Ketuk nominal untuk langsung menyimpan.</p>
  <div class="quickAmounts"></div>
+ ${btn('scan','Scan struk','btn soft wide','scan')}
  ${btn('fullExpense','Nominal lain atau tambah catatan','link wide','plus')}`);
  const renderAmounts=()=>{
   const p=view.get(selected),available=Math.min(p.left,view.wallet(selectedWallet()).left);
@@ -48,6 +49,7 @@ function transaction(type,id,index,destination,wid=1){
  let chosen=prev?.id||id||view.pots[0].id;
  let title=move?'Pindah saldo':out?'Catat pengeluaran':'Tambah uang';
  modal(editing?'Edit transaksi':title,`
+ ${out&&!editing?btn('scan','Scan struk','link','scan'):''}
  ${money('Nominal',prev?.n)}
  <div class="chips" ${hidden?'hidden':''}>${[5000,10000,15000,20000,50000].map(n=>btn('quick:'+n,num(n),'chip')).join('')}</div>
  <label>${move?'Dari pos':'Pos anggaran'}</label><div id="choice"></div>
@@ -61,7 +63,7 @@ function transaction(type,id,index,destination,wid=1){
   let data={type,n,id:chosen,date:$('#date').value,note:$('#note').value.trim()};
   if(move)data.to=+$('#to').value;else data.wallet=selectedWallet();
   if(editing)next.entries[index]={...prev,...data,key:prev.key};else next.entries.push(data);
-  save(next,editing?'Perubahan disimpan':move?'Saldo dipindahkan':out?'Pengeluaran dicatat':'Uang ditambahkan');
+  save(next,editing?'Perubahan disimpan':move?'Saldo dipindahkan':out?'Pengeluaran dicatat':'Uang ditambahkan',false,true);
  });
  function update(){
   let p=view.get(chosen),n=read(),before=p.left;
@@ -88,10 +90,11 @@ function transaction(type,id,index,destination,wid=1){
 }
 function pot(id,goalMode=false){
  let p=view.get(id),exists=!!p;
- const icons={other:'Lain-lain',pig:'Tabungan',basket:'Belanja',coffee:'Jajan',bus:'Transportasi',heart:'Kesehatan',bag:'Tas',home:'Rumah',book:'Pendidikan'};
+ const icons={other:'Lain-lain',pig:'Tabungan',basket:'Belanja',coffee:'Jajan',bus:'Transportasi',heart:'Kesehatan',bag:'Tas',home:'Rumah',book:'Pendidikan',food:'Makan',bike:'Sepeda',gift:'Hadiah',game:'Hiburan',smile:'Hobi',phone:'Pulsa',bank:'Bank',cash:'Uang'};
  modal(exists?'Kelola pos':goalMode?'Target tabungan':'Tambah pos',`${exists?`<div class="split info"><b>Sisa ${rp(p.left)}</b>${p.goal?btn('fund:'+id,'Sisihkan uang','link','pig'):btn('out:'+id,'Catat belanja','link','plus')}</div>`:''}
  <label for="name">Nama pos</label><input id="name" maxlength="32" required placeholder="Misalnya, Tabungan" value="${esc(p?.name||'')}">
  <label for="icon">Ikon</label><select id="icon">${Object.entries(icons).map(([k,v])=>option(k,v,p?.icon||'pig')).join('')}</select>
+ <div class="hueLine"><label for="potColor">Warna pos</label><input type="color" id="potColor" value="${p?.color||'#158158'}">${btn('resetHue','Otomatis','link')}</div>
  ${money('Saldo awal',p?.start||0)}
  ${view.wallet(p?.wallet).archived?'<p class="smartNote">Saldo awal ada di dompet arsip. Pulihkan dompet untuk mengubahnya.</p>':walletField(p?.wallet,'Dompet saldo awal')}
  ${money(goalMode?'Target tabungan':'Target tabungan (opsional)',p?.goal||'','goal').replace('required',goalMode?'required':'')}
@@ -100,10 +103,17 @@ function pot(id,goalMode=false){
  ${exists?`<div class="actions">${p.goal?btn('out:'+id,'Gunakan','link','cash'):''}${btn('move:'+id,'Pindah saldo','link','move')}${btn('entries:'+id,'Riwayat pos','link','history')}</div>`:''}`,exists?'Simpan perubahan':'Buat pos',()=>{
   let next=clone(),name=$('#name').value.trim();if(!name)throw Error('Masukkan nama pos.');
   let goal=read('goal');if(goalMode&&!goal)throw Error('Isi target di atas Rp0.');let data={name,icon:$('#icon').value,start:read(),goal,wallet:view.wallet(p?.wallet).archived?p.wallet:selectedWallet()};
+  if(chosenHue)data.color=chosenHue;
+  if(exists&&!chosenHue)delete next.pots.find(row=>row.id===id).color;
   if(exists)Object.assign(next.pots.find(p=>p.id===id),data);
   else next.pots.push({...data,date:today(),id:Books.potId(next.pots)});
   save(next,exists?'Pos diperbarui':'Pos dibuat');
  });
+ let chosenHue=p?.color;
+ const autoHue=()=>{if(!chosenHue)$('#potColor').value=(colors[$('#icon').value]||colors.bus)[2]};
+ autoHue();$('#icon').onchange=autoHue;
+ $('#potColor').oninput=e=>{chosenHue=e.target.value};
+ $('[data-do="resetHue"]').onclick=()=>{chosenHue=null;autoHue()};
  if(exists&&view.pots.length>1){
   const archive=state.entries.some(e=>e.id===id||e.to===id);
   $('form').insertAdjacentHTML('beforeend',btn('remove:'+id,archive?'Arsipkan pos':'Hapus pos','btn danger wide'))
@@ -172,7 +182,7 @@ async function securitySettings(){
 function settings(){
  modal('Pengaturan',`<div class="preferences">
  <h3>Anggaran</h3><div>${preference('wallets','Dompet','wallet')}${preference('budget','Smart Budget','wallet')}${preference('rules','Transaksi berulang','repeat')}${preference('managePots','Saldo awal dan pos','wallet')}${preference('reminder','Pengingat harian','bell')}</div>
- <h3>Aplikasi</h3><div>${preference('piko','Bersama Piko','heart')}${preference('pin','Pasang widget','grid')}${preference('tutorial','Ulangi panduan','book')}${profile.enabled?preference('updates','Pembaruan','download',updater.rowText()):''}</div>
+ <h3>Aplikasi</h3><div>${preference('appearance','Tampilan dan getaran','settings')}${preference('whatsNew','Yang baru di Saku','gift','2.0')}${preference('piko','Bersama Piko','heart')}${preference('pin','Pasang widget','grid')}${preference('tutorial','Ulangi panduan','book')}${profile.enabled?preference('updates','Pembaruan','download',updater.rowText()):''}</div>
  <h3>Akun dan data</h3><div>${preference('security','Privasi dan keamanan','lock')}${preference('account','Akun','person',syncText())}${preference('backups','Cadangkan atau pulihkan','history')}</div></div>`);
  device('status').then(s=>{
   const row=$('.pref[data-do="reminder"]');
@@ -199,6 +209,7 @@ function backups(){
  <p class="muted info">File JSON berisi semua transaksi tanpa enkripsi. Simpan di tempat pribadi.</p>
  ${btn('export','Simpan cadangan','btn wide','share')}${btn('import','Pulihkan dari file','btn soft wide','history')}`)
 }
+function confirmRemoval(id){modal('Hapus transaksi?','<p>Saldo pos akan dihitung ulang tanpa transaksi '+rp(state.entries[id].n)+' ini.</p>','Ya, hapus',()=>{let next=clone();next.entries.splice(id,1);save(next,'Transaksi dihapus',false,true)})}
 document.addEventListener('click',e=>{
  const button=e.target.closest('[data-do]');if(!button)return;
  let [act,value]=button.dataset.do.split(':'),id=+value;
@@ -213,7 +224,7 @@ document.addEventListener('click',e=>{
  case 'quick':$('#amount').value=num(id);$('#amount').dispatchEvent(new Event('input'));break;
  case 'detail':detail(id);break;
  case 'edit':transaction(state.entries[id].type,null,id);break;
- case 'delete':modal('Hapus transaksi?','<p>Saldo pos akan dihitung ulang tanpa transaksi '+rp(state.entries[id].n)+' ini.</p>','Ya, hapus',()=>{let next=clone();next.entries.splice(id,1);save(next,'Transaksi dihapus',false,true)});break;
+ case 'delete':confirmRemoval(id);break;
  case 'pot':case 'add':pot(id);break;
  case 'remove':retire(id);break;
  case 'check':checkWallet();break;
@@ -224,7 +235,7 @@ document.addEventListener('click',e=>{
  case 'fund':if(view.pots.length===1)transaction('in',id);else transaction('move',view.pots.find(p=>p.id!==id&&p.left)?.id||view.pots.find(p=>p.id!==id).id,null,id);break;
  case 'goal':pot(0,true);break;
  case 'reminder':reminder().catch(failure);break;
- case 'export':case 'import':case 'pin':case 'notifications':case 'test':deviceAction(act).catch(failure);break;
+ case 'export':case 'import':case 'notifications':case 'test':deviceAction(act).catch(failure);break;
  }
 });
 dialog.onclick=e=>{if(e.target===dialog){let r=dialog.getBoundingClientRect();if(e.x<r.left||e.x>r.right||e.y<r.top||e.y>r.bottom)dialog.close()}};

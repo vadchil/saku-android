@@ -1,6 +1,6 @@
 {
   "productName": "Saku",
-  "version": "1.9.0",
+  "version": "2.0.0",
   "identifier": "id.saku.tunai",
   "build": {
     "frontendDist": "../www"

@@ -102,6 +102,7 @@ function showPiko(){
  ${info.awards.map(a=>awardRow(a,info)).join('')}
  <p class="smartNote">Dihitung di HP dari catatan, target, dan batas yang ada. Jika kamu mengubahnya, pencapaian ikut diperbarui.</p>`:
  '<p class="smartNote">Untuk melihat progres, tampilkan nominal dari Ringkasan.</p>'}
+ ${btn('askPiko','Tanya Piko','btn soft wide','smile')}
  <label class="carryLine pikoMotion"><input type="checkbox" id="pikoMotion" ${stillPiko?'':'checked'}>Animasi Piko</label>
  <small>Pengaturan kurangi gerakan di perangkat tetap berlaku.</small>`);
  $('#pikoMotion').onchange=e=>{

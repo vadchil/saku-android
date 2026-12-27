@@ -33,6 +33,64 @@ class MainActivity : TauriActivity() {
         pending = null
         if (it) result.resolve(Reminders.status(this)) else result.reject("Izinkan notifikasi Saku di pengaturan Android.")
     }
+    private val photo = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val file = capture
+        finishScan(if (ok && file != null) scanUri(file) else null)
+    }
+    private val image = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> finishScan(uri) }
+    private var capture: java.io.File? = null
+    private fun scanUri(file:java.io.File) = androidx.core.content.FileProvider.getUriForFile(this,packageName+".recap",file)
+
+    fun scan(call: Invoke, camera: Boolean) {
+        if (pending != null) { call.reject("Tunggu proses sebelumnya."); return }
+        pending=call
+        try {
+            if (camera) {
+                val folder=java.io.File(cacheDir,"scan").apply { mkdirs() }
+                val file=java.io.File.createTempFile("receipt-", ".jpg", folder)
+                capture=file
+                photo.launch(scanUri(file))
+            } else image.launch(arrayOf("image/*"))
+        } catch (_:Exception) {
+            pending=null
+            capture?.delete()
+            capture=null
+            call.reject("Kamera atau pemilih gambar tidak tersedia. Pilih cara lain.")
+        }
+    }
+    private fun finishScan(uri:Uri?) {
+        val file=capture
+        capture=null
+        val call=pending ?: run { file?.delete();return }
+        pending=null
+        if(uri==null){file?.delete();call.resolve(JSObject().apply { put("cancelled",true) });return}
+        io.execute {
+            try {
+                require(uri.scheme=="content")
+                val lines=Receipt.read(this,uri)
+                call.resolve(JSObject().apply { put("lines",org.json.JSONArray(lines)) })
+            } catch (_:Exception) {
+                call.reject("Struk belum terbaca. Coba foto yang lebih terang atau isi manual.")
+            } finally { file?.delete() }
+        }
+    }
+    private var reportType:String?=null
+    private val pdf = registerForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { finishFile(it) }
+    private val excel = registerForActivityResult(ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")) { finishFile(it) }
+    fun report(call:Invoke,payload:String,type:String) {
+        if (pending != null) { call.reject("Tunggu proses sebelumnya.");return }
+        val period=org.json.JSONObject(payload).getString("month")
+        require(period.matches(Regex("[0-9]{4}-[0-9]{2}")))
+        pending=call
+        reportType=type
+        copy=payload
+        try {
+            (if(type=="pdf") pdf else excel).launch("Saku-"+period+"."+type)
+        } catch (_:Exception) {
+            pending=null;reportType=null;copy=null
+            call.reject("Pilih lokasi untuk menyimpan laporan.")
+        }
+    }
     var shortcut = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,6 +103,9 @@ class MainActivity : TauriActivity() {
             insets
         }
         ViewCompat.requestApplyInsets(content)
+        io.execute {
+            java.io.File(cacheDir,"scan").listFiles()?.filter { it.name.startsWith("receipt-") && System.currentTimeMillis()-it.lastModified()>3600000L }?.forEach { it.delete() }
+        }
         appLock.initialize()
         Reminders.schedule(this)
     }
@@ -72,6 +133,8 @@ class MainActivity : TauriActivity() {
     private fun finishFile(uri: Uri?) {
         val call = pending ?: return
         pending = null
+        val type = reportType
+        reportType=null
         val data = copy
         copy = null
         if (uri == null) { call.resolve(JSObject().apply { put("cancelled", true) }); return }
@@ -79,7 +142,9 @@ class MainActivity : TauriActivity() {
             try {
                 val result = JSObject()
                 if (data != null) {
-                    requireNotNull(contentResolver.openOutputStream(uri,"wt")).use { it.write(data.toByteArray()) }
+                    requireNotNull(contentResolver.openOutputStream(uri,"wt")).use { output ->
+                        if(type==null)output.write(data.toByteArray()) else Reports.write(data,type,output)
+                    }
                 } else {
                     requireNotNull(contentResolver.openInputStream(uri)).bufferedReader().use { reader ->
                         val out = StringBuilder()

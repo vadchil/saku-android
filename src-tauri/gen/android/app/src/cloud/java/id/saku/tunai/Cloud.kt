@@ -82,7 +82,13 @@ object Cloud {
                     val trend=when(data.optInt("trend",9)){
                         1 -> "naik"; -1 -> "turun"; 0 -> "tetap"; else -> "belum dapat dibandingkan"
                     }
-                    val prompt="Tulis dua kalimat pendek bahasa Indonesia untuk refleksi belanja. " +
+                    val focus=when(data.optString("topic")){
+                        "saving" -> "membuat kebiasaan menabung"
+                        "purchase" -> "menimbang rencana pembelian"
+                        "budget" -> "menjaga batas harian"
+                        else -> "memahami pengeluaran"
+                    }
+                    val prompt="Kamu Piko. Tulis dua kalimat pendek bahasa Indonesia untuk membantu $focus. " +
                         "Porsi pos terbesar ${pct("share")} persen. Porsi belanja akhir pekan ${pct("weekend")} persen. " +
                         "Tren pengeluaran terhadap periode setara bulan lalu: $trend. " +
                         "Pakai hanya data ini. Beri satu pertanyaan reflektif. Jangan tebak nominal, nama pos, kondisi finansial, atau beri nasihat investasi."
