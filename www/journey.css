@@ -161,3 +161,12 @@ progress::-webkit-progress-value{border-radius:12px;background:#21835c}
 #updatePanel progress{width:100%;height:13px;accent-color:#126448}
 #updateActions p{line-height:1.45}
 #updateActions .link{margin-top:8px}
+.releaseNotes{margin:16px 0;padding:14px 0 10px;border-block:1px solid #e1eae5;overflow-wrap:anywhere}
+.releaseNotes h3{font-size:1rem;margin-bottom:9px}
+.releaseNotes ul{padding-left:19px;margin:0}
+.releaseNotes li,.releaseNotes p,.releaseNotes details div{color:#38534a;font-size:.93rem;line-height:1.5}
+.releaseNotes li+li{margin-top:6px}
+.releaseNotes li::marker{color:var(--green)}
+.releaseNotes summary{cursor:pointer;line-height:44px;color:var(--green);font-weight:700;font-size:.91rem}
+.releaseNotes details div,.releaseNotes p{white-space:pre-wrap}
+.releaseNotes details:not([open]) summary span:last-child,.releaseNotes details[open] summary span:first-child,.releaseNotes:has(details[open]) ul{display:none}

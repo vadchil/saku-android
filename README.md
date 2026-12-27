@@ -6,7 +6,9 @@
 Bagi uang ke beberapa pos, catat setiap belanja, lalu cocokkan dengan isi dompet.</p>
 <p align="center"><strong>Android 7+</strong> &nbsp; · &nbsp; Rust &amp; Tauri 2 &nbsp; · &nbsp; Kotlin &nbsp; · &nbsp; <a href="LICENSE">MIT</a></p>
 <p align="center">
-  <a href="https://vadchil.github.io/saku-android/">Situs Saku</a> · <a href="https://github.com/vadchil/saku-android/releases/latest">Unduh APK</a> · <a href="#tampilan">Tampilan</a> ·
+  <a href="https://vadchil.github.io/saku-android/">Situs Saku</a> · <a href="https://github.com/vadchil/saku-android/releases/latest">Unduh APK</a> · <a href="https://github.com/vadchil/saku-android/releases">Catatan rilis</a> ·
+  <a href="https://github.com/vadchil/saku-android/tags">Tag versi</a> ·
+  <a href="#tampilan">Tampilan</a> ·
   <a href="#mulai-mencatat">Cara pakai</a> ·
   <a href="#build-android">Build Android</a> ·
   <a href="FIREBASE.md">Firebase</a> ·
@@ -48,6 +50,12 @@ Mulai **v1.4.0**, APK resmi memeriksa rilis stabil GitHub saat kamu membuka atau
 3. Kembali ke Saku, pilih **Pasang pembaruan**, lalu konfirmasi di Android. Kamu bisa mencabut izin pemasangan setelah selesai.
 
 Build lokal tanpa Firebase tidak meminta izin internet atau pemasangan APK. Pengelola fork dapat membaca [panduan distribusi](SECURITY.md#pembaruan-android) sebelum merilis build sendiri.
+
+### Apa yang baru?
+
+Mulai **v1.5.0**, buka **Pengaturan → Pembaruan** untuk membaca ringkasan perubahan sebelum mengunduh APK. Ketuk **Selengkapnya** untuk melihat detail. Kalau Saku sudah terbaru, catatan yang tampil adalah milik versi terpasang.
+
+Saku mengambil catatan dari GitHub bersamaan dengan pemeriksaan versi. Catatan terakhir tetap bisa dibaca tanpa internet setelah berhasil dimuat. Teks ditampilkan tanpa tautan aktif dan dibatasi hingga 16.384 karakter. Riwayat lengkap tersedia di [semua rilis](https://github.com/vadchil/saku-android/releases).
 
 ## Di mana data disimpan?
 

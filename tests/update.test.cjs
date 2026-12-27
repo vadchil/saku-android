@@ -61,3 +61,47 @@ test('an offline check keeps the dashboard clear', async () => {
   assert.equal(ui.notice.hidden, true);
   assert.equal(ui.updater.rowText(), 'v1.4.0');
 });
+
+function notesFor(state) {
+  const context = {document: {addEventListener() {}}, state};
+  return vm.runInNewContext(src + '\nreleaseNotes(state)', context);
+}
+
+test('release notes match the offered or installed version, including offline', () => {
+  const state = {version:'1.5.0', tag:'v1.6.0', notesTag:'v1.6.0', error:'Offline',
+    notes:'## Rilis baru\r\n\r\n- **Buku** lokal\r\n- [Panduan](https://example.org) baru\r\n- Detail ketiga'};
+  const data = notesFor(state);
+  assert.deepEqual([...data.preview], ['Buku lokal', 'Panduan baru']);
+  assert.equal(data.more, true);
+  assert.match(data.full, /Detail ketiga/);
+  assert.equal(notesFor({...state, tag:'v1.7.0'}), null);
+  assert.equal(notesFor({...state, tag:''}), null);
+  assert.equal(notesFor({...state, tag:'', version:'1.6.0'}).target, 'v1.6.0');
+  assert.equal(notesFor({version:'1.5.0'}), null);
+});
+
+test('empty, short, and long release notes', () => {
+  const state = {version:'1.5.0', notesTag:'v1.5.0'};
+  assert.equal(notesFor(state).full, '');
+  assert.equal(notesFor({...state, notes:'Satu perbaikan.'}).more, false);
+  const long = '🚀'.repeat(140);
+  const data = notesFor({...state, notes:long});
+  assert.equal(data.full, long);
+  assert.equal(data.more, true);
+  assert.equal(data.preview[0], '🚀'.repeat(122)+'…');
+});
+
+test('release body stays inert text even when it contains HTML', () => {
+  const raw = '<button data-do="updateInstall">install</button>';
+  const nodes = new Map();
+  function node() {
+    return {children:[], appendChild(child){this.children.push(child)},
+      set innerHTML(value){throw Error('HTML insertion')},
+      querySelector(key){if(!nodes.has(key)) nodes.set(key,node()); return nodes.get(key)}};
+  }
+  const host = node();
+  const state = {version:'1.5.0', notesTag:'v1.5.0', notes:'- '+raw};
+  vm.runInNewContext(src+'\nshowNotes(host,state)', {document:{createElement:node,addEventListener(){}},host,state});
+  assert.equal(nodes.get('ul').children[0].textContent, raw);
+  assert.equal(nodes.get('details').hidden, true);
+});

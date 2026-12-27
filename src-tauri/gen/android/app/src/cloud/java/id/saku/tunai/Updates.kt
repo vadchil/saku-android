@@ -58,6 +58,11 @@ object Updates {
             put("percent",progress)
             put("error",issue)
             put("tag",offer?.tag.orEmpty())
+            val notesTag = p.getString("notesTag","")
+            if (notesTag == (offer?.tag ?: "v" + BuildConfig.VERSION_NAME)) {
+                put("notesTag",notesTag)
+                put("notes",p.getString("notes",""))
+            }
             put("size",offer?.size ?: 0L)
             put("ready",offer != null && ready(ctx,offer))
             put("allowed",allowed(ctx))
@@ -79,8 +84,10 @@ object Updates {
             "updateCancel" -> if(task == "download") cancelled = true
             "updateCheck","updateAuto" -> if (task.isEmpty()) {
                 val manual = req.action == "updateCheck"
+                // Refresh on the first launch after an upgrade, respecting the user's toggle.
+                val sameVersion = p.getInt("checkedVersion",0) == BuildConfig.VERSION_CODE
                 if (manual || (p.getBoolean("auto",true) &&
-                    ReleasePolicy.due(now,p.getLong("last",0),p.getLong("attempt",0)))) {
+                    ReleasePolicy.due(now,if (sameVersion) p.getLong("last",0) else 0L,p.getLong("attempt",0)))) {
                     p.edit().putLong("attempt",now).apply()
                     start("check") { checkRelease(ctx) }
                 }
@@ -192,6 +199,9 @@ object Updates {
             requireNotNull(next)
         }
         val edit = prefs(ctx).edit().putLong("last",System.currentTimeMillis()).putString("offer",next?.json())
+            .putInt("checkedVersion",BuildConfig.VERSION_CODE)
+            .putString("notesTag",tag)
+            .putString("notes",ReleasePolicy.notes(meta.opt("body") as? String))
         if (next == null || !ready(ctx,next)) {
             edit.remove("verified")
             apk(ctx).delete()

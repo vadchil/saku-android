@@ -5,6 +5,12 @@ import org.junit.Assert.*
 import java.net.URL
 
 class ReleasePolicyTest {
+    @Test fun keepNotesBoundedAndUnicodeSafe() {
+        assertEquals("",ReleasePolicy.notes(null))
+        assertEquals("Isi rilis",ReleasePolicy.notes("  Isi rilis\n"))
+        val prefix = "a".repeat(16_383)
+        assertEquals(prefix + "\n…",ReleasePolicy.notes(prefix + "🚀 akhir"))
+    }
     @Test fun compareVersions() {
         assertEquals(1004000,ReleasePolicy.code("v1.4.0"))
         assertTrue(ReleasePolicy.code("v1.10.0") > ReleasePolicy.code("v1.9.99"))

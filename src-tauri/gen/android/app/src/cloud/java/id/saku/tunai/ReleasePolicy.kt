@@ -20,6 +20,13 @@ internal object ReleasePolicy {
         url.protocol == "https" && url.userInfo == null && url.port in setOf(-1,443) &&
             url.host in setOf("github.com","release-assets.githubusercontent.com","objects.githubusercontent.com")
 
+    // Keep the cached body bounded even for releases with large generated notes.
+    fun notes(body: String?): String {
+        val text = body.orEmpty().trim()
+        if (text.length <= 16_384) return text
+        return text.take(16_384).dropLastWhile { it.isHighSurrogate() } + "\n…"
+    }
+
     fun due(now: Long, last: Long, attempt: Long): Boolean =
         (last <= 0 || now < last || now-last >= 86_400_000L) &&
         (attempt <= 0 || now < attempt || now-attempt >= 900_000L)

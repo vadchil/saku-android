@@ -1,4 +1,41 @@
 'use strict';
+// GitHub supplies Markdown. Only insert its contents as text, never as interactive HTML.
+function releaseNotes({tag,version,notesTag,notes}) {
+ const target = tag || 'v'+version;
+ if(!notesTag || notesTag!==target)return null;
+ const body=String(notes||'').replace(/\r\n?/g,'\n').trim();
+ const lines=body.split('\n').map(line=>line.trim());
+ const bullets=lines.filter(line=>/^[-*+] +/.test(line));
+ const plain=line=>line.replace(/^[-*+] +/,'').replace(/^#{1,6} +/,'')
+   .replace(/!\[([^\]\n]*)\]\([^)\n]*\)/g,'$1')
+   .replace(/\[([^\]\n]*)\]\([^)\n]*\)/g,'$1')
+   .replace(/\*\*|__|\x60/g,'').trim();
+ const changes=(bullets.length?bullets:lines.filter(line=>line&&!line.startsWith('#')))
+   .slice(0,2).map(plain).filter(Boolean);
+ const preview=changes.map(line=>Array.from(line).length>125?Array.from(line).slice(0,122).join('')+'…':line);
+ const full=lines.map(line=>/^[-*+] +/.test(line)?'• '+plain(line):plain(line)).join('\n').trim();
+ const more=full && (lines.filter(Boolean).length>preview.length || changes.some((line,i)=>line!==preview[i]));
+ return {target,preview,full,more:!!more};
+}
+function showNotes(host,state){
+ const data=releaseNotes(state);
+ if(!data){host.hidden=true;return}
+ host.querySelector('h3').textContent='Apa yang baru di '+data.target+'?';
+ const list=host.querySelector('ul');
+ for(const item of data.preview){
+   const li=document.createElement('li');
+   li.textContent=item;
+   list.appendChild(li);
+ }
+ list.hidden=!data.preview.length;
+ const message=host.querySelector('p');
+ message.hidden=!!data.preview.length;
+ if(!message.hidden)message.textContent=data.full||'Belum ada catatan untuk versi ini.';
+ const details=host.querySelector('details');
+ details.hidden=!data.more||!data.preview.length;
+ details.querySelector('div').textContent=data.full;
+}
+
 // Requests are serialized so a stale progress poll cannot replace the latest action.
 const updater = (() => {
  let status = {}, timer = 0, queue = Promise.resolve(), started = false;
@@ -42,15 +79,17 @@ const updater = (() => {
      }
      controls+=btn('updateCheck',tag?'Cek lagi':'Cek pembaruan',tag?'btn soft wide':'btn wide','history')
    }
-   const key=JSON.stringify([version,tag,task,auto,last,error,allowed,ready]);
+   const key=JSON.stringify([version,tag,task,auto,last,error,allowed,ready,status.notesTag,status.notes]);
    if(panel.dataset.state!==key){
      panel.dataset.state=key;
      panel.innerHTML='<div class="releaseCard"><img src="icon.svg" width="48" height="48" alt=""><div><b>'+title+'</b><small>'+details+'</small></div></div>'+
        '<p class="muted">Terpasang · Saku v'+esc(version||'…')+'</p>'+
        (error?'<p role="alert" class="info">'+esc(error)+'</p>':'')+
+       '<section class="releaseNotes"><h3></h3><ul></ul><p></p><details><summary><span>Selengkapnya</span><span>Ringkas</span></summary><div></div></details></section>'+
        '<div id="updateActions">'+controls+'</div>'+
        '<label class="switch"><input id="autoUpdates" type="checkbox" '+(auto?'checked':'')+'>Cek otomatis</label>'+
        '<small class="muted">Cek rilis GitHub saat Saku dibuka, sekali sehari jika berhasil. Unduhan hanya dimulai saat kamu memilihnya.</small>';
+     showNotes(panel.querySelector('.releaseNotes'),status);
      $('#autoUpdates').onchange=e=>send('updateToggle',String(e.target.checked))
    }else if(task==='download'){
      $('#updateActions progress').value=status.percent;
