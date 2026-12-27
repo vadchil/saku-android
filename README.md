@@ -6,7 +6,7 @@
 Bagi uang ke beberapa pos, catat setiap belanja, lalu cocokkan dengan isi dompet.</p>
 <p align="center"><strong>Android 7+</strong> &nbsp; · &nbsp; Rust &amp; Tauri 2 &nbsp; · &nbsp; Kotlin &nbsp; · &nbsp; <a href="LICENSE">MIT</a></p>
 <p align="center">
-  <a href="#tampilan">Tampilan</a> ·
+  <a href="https://vadchil.github.io/saku-android/">Situs Saku</a> · <a href="https://github.com/vadchil/saku-android/releases/latest">Unduh APK</a> · <a href="#tampilan">Tampilan</a> ·
   <a href="#mulai-mencatat">Cara pakai</a> ·
   <a href="#build-android">Build Android</a> ·
   <a href="FIREBASE.md">Firebase</a> ·

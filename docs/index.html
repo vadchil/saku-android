@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saku — Anggaran uang tunai untuk Android</title>
+<meta name="description" content="Bagi uang tunai ke tiap pos, catat belanja, dan pantau tabungan di Android. Gratis, bisa offline, dan tidak wajib login.">
+<meta name="theme-color" content="#f8faf0">
+<meta property="og:title" content="Saku — Anggaran uang tunai untuk Android">
+<meta property="og:description" content="Catat pengeluaran dan pantau tabungan, bahkan saat offline.">
+<meta property="og:image" content="https://vadchil.github.io/saku-android/art/share.png">
+<meta property="og:url" content="https://vadchil.github.io/saku-android/">
+<link rel="icon" href="art/icon.svg" type="image/svg+xml">
+<link rel="preload" as="font" href="art/700Bold.ttf" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script defer src="site.js"></script>
+</head>
+<body id="awal">
+<svg class="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="android" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M1 18a11 11 0 0 1 22 0ZM6 13a1.15 1.15 0 1 0 2.3 0A1.15 1.15 0 1 0 6 13m9.7 0a1.15 1.15 0 1 0 2.3 0 1.15 1.15 0 1 0-2.3 0"/><path d="M7 9 4 4m13 5 3-5" stroke-width="1.5"/></symbol>
+<symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.15c-3.22.69-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.19 1.78 1.19 1.04 1.77 2.72 1.26 3.38.96.1-.75.41-1.26.74-1.55-2.57-.29-5.28-1.29-5.28-5.73 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.48.11-3.08 0 0 .98-.32 3.19 1.18a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.18 3.18-1.18.63 1.6.23 2.79.11 3.08.75.81 1.2 1.85 1.2 3.11 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.14v3.19c0 .31.2.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+</svg>
+<a class="skip" href="#utama">Lewati navigasi</a>
+<div class="sky">
+<header class="wrap">
+<a class="brand" href="#awal"><img src="art/icon.svg" width="45" height="45" alt="">Saku</a>
+<nav aria-label="Menu utama" id="menu"><a href="#fitur">Fitur</a><a href="#tampilan">Tampilan</a><a href="#faq">FAQ</a></nav>
+<a class="github" href="https://github.com/vadchil/saku-android"><svg aria-hidden="true" class="ico"><use href="#github"/></svg> GitHub <svg aria-hidden="true" class="ico"><use href="#next"/></svg></a>
+<button class="menu" aria-expanded="false" aria-controls="menu" aria-label="Buka menu"><span></span><span></span></button>
+</header>
+<main id="utama">
+<section class="hero wrap" aria-label="Saku untuk Android">
+<div class="copy">
+<h1>Uang tunai,<br>rapi di <em>Saku<svg viewBox="0 0 230 22" preserveAspectRatio="none" aria-hidden="true"><path d="M3 17Q90-6 222 5Q232 6 226 11Q125 5 11 22Z" fill="#99d44f"/></svg></em>.</h1>
+<p>Bagi uang ke tiap pos, catat pengeluaran, dan pantau target tabungan. Saku gratis dan bisa dipakai tanpa internet atau akun.</p>
+<div class="actions"><a class="button download" data-apk href="https://github.com/vadchil/saku-android/releases/latest"><svg aria-hidden="true" class="ico"><use href="#down"/></svg><span>Unduh APK</span></a><a class="peek" href="#tampilan">Lihat tampilan <svg aria-hidden="true" class="ico"><use href="#next"/></svg></a></div>
+<div class="meta"><svg aria-hidden="true" class="ico"><use href="#android"/></svg> Android 7.0+ <span data-info></span></div>
+</div>
+<div class="stage">
+<div class="sun"></div>
+<svg class="sky-art" viewBox="0 0 600 610" aria-hidden="true">
+<g fill="#fffef4"><path d="M11 149q-3-12 21-13c-3-26 23-46 44-32 13-47 81-31 77 17q37-3 41 21q0 7-23 7Z"/><path d="M432 86q0-15 21-16c4-39 50-42 59-11 19-14 39-1 39 18q19-1 22 11Z"/></g>
+<path d="M48 219c18 18 26 47 9 50s-18-40 22-41c60-2 41 77 88 91M499 385c9-29 62-12 58-42q-6-25-24-4c-13 22 44 20 47-46" fill="none" stroke="#529f77" stroke-dasharray="5 8" stroke-linecap="round" stroke-width="2.3"/>
+<g fill="#ffbd39"><path id="twinkle" d="M0-20Q2-2 15 0Q2 2 0 20Q-2 2-15 0Q-2-2 0-20" transform="translate(113 355) rotate(10)"/><path d="M121 320q1 11 10 13-9 2-10 13-1-11-10-13 9-2 10-13M502 127q2 18 16 19-14 3-16 20-3-17-16-20 13-1 16-19"/></g>
+<path d="M95 50q10-5 20 5 5-12 16-13M50 70q7-4 13 4 4-8 12-9" fill="none" stroke="#598977" stroke-width="3.2" stroke-linecap="round"/>
+</svg>
+<img class="coin c1" src="art/coin.svg" alt=""><img class="coin c2" src="art/coin.svg" alt="">
+<div class="phone"><img src="screenshots/ringkasan.png" alt="Beranda Saku dengan saldo tunai dan sisa uang tiap pos" width="1080" height="2400" fetchpriority="high"></div>
+<img class="piko" src="art/piko.svg" alt="Piko, maskot Saku yang membawa koin">
+</div>
+<div class="landscape" aria-hidden="true"></div>
+</section>
+
+<section class="features wrap" id="fitur">
+<h2>Satu aplikasi untuk <span>uang harianmu.</span></h2>
+<div class="points">
+<article><img src="art/wallet.svg" width="96" height="86" alt=""><h3>Pos anggaran</h3><p>Pisahkan uang makan, jajan, dan kebutuhan lain. Lihat sisa uang di setiap pos setelah belanja.</p></article>
+<article><img src="art/jar.svg" width="96" height="86" alt=""><h3>Target tabungan</h3><p>Sisihkan uang dari pos mana pun. Uang yang dipindahkan ke tabungan tetap masuk dalam total saldo.</p></article>
+<article><img src="art/calendar.svg" width="96" height="86" alt=""><h3>Kalender belanja</h3><p>Lihat hari paling boros dari warna kalender. Ketuk tanggal untuk memeriksa rincian atau mencatat belanja yang terlewat.</p></article>
+<article><img src="art/cloud.svg" width="96" height="86" alt=""><h3>Sinkronisasi otomatis</h3><p>Catat saat offline. Setelah masuk dengan akun yang sama, perubahan dikirim ke perangkat lain saat internet kembali.</p></article>
+</div></section>
+<section id="tampilan" class="gallery"><div class="wrap">
+<div class="heading"><div><h2>Intip tampilan Saku</h2><p>Ketuk layar untuk memperbesar.</p></div><div class="arrows"><button class="prev" aria-label="Tampilan sebelumnya"><svg aria-hidden="true" class="ico"><use href="#next"/></svg></button><button class="next" aria-label="Tampilan berikutnya"><svg aria-hidden="true" class="ico"><use href="#next"/></svg></button></div></div>
+<div class="strip" role="region" aria-label="Galeri tangkapan layar" tabindex="0">
+<a class="shot" href="screenshots/ringkasan.png" aria-label="Perbesar Ringkasan"><span>Ringkasan<svg aria-hidden="true" class="ico"><use href="#zoom"/></svg></span><img width="1080" height="2400" loading="lazy" src="screenshots/ringkasan.png" alt="Saldo tunai dan sisa anggaran setiap pos"></a>
+<a class="shot" href="screenshots/catat.png" aria-label="Perbesar Catat pengeluaran"><span>Catat pengeluaran<svg aria-hidden="true" class="ico"><use href="#zoom"/></svg></span><img width="1080" height="2400" loading="lazy" src="screenshots/catat.png" alt="Pilih nominal dan pos saat mencatat belanja"></a>
+<a class="shot" href="screenshots/kalender.png" aria-label="Perbesar Kalender"><span>Kalender<svg aria-hidden="true" class="ico"><use href="#zoom"/></svg></span><img width="1080" height="2400" loading="lazy" src="screenshots/kalender.png" alt="Pengeluaran harian di kalender Desember"></a>
+<a class="shot" href="screenshots/riwayat.png" aria-label="Perbesar Riwayat"><span>Riwayat<svg aria-hidden="true" class="ico"><use href="#zoom"/></svg></span><img width="1080" height="2400" loading="lazy" src="screenshots/riwayat.png" alt="Daftar transaksi dan perpindahan saldo"></a>
+<a class="shot" href="screenshots/laporan.png" aria-label="Perbesar Laporan"><span>Laporan<svg aria-hidden="true" class="ico"><use href="#zoom"/></svg></span><img width="1080" height="2400" loading="lazy" src="screenshots/laporan.png" alt="Pola pengeluaran bulanan dan porsi belanja tiap pos"></a>
+<a class="shot" href="screenshots/rekap.png" aria-label="Perbesar Rekap"><span>Rekap<svg aria-hidden="true" class="ico"><use href="#zoom"/></svg></span><img width="1080" height="2400" loading="lazy" src="screenshots/rekap.png" alt="Kartu rekap dengan Piko tanpa nominal belanja"></a>
+</div>
+</div></section>
+<section class="faq wrap" id="faq"><div><h2>Tanya jawab</h2><p>Masih ada pertanyaan? <a href="https://github.com/vadchil/saku-android/issues">Tanya di GitHub</a></p></div>
+<div>
+<details><summary>Haruskah aku login untuk mulai mencatat?</summary><p>Tidak. Pilih <strong>Lanjut sebagai tamu</strong> untuk menyimpan catatan di HP. Kamu bisa membagi pos, mencatat transaksi, dan melihat laporan tanpa internet.</p></details>
+<details><summary>Bagaimana kalau aku ganti HP?</summary><p>Untuk mode tamu, simpan cadangan lewat Pengaturan lalu pulihkan file JSON di HP baru. Simpan file ini secara pribadi. Kalau sudah masuk, tunggu status Tersinkron lalu gunakan akun yang sama di HP baru.</p></details>
+<details><summary>Apakah nominal belanja ikut dibagikan di rekap?</summary><p>Kartu rekap tidak menampilkan nominal, nama pos, atau catatan transaksi. Lihat pratinjau kartu sebelum memilih aplikasi untuk membagikannya.</p></details>
+<details><summary>Bagaimana cara memasang APK Saku?</summary><p>Unduh APK dari rilis resmi Saku di GitHub, lalu buka file itu di Android 7.0 atau lebih baru. Ikuti petunjuk Android untuk memasang aplikasi. Untuk memperbarui, pasang di atas versi lama tanpa mencopotnya.</p></details>
+</div></section>
+<section class="get"><div class="wrap"><h2>Mulai dari isi dompetmu.</h2><div><a class="button download" data-apk href="https://github.com/vadchil/saku-android/releases/latest"><svg aria-hidden="true" class="ico"><use href="#down"/></svg><span>Unduh APK</span></a><div class="meta"><svg aria-hidden="true" class="ico"><use href="#android"/></svg> Android 7.0+ <span data-info></span></div></div></div></section>
+</main></div>
+<footer class="wrap"><a class="brand" href="#awal"><img src="art/icon.svg" width="45" height="45" alt="">Saku</a><a href="https://github.com/vadchil/saku-android/blob/main/SECURITY.md">Privasi &amp; keamanan</a><a href="https://github.com/vadchil/saku-android/blob/main/LICENSE">Lisensi MIT</a><a href="https://github.com/vadchil/saku-android"><svg aria-hidden="true" class="ico"><use href="#github"/></svg> GitHub</a></footer>
+<dialog aria-label="Tampilan Saku"><button aria-label="Tutup" class="close"><svg aria-hidden="true" class="ico"><use href="#close"/></svg></button><button class="prev" aria-label="Gambar sebelumnya"><svg aria-hidden="true" class="ico"><use href="#next"/></svg></button><figure><img alt=""><figcaption aria-live="polite"></figcaption></figure><button class="next" aria-label="Gambar berikutnya"><svg aria-hidden="true" class="ico"><use href="#next"/></svg></button></dialog>
+</body>
+</html>
