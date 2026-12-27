@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog Saku — Riwayat pembaruan Android</title>
+<meta name="description" content="Lihat riwayat versi Saku untuk Android, perubahan tiap rilis, dan tautan unduh APK resmi dari GitHub.">
+<meta name="theme-color" content="#f8faf0">
+<meta property="og:title" content="Changelog Saku — Riwayat pembaruan Android">
+<meta property="og:description" content="Baca perubahan tiap versi Saku dan unduh APK terbaru.">
+<meta property="og:image" content="https://vadchil.github.io/saku-android/art/share.png">
+<meta property="og:url" content="https://vadchil.github.io/saku-android/changelog.html">
+<link rel="icon" href="art/icon.svg" type="image/svg+xml">
+<link rel="preload" as="font" href="art/700Bold.ttf" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script defer src="menu.js"></script>
+<link rel="stylesheet" href="changelog.css">
+<script defer src="changelog.js"></script>
+</head>
+<body id="awal">
+<svg class="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.15c-3.22.69-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.19 1.78 1.19 1.04 1.77 2.72 1.26 3.38.96.1-.75.41-1.26.74-1.55-2.57-.29-5.28-1.29-5.28-5.73 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.48.11-3.08 0 0 .98-.32 3.19 1.18a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.18 3.18-1.18.63 1.6.23 2.79.11 3.08.75.81 1.2 1.85 1.2 3.11 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.14v3.19c0 .31.2.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+</svg>
+<a class="skip" href="#utama">Lewati navigasi</a>
+<div class="logSky">
+<header class="wrap">
+<a class="brand" href="./"><img src="art/icon.svg" width="45" height="45" alt="">Saku</a>
+<nav aria-label="Menu utama" id="menu"><a href="./#fitur">Fitur</a><a href="./#tampilan">Tampilan</a><a href="changelog.html" aria-current="page">Changelog</a><a href="./#faq">FAQ</a></nav>
+<a class="github" href="https://github.com/vadchil/saku-android"><svg aria-hidden="true" class="ico"><use href="#github"/></svg> GitHub <svg aria-hidden="true" class="ico"><use href="#next"/></svg></a>
+<button class="menu" aria-expanded="false" aria-controls="menu" aria-label="Buka menu"><span></span><span></span></button>
+</header>
+<div class="logHero wrap">
+  <div>
+    <a href="./" class="back"><svg class="ico" aria-hidden="true"><use href="#next"/></svg>Beranda</a>
+    <h1>Changelog <em>Saku<svg viewBox="0 0 230 22" preserveAspectRatio="none" aria-hidden="true"><path d="M3 17Q90-6 222 5Q232 6 226 11Q125 5 11 22Z" fill="#99d44f"/></svg></em></h1>
+    <p>Lihat fitur baru dan perbaikan di setiap versi Saku.</p>
+  </div>
+  <img src="art/piko.svg" alt="" width="210" height="210" class="logPiko">
+  <div class="landscape" aria-hidden="true"></div>
+</div>
+</div>
+<main class="wrap" id="utama">
+  <div class="logToolbar">
+    <h2>Riwayat versi</h2>
+    <label>Urutan
+      <select id="order" disabled>
+        <option value="desc">Terbaru dulu</option>
+        <option value="asc">Terlama dulu</option>
+      </select>
+    </label>
+  </div>
+  <div id="status" role="status"></div>
+  <button type="button" id="retry" hidden>Coba lagi</button>
+  <noscript>Aktifkan JavaScript untuk menampilkan riwayat di sini atau buka GitHub di bawah.</noscript>
+  <div id="versions" aria-busy="true"></div>
+  <a class="allReleases" href="https://github.com/vadchil/saku-android/releases">Semua rilis di GitHub <svg class="ico" aria-hidden="true"><use href="#next"/></svg></a>
+</main>
+<footer class="wrap"><a class="brand" href="./"><img src="art/icon.svg" width="45" height="45" alt="">Saku</a><a href="#awal">Ke atas</a><a href="https://github.com/vadchil/saku-android/blob/main/SECURITY.md">Privasi &amp; keamanan</a><a href="https://github.com/vadchil/saku-android/blob/main/LICENSE">Lisensi MIT</a><a href="https://github.com/vadchil/saku-android"><svg aria-hidden="true" class="ico"><use href="#github"/></svg> GitHub</a></footer>
+</body>
+</html>
