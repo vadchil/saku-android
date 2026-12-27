@@ -21,6 +21,7 @@ if (firebaseFile.isFile) apply(plugin = "com.google.gms.google-services")
 android {
     compileSdk = 37
     sourceSets.getByName("main").java.srcDir(if (online) "src/cloud/java" else "src/local/java")
+    if (online) sourceSets.getByName("test").java.srcDir("../../../../tests/android")
     if (!online) {
         for (kind in listOf("release","debug")) sourceSets.getByName(kind).manifest.srcFile("src/local/AndroidManifest.xml")
     }

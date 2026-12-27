@@ -42,6 +42,7 @@ object Cloud {
     }
 
     fun run(screen: MainActivity, req: Request, call: Invoke) {
+        if (req.action.startsWith("update")) return Updates.run(screen,req,call)
         if (FirebaseApp.getApps(screen).isEmpty()) {
             if (req.action == "account") call.resolve(JSObject().apply { put("enabled",false) })
             else call.reject("Konfigurasi Firebase belum tersedia.")

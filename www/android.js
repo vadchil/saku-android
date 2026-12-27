@@ -55,6 +55,7 @@ async function shortcut(){
 }
 async function enterBook(first=false){
  $('header').hidden=false;
+ updater.start();
  render();
  refreshWidget();
  const fromWidget=await shortcut();

@@ -14,6 +14,14 @@ Sertakan versi Saku dan Android, mode tamu atau akun, serta dampak yang terlihat
 - **Insight AI** hanya berjalan setelah pengguna menyetujui permintaan. Saku mengirim persentase pos terbesar, porsi akhir pekan, dan arah perubahan belanja. Pemrosesan oleh penyedia mengikuti ketentuan layanannya. Laporan lokal bisa dipakai tanpa AI.
 - **Cadangan** berbentuk JSON yang bisa dibaca. Simpan di tempat pribadi. Menghapus aplikasi dapat menghilangkan data yang belum dikirim. Menghapus salinan lokal tidak menghapus data di server.
 
+## Pembaruan Android
+
+APK resmi menghubungi API publik GitHub untuk mencari rilis stabil terbaru. GitHub menerima metadata koneksi seperti alamat IP. Pemeriksa tidak mengirim buku kas, akun Firebase atau token. Pengguna bisa mematikan pemeriksaan otomatis di **Pengaturan → Pembaruan**. Unduhan dan pemasangan memerlukan pilihan pengguna.
+
+Saku membatasi sumber unduhan, menyimpan APK dalam cache privat dan memeriksa ukuran, SHA-256 dari metadata rilis, identitas paket, versi yang lebih tinggi serta sertifikat yang sama dengan aplikasi terpasang. Pemeriksaan diulang sebelum membuka pemasang Android. Jika pemasangan gagal, periksa asal APK dan kunci penandatanganan. Jangan menghapus aplikasi untuk memaksa pembaruan.
+
+Rilis resmi memakai tag stabil `vX.Y.Z` dan aset universal `Saku-vX.Y.Z.apk` atau `Saku-vX.Y.Z-universal.apk`. Periksa digest GitHub sebelum publikasi. Jika mendistribusikan fork, gunakan identitas paket dan kunci sendiri. Sesuaikan repositori serta pola nama aset di `ReleasePolicy.kt` beserta pengujiannya, atau gunakan varian lokal tanpa pemeriksa pembaruan.
+
 ## Sebelum membuka kode atau merilis APK
 
 1. Gunakan proyek Firebase terpisah untuk setiap fork. Jangan sertakan file konfigurasi asli, kunci admin, token App Check, berkas penandatanganan, data emulator, atau hasil build di Git.

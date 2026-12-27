@@ -37,6 +37,18 @@ Enam tangkapan layar dari emulator Android dengan data contoh. Tombol **Insight 
 
 **Supaya tidak lupa** · Aktifkan pengingat harian dari ikon lonceng. Pasang widget 4 × 2 lewat Pengaturan untuk membuka Catat, Cek dompet, atau Kalender langsung dari layar awal. Widget menampilkan jumlah transaksi keluar hari ini tanpa nominal.
 
+## Memperbarui Saku
+
+Masih memakai **v1.3.0**? Unduh [APK resmi terbaru](https://github.com/vadchil/saku-android/releases/latest) sekali dan pilih **Update** di Android. Pasang di atas aplikasi yang ada. Simpan cadangan JSON terlebih dahulu, terutama jika memakai mode tamu. **Jangan hapus aplikasi atau data Saku** jika Android menolak pemasangan.
+
+Mulai **v1.4.0**, APK resmi memeriksa rilis stabil GitHub saat kamu membuka atau kembali ke Saku, termasuk dalam mode tamu. Setelah pemeriksaan berhasil, Saku menunggu 24 jam sebelum mengecek otomatis lagi. Pencatatan tetap bisa berjalan tanpa internet.
+
+1. Ketuk pemberitahuan versi baru di beranda atau buka **Pengaturan → Pembaruan**. Di sini kamu juga bisa memeriksa secara manual atau mematikan **Cek otomatis**.
+2. Pilih **Unduh pembaruan**. Setelah APK lolos pemeriksaan, izinkan pemasangan dari Saku bila diminta Android.
+3. Kembali ke Saku, pilih **Pasang pembaruan**, lalu konfirmasi di Android. Kamu bisa mencabut izin pemasangan setelah selesai.
+
+Build lokal tanpa Firebase tidak meminta izin internet atau pemasangan APK. Pengelola fork dapat membaca [panduan distribusi](SECURITY.md#pembaruan-android) sebelum merilis build sendiri.
+
 ## Di mana data disimpan?
 
 | | Tamu | Masuk dengan email atau Google |
@@ -87,7 +99,7 @@ Tanpa `google-services.json`, build lokal tidak meminta izin internet. Untuk men
 | [src-tauri/src](src-tauri/src) | Validasi Rust, penyimpanan buku tamu, komunikasi dengan Android |
 | [app/src](src-tauri/gen/android/app/src) | Kotlin untuk widget, pengingat, penyimpanan per akun dan varian lokal atau Firebase |
 | [firestore.rules](firestore.rules) | Aturan akses buku per pengguna |
-| [tests](tests) | Pengujian anggaran, privasi rekap dan sinkronisasi |
+| [tests](tests) | Pengujian anggaran, privasi rekap, sinkronisasi dan pembaruan |
 
 ## Pengujian dan kontribusi
 
@@ -96,6 +108,14 @@ npm.cmd ci
 npm.cmd test
 cargo test --locked --manifest-path src-tauri/Cargo.toml --lib
 npm.cmd run check:public
+```
+
+Untuk menguji aturan pembaruan pada build dengan Firebase, jalankan perintah ini dari folder proyek setelah build Android.
+
+```powershell
+Push-Location src-tauri/gen/android
+.\gradlew.bat :app:testUniversalDebugUnitTest -x :app:rustBuildUniversalDebug
+Pop-Location
 ```
 
 Baca [panduan kontribusi](CONTRIBUTING.md) untuk cara menguji mode pesawat, mengambil screenshot dengan data contoh, dan memeriksa isi commit. Untuk masalah yang menyangkut data pribadi, ikuti [panduan keamanan](SECURITY.md).

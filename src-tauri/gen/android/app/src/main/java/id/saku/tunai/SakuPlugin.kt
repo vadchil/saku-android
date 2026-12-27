@@ -30,6 +30,7 @@ class SakuPlugin(private val host: Activity) : Plugin(host) {
         screen.runOnUiThread {
             try {
                 when (arg.action) {
+                    "updateStatus","updateCheck","updateAuto","updateDownload","updateInstall","updateCancel","updateToggle","updateLater",
                     "account","email","google","logout","insight","syncOpen","syncPoll","syncWrite","syncStop" -> Cloud.run(screen,arg,invoke)
                     "widget" -> { SakuWidget.sync(screen,arg.payload); invoke.resolve() }
                     "share" -> Share.recap(screen,arg.payload,invoke)

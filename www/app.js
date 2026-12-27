@@ -1,6 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s), main=$('main'), dialog=$('dialog');
 const paths={
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
  prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',share:'M12 3v12m-5-7 5-5 5 5M4 12v8h16v-8',person:'M17 8a5 5 0 1 1-10 0 5 5 0 0 1 10 0M3 22a9 7 0 0 1 18 0',
  other:'M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v5H4zM14 17h6m-3-3v6',
  bell:'M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3ZM10 21h4',
@@ -81,7 +82,7 @@ function dashboard(){
  const amount=current.daysOut[Number(today().slice(-2))];
 return `<section class="hero"><div class="land" aria-hidden="true"><i class="orb"></i><i class="cloud"></i><i class="starlight"></i><i class="ridge"></i></div><div class="heroLabel">${ico('wallet',22)} Sisa uang tunai<button data-do="eye" aria-label="${hidden?'Tampilkan':'Sembunyikan'} saldo">${ico(hidden?'hide':'eye')}</button></div>
 <h1>${show(view.total)}</h1><button class="daily" data-do="today"><span>Keluar hari ini <b>${show(amount)}</b></span><span>Bulan ini <b>${show(current.out)}</b></span></button><div class="heroActions">${btn('out','Catat pengeluaran','btn','plus')}${btn('in','Tambah uang','btn alt','cash')}</div></section>
-${signedIn()?'<button id="syncNotice" data-do="account" hidden></button>':''}<div class="grid"><section><div class="split sectionTitle"><h2>Pos anggaran</h2>${btn('add','Tambah pos','link','plus')}</div>
+<div id="updateNotice" hidden></div>${signedIn()?'<button id="syncNotice" data-do="account" hidden></button>':''}<div class="grid"><section><div class="split sectionTitle"><h2>Pos anggaran</h2>${btn('add','Tambah pos','link','plus')}</div>
 ${view.pots.map(pos).join('')}<div class="actions budgetActions">${view.pots.length>1?btn('move','Pindah saldo','move','move'):''}${btn('goal','Target tabungan','move','pig')}</div></section>
 <section class="activity"><div class="storyCta">${badge({icon:"report"})}<div class="rest"><h3>Jejak bulan ini</h3></div>${btn('storyNow','Rekap','link')}</div><div class="split sectionTitle"><h2>Aktivitas terbaru</h2>${btn('history','Lihat semua','link')}</div><div class="panel">${txList(events().slice(0,4))}</div>
 <div class="split callout"><div><h3>Saldo sudah cocok?</h3></div>${btn('check','Cek dompet')}</div></section></div>
@@ -108,7 +109,7 @@ function render(){
  $('nav').innerHTML=[['home','Ringkasan','grid'],['calendar','Kalender','calendar'],['history','Riwayat','history'],['report','Laporan','report']].map(([k,t,i])=>btn(k,t,k===page?'active':'',i)).join('');
  updateClock();
  main.innerHTML=({home:dashboard,calendar:calendarPage,history:historyPage,report})[page]();
- paintSync();
+ paintSync();updater.notice();
  if($('#filterPot'))$('#filterPot').onchange=e=>{potFilter=+e.target.value;render()};
  if($('#month'))$('#month').onchange=e=>{if(e.target.value&&e.target.value<=today().slice(0,7)){month=e.target.value;chosenDay=0}render()}
 }
