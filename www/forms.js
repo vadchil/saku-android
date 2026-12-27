@@ -172,7 +172,7 @@ async function securitySettings(){
 function settings(){
  modal('Pengaturan',`<div class="preferences">
  <h3>Anggaran</h3><div>${preference('wallets','Dompet','wallet')}${preference('budget','Smart Budget','wallet')}${preference('rules','Transaksi berulang','repeat')}${preference('managePots','Saldo awal dan pos','wallet')}${preference('reminder','Pengingat harian','bell')}</div>
- <h3>Aplikasi</h3><div>${preference('pin','Pasang widget','grid')}${preference('tutorial','Ulangi panduan','book')}${profile.enabled?preference('updates','Pembaruan','download',updater.rowText()):''}</div>
+ <h3>Aplikasi</h3><div>${preference('piko','Bersama Piko','heart')}${preference('pin','Pasang widget','grid')}${preference('tutorial','Ulangi panduan','book')}${profile.enabled?preference('updates','Pembaruan','download',updater.rowText()):''}</div>
  <h3>Akun dan data</h3><div>${preference('security','Privasi dan keamanan','lock')}${preference('account','Akun','person',syncText())}${preference('backups','Cadangkan atau pulihkan','history')}</div></div>`);
  device('status').then(s=>{
   const row=$('.pref[data-do="reminder"]');

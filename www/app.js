@@ -41,6 +41,7 @@ const show=rp;
 try{hidden=localStorage.getItem('saku.private')==='1'}catch{}
 function togglePrivacy(){
  hidden=!hidden;
+ if(hidden)hidePikoToast();
  clearSearch();
  try{localStorage.setItem('saku.private',hidden?'1':'0')}catch{toast('Mode ini hanya berlaku selama Saku terbuka.')}
  render()
@@ -81,7 +82,7 @@ function toast(msg,before){
 }
 let busy=false;
 async function save(next,msg,reset=false,undoable=false){
- const before=undoable?state:null;
+ const previous=state,oldView=view,before=undoable?state:null;
  if(busy)return;
  busy=true;
  const submit=$('form [type=submit]');
@@ -90,7 +91,9 @@ async function save(next,msg,reset=false,undoable=false){
   const posted=Smart.post(next,ledger(next),today());
   if(posted)ledger(next);
   const data=await writeBook(next,cache,'',reset);
-  cache=data;state=next;dialog.close();render();refreshWidget();toast(posted?msg+' · Jadwal diproses':msg,before);return true;
+  cache=data;state=next;dialog.close();render();refreshWidget();toast(posted?msg+' · Jadwal diproses':msg,before);
+  if(!reset&&msg!=='Perubahan diurungkan')pikoToast(previous,oldView);
+  return true;
  }catch(e){failure(e)}
  finally{busy=false;if(submit)submit.disabled=false}
 }
@@ -182,7 +185,7 @@ function report(){
  const out=sum('out');
  return `<div class="split filters"><h1>Laporan</h1><input aria-label="Bulan laporan" id="month" type="month" max="${today().slice(0,7)}" value="${month}"></div>
  <div class="summary"><div class="panel"><span class="muted">Uang masuk</span><b class="in">${show(sum('in'))}</b></div><div class="panel"><span class="muted">Pengeluaran</span><b>${show(out)}</b></div></div>
- ${insightBlock()}<h2 class="sectionTitle">Belanja per pos</h2><div class="panel">${view.all.map(p=>{let n=sum('out',p.id);return `<div class="item" style="${palette(p)}"><div class="row">${badge(p)}<b class="rest">${esc(p.name)}</b><b>${show(n)}</b></div><div class="track"><div class="fill" style="width:${out?n*100/out:0}%"></div></div></div>`}).join('')}</div>
+ ${pikoPrompt()}${insightBlock()}<h2 class="sectionTitle">Belanja per pos</h2><div class="panel">${view.all.map(p=>{let n=sum('out',p.id);return `<div class="item" style="${palette(p)}"><div class="row">${badge(p)}<b class="rest">${esc(p.name)}</b><b>${show(n)}</b></div><div class="track"><div class="fill" style="width:${out?n*100/out:0}%"></div></div></div>`}).join('')}</div>
  <p class="muted info">Persentase belanja dihitung dari total pengeluaran bulan ini. Saldo awal, transfer antardompet, dan perpindahan antarpos tidak dihitung. Koreksi dompet masuk sesuai jenisnya.</p>`
 }
 function render(){

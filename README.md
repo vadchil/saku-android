@@ -69,6 +69,24 @@ Ketuk **Smart Budget** di bawah saldo pada Ringkasan. Misalnya, saldo Jajan Rp15
 
 Jadwal diproses di perangkat saat Saku aktif atau dibuka kembali, termasuk saat offline. Jadwal hanya mencatat transaksi di buku Saku dan tidak melakukan pembayaran. Jika saldo pos kurang, cek jadwal yang tertunda sebelum menambah dana. Saku akan mencoba mencatatnya lagi setelah saldo cukup. Perbarui semua perangkat sebelum menggunakan jadwal pada akun yang sama.
 
+## Bersama Piko
+
+Buka **Laporan → Bersama Piko** atau pilih **Bersama Piko** dari Pengaturan. Piko membandingkan tujuh hari terakhir dengan tujuh hari sebelumnya di HP, tanpa akun, koneksi internet, atau panggilan AI. Jika ada beberapa pos dengan pengeluaran di kedua rentang, yang ditampilkan adalah pos dengan selisih rupiah terbesar. Ketuk **Lihat perbandingan** untuk memeriksa tanggal dan nominalnya.
+
+| Pencapaian | Pengingat anggaran | Malam hari |
+| :---: | :---: | :---: |
+| ![Progres tujuh hari dan lencana Piko](docs/screenshots/piko.png) | ![Pengingat untuk pos Jajan di Smart Budget](docs/screenshots/piko-anggaran.png) | ![Piko tertidur dan tiga lencana terkumpul](docs/screenshots/piko-malam.png) |
+
+Tampilan di Chrome menggunakan data contoh. Ketuk salah satu lencana untuk melihat cara mendapatkannya.
+
+- **7 Hari Rajin Mencatat** diperoleh setelah tujuh hari berturut-turut mencatat pemasukan atau pengeluaran secara manual. Jadwal otomatis, saldo awal, transfer, dan pindah saldo tidak dihitung.
+- **Target Pertama** diperoleh saat satu tabungan mencapai target. Uang boleh dipakai setelahnya. Pertahankan pos dan nilai target agar riwayatnya tetap dihitung.
+- **Sebulan Sesuai Anggaran** diperoleh setelah satu periode Smart Budget penuh dengan belanja di setidaknya satu pos berbatas dan tanpa melewati batas pos mana pun. Bawaan dari periode sebelumnya ikut dihitung.
+
+Lencana dihitung ulang dari isi buku, target, dan batas yang masih ada. Mengurungkan transaksi, menyunting riwayat, atau mengubah batas bisa mengubah progres. Piko mengingatkan saat setidaknya 80% jatah pos terpakai atau sudah disisihkan untuk tagihan. Jika tidak ada batas tetap, jatah dihitung dari pengeluaran periode ini ditambah saldo pos.
+
+Piko tidur mulai pukul 21.00 sampai sebelum 05.00 sesuai jam perangkat. Matikan **Animasi Piko** jika ingin tampilan statis. Mode privasi menyembunyikan insight personal dan pencapaian. Fitur **Insight AI** tetap opsional dan terpisah.
+
 ## Catatan harian dan privasi
 
 - **Catat cepat** memilih pos belanja terakhir yang masih punya saldo. Nominal yang melebihi sisa pos tidak bisa dipilih. Pintasan Catat di widget membuka menu yang sama.

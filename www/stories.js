@@ -5,7 +5,7 @@ function insightBlock(){
  const top=esc(view.get(s.topId).name);
  const change=s.delta===null?'Belum ada pembanding di bulan sebelumnya.':s.delta===0?'Belanja sekitar sama dengan periode pembanding.':`Belanja ${s.delta>0?'naik':'turun'} ${Math.abs(s.delta)}% dibanding ${month===today().slice(0,7)?'tanggal 1–'+s.cut+' bulan lalu':'bulan lalu'}.`;
  return `<section class="analysis">
- <div class="row"><img src="piko.svg" width="52" alt=""><h3>Pola belanja bulan ini</h3></div>
+ <div class="row"><h3>Pola belanja bulan ini</h3></div>
  <p><b>${top}</b> menyumbang ${s.share}% pengeluaran. Hari dengan belanja terbesar jatuh pada tanggal ${s.peakDay}, sebesar ${show(s.peak)}.</p>
  <p>${change}</p>
  <div class="row">${btn('story','Lihat rekap','btn') }${profile.enabled?btn('ai','Insight AI','link'):''}</div></section>`;

@@ -1,0 +1,90 @@
+.pikoArt{position:relative;display:inline-block;flex:none;width:84px;line-height:0}
+.pikoFigure{width:100%;height:auto;overflow:visible}
+.pikoJoy,.pikoNap,.pikoBrow,.sleep .pikoEyes,.cheer .pikoEyes,.cheer .pikoSmile,.alert .pikoSmile{display:none}
+.cheer .pikoJoy,.sleep .pikoNap,.alert .pikoBrow{display:block}
+.pikoArt i{position:absolute;left:4%;top:25%;font-style:normal;font-weight:700}
+.pikoArt i:nth-of-type(2){top:4%;left:71%;animation-delay:.12s}
+.pikoArt i:last-child{top:30%;left:94%;animation-delay:.24s}
+.pikoArt.cheer i{width:13%;height:13%;background:#ed9f12;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%)}
+.pikoArt.cheer i:nth-of-type(2){background:#40a578}
+.pikoArt.sleep i{font-size:16px;color:inherit;top:19%;left:77%}
+.pikoArt.sleep i:before{content:"z"}
+.pikoArt.sleep i:nth-of-type(2){font-size:20px;left:87%;top:5%}
+.pikoArt.sleep i:last-child{display:none}
+.pikoArt.alert i:first-of-type:before{content:"!";color:#bd6116;font-size:18px}
+.pikoHead{transform-origin:148px 200px}
+.pikoEyes{transform-origin:144px 126px}
+.pikoTail{transform-origin:211px 244px}
+.pikoCoin{transform-origin:151px 252px}
+.sleep .pikoHead{transform:rotate(-8deg)}
+.alert .pikoHead{transform:rotate(6deg)}
+@media(prefers-reduced-motion:no-preference){
+ .ready .pikoEyes,.alert .pikoEyes{animation:pikoBlink 5s ease-in-out infinite}
+ .ready .pikoTail,.cheer .pikoTail{animation:pikoWag 2.8s ease-in-out infinite}
+ .cheer .pikoBody{animation:pikoJump .88s ease-in-out 2}
+ .cheer .pikoCoin{animation:pikoSpin .88s ease-in-out 2}
+ .cheer i{animation:pikoStar 1.2s ease-out 2}
+ .alert .pikoHead{animation:pikoTilt 1.2s ease-in-out 2}
+ .sleep .pikoHead{animation:pikoDoze 3.6s ease-in-out infinite}
+ .sleep i{animation:pikoDrift 3.6s ease-in-out infinite}
+}
+.pikoStill .pikoArt *{animation:none}
+@keyframes pikoBlink{0%,88%,94%,100%{transform:scaleY(1)}91%{transform:scaleY(.06)}}
+@keyframes pikoWag{50%{transform:rotate(-9deg)}}
+@keyframes pikoJump{0%,72%,100%{transform:translateY(0)}14%,80%{transform:translateY(4px)}42%{transform:translateY(-34px)}}
+@keyframes pikoSpin{40%{transform:translateY(-7px) rotate(90deg)}}
+@keyframes pikoStar{0%{opacity:0;transform:translateY(20px) scale(.4)}45%{opacity:1;transform:translateY(-4px) rotate(60deg)}}
+@keyframes pikoTilt{45%{transform:rotate(-5deg)}}
+@keyframes pikoDoze{50%{transform:translateY(7px) rotate(-5deg)}}
+@keyframes pikoDrift{0%,100%{opacity:.35}50%{opacity:1;transform:translate(3px,-6px)}}
+.pikoPrompt,.pikoScene,.pikoCaution,.pikoAward{display:flex;align-items:center;gap:13px;width:100%;text-align:left}
+.pikoPrompt,.pikoScene{border-radius:20px;background:#f9edda;padding:17px;margin:16px 0;color:#503925}
+.pikoPrompt .rest>span,.pikoCaution .rest>span{display:block;font-size:.91rem;font-weight:400;margin-top:4px}
+.pikoPrompt small{display:block;font-weight:bold;color:var(--green);margin-top:8px}
+.pikoScene{margin:0 0 10px;padding:20px 16px;min-height:134px}
+.pikoScene .pikoArt{width:99px}
+.pikoScene small{color:inherit;font-weight:bold}
+.pikoScene p{font-size:.94rem;margin-top:5px}
+.pikoScene.night{background:#1b314b url(hills.svg) right 125% / auto 45% no-repeat;color:#fff;background-blend-mode:soft-light}
+.pikoScene.night small{color:#ffe29f}
+.pikoCompare{padding:0 3px}
+.pikoCompare summary{font-size:.92rem;color:var(--green);font-weight:bold;cursor:pointer;padding:12px 0}
+.pikoCompare p{overflow-wrap:anywhere}
+.pikoWeek{margin:13px 0 23px;padding:15px;background:#f3f8f5;border-radius:17px}
+.pikoDays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center}
+.pikoDays b{display:grid;place-items:center;aspect-ratio:1;max-width:34px;margin:4px auto 0;border-radius:50%;background:#e3ece6;font-size:.85rem;font-weight:400;width:100%}
+.pikoDays .done b{background:var(--green);color:white}
+.pikoWeek .smartNote{margin:12px 0 0}
+.pikoAward{padding:16px 0;font-size:.95rem}
+.pikoAward+.pikoAward{border-top:1px solid var(--line)}
+.pikoAward small{display:block;margin-top:3px}
+.pikoAward>svg{color:var(--muted)}
+.pikoMedal{position:relative;display:grid;place-items:center;border-radius:50%;height:43px;width:43px;flex:none;border:3px solid #e5ece7;background:#f4f7f5;color:#6a8178;isolation:isolate}
+.earned .pikoMedal{margin-bottom:6px;color:#84491a;background:#ffdf81;border-color:#f0b947;box-shadow:0 2px 0 #be7827}
+.earned .pikoMedal:before{content:"";position:absolute;top:38px;width:26px;height:13px;clip-path:polygon(0 0,100% 0,100% 100%,50% 60%,0 100%);background:#279869}
+.earned .goal:before{background:#9c77d7}
+.earned .budget:before{background:#4a88ba}
+.pikoTrack{display:block;height:5px;background:#e3ede8;border-radius:8px;margin-top:9px;overflow:hidden}
+.pikoTrack i{display:block;height:100%;background:#38a678;border-radius:inherit}
+.pikoMotion{padding-top:12px;border-top:1px solid var(--line)}
+.pikoPrize{text-align:center;border-radius:20px;background:var(--pale);padding:25px 12px 17px}
+.pikoPrize.earned{background:#fdf0d6}
+.pikoPrize .pikoArt{width:142px}
+.pikoPrize p{color:#52655c;font-size:.9rem;margin-top:5px}
+.pikoGuide{margin:18px 2px}
+.pikoCaution{margin-top:13px;border-radius:16px;padding:11px;background:#fff3df;color:#653d26}
+.pikoCaution .pikoArt{width:60px}
+#toast:empty{display:none}
+#toast.show.withPiko{display:flex;gap:10px;align-items:center;text-align:left;max-width:min(94%,440px);padding:9px 13px}
+#toast .pikoArt{width:48px}
+#toast .pikoMessage{font-weight:bold;font-size:.92rem;min-width:0}
+#toast .pikoMessage small{display:block;color:#d6e9df;font-size:.8rem}
+@media(max-width:370px){
+ .pikoPrompt,.pikoScene{padding:13px 10px;gap:9px}
+ .pikoPrompt .pikoArt,.pikoScene .pikoArt{width:65px}
+ .pikoWeek{padding:11px}
+ .pikoWeek h3{font-size:.96rem}
+ .pikoDays small{font-size:.76rem}
+ #toast.show.withPiko{gap:6px}
+ #toast .pikoArt{width:36px}
+}

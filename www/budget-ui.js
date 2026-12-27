@@ -43,7 +43,7 @@ function budgetPage(){
   <small>${periodLabel(b.start)} – ${dateStr(b.end)} · ${b.days} hari tersisa</small>
   <h3>${show(b.daily)}</h3><span>Sisa belanja hari ini</span>
   <p>Sisa bebas ${show(b.free)} · Tagihan ${show(b.reserved)}</p></section>
-  <div class="budgetMenu">${preference('plan','Periode dan batas pos','calendar','Tgl. '+(state.plan?.day||1))}
+  ${budgetHint(b)}<div class="budgetMenu">${preference('plan','Periode dan batas pos','calendar','Tgl. '+(state.plan?.day||1))}
   ${preference('rules','Transaksi berulang','repeat',b.pending?b.pending+' tertunda':String(state.rules?.length||0))}
   ${b.items.length?preference('simulate','Simulasi belanja','basket'):''}</div>
   <h3>Jatah per pos</h3>${items||'<p class="muted">Tambahkan pos selain tabungan untuk mulai.</p>'}

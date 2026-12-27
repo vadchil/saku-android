@@ -5,9 +5,9 @@
 <title>Saku – Anggaran Tunai</title>
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#f7f9f7">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="journey.css"><link rel="stylesheet" href="daily.css"><link rel="stylesheet" href="smart.css"><link rel="stylesheet" href="wallets.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="journey.css"><link rel="stylesheet" href="daily.css"><link rel="stylesheet" href="smart.css"><link rel="stylesheet" href="wallets.css"><link rel="stylesheet" href="piko.css">
 <script defer src="smart.js"></script><script defer src="ledger.js"></script><script defer src="period.js"></script><script defer src="daily.js"></script><script defer src="app.js"></script>
-<script defer src="forms.js"></script><script defer src="journey.js"></script><script defer src="stories.js"></script><script defer src="tour.js"></script><script defer src="merge.js"></script><script defer src="sync.js"></script><script defer src="updates.js"></script><script defer src="budget-ui.js"></script><script defer src="wallets.js"></script><script defer src="android.js"></script></head>
+<script defer src="forms.js"></script><script defer src="journey.js"></script><script defer src="stories.js"></script><script defer src="tour.js"></script><script defer src="merge.js"></script><script defer src="sync.js"></script><script defer src="updates.js"></script><script defer src="budget-ui.js"></script><script defer src="wallets.js"></script><script defer src="piko.js"></script><script defer src="piko-ui.js"></script><script defer src="android.js"></script></head>
 <body>
 <header hidden><div class="wrap bar">
 <button class="brand" data-do="home"><img src="icon.svg" width="39" height="39" alt="">Saku</button>
@@ -17,4 +17,40 @@
 <main class="wrap"><div class="splash"><img src="icon.svg" width="82" alt=""><h1>Saku</h1></div></main>
 <dialog aria-labelledby="title"></dialog>
 <div id="toast" role="status"></div>
+<template id="pikoArt"><svg xmlns="http://www.w3.org/2000/svg" class="pikoFigure" aria-hidden="true" viewBox="0 0 340 340">
+
+<ellipse cx="178" cy="307" rx="125" ry="15" fill="#163b31" opacity=".25"/>
+<g class="pikoBody" stroke="#663929" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<g class="pikoTail"><path d="M164 264C270 301 330 221 315 144C306 97 267 94 248 121C232 143 252 176 272 160C266 204 232 216 198 202" fill="#da6e3c"/>
+<path d="M232 249Q318 215 296 145" fill="none" stroke="#ffa962" stroke-width="17"/>
+</g><path d="M100 268Q50 288 81 308H135V276M195 279Q252 280 242 304Q212 314 178 301" fill="#ae542f"/>
+<path d="M84 181C55 247 88 298 159 299C228 303 248 250 220 182" fill="#ef8b45"/>
+<ellipse cx="157" cy="246" rx="50" ry="46" fill="#ffe0a9" stroke="none"/>
+<g class="pikoHead"><path d="M60 125Q22 97 44 34Q85 33 112 78M184 75Q216 22 246 42Q264 89 236 119" fill="#ff9f58"/>
+<path d="M67 98Q46 74 56 54Q78 58 89 81M198 81L233 57Q238 79 222 96" fill="#a74b31" stroke="none"/>
+<path d="M47 120C53 75 103 57 134 56L121 35Q147 31 164 49L173 33Q188 47 186 61C219 66 254 100 251 141Q271 179 224 200C171 226 95 217 58 191Q22 169 47 120Z" fill="#ffac62"/>
+<path d="M54 149Q65 130 107 149Q142 114 182 149Q230 134 245 158Q245 192 177 204Q99 214 58 180Q44 165 54 149Z" stroke="none" fill="#fff0cc"/>
+<g fill="#3c2927" stroke="none">
+<g class="pikoEyes"><ellipse cx="96" cy="126" rx="14" ry="20"/><ellipse cx="195" cy="126" rx="14" ry="20"/>
+
+<circle cx="91" cy="119" r="5" fill="white"/><circle cx="190" cy="119" r="5" fill="white"/>
+</g>
+<path d="M132 145Q143 139 157 145Q154 158 145 158Q135 158 132 145"/>
+<g fill="none" stroke="#3c2927" stroke-width="9">
+ <path class="pikoJoy" d="M76 132Q96 102 115 132M176 132Q195 102 214 132"/>
+ <path class="pikoNap" d="M76 125Q96 145 115 125M176 125Q195 145 214 125"/>
+ <path class="pikoBrow" d="M75 97Q90 96 101 86M190 86Q202 96 217 97"/>
+</g>
+<ellipse cx="76" cy="155" rx="15" ry="8" fill="#ff937d"/><ellipse cx="216" cy="155" rx="15" ry="8" fill="#ff937d"/>
+</g>
+<path class="pikoSmile" d="M122 166Q136 178 145 157Q155 178 169 166" fill="none" stroke-width="5"/>
+<path class="pikoJoy" d="M119 164Q144 177 170 164Q144 214 119 164Z" fill="#d34c46" stroke-width="5"/>
+<ellipse class="pikoBrow" cx="145" cy="174" rx="9" ry="7" fill="#673628" stroke="none"/>
+</g><path d="M89 203Q149 228 215 201L203 228Q133 247 89 224Z" fill="#279869" stroke="#114c39" stroke-width="5"/>
+<path d="M214 207L254 213L244 245L204 225" fill="#7ecf58" stroke="#114c39" stroke-width="5"/>
+<g class="pikoCoin"><circle cx="151" cy="252" r="40" fill="#ffd763" stroke="#a95920"/>
+<circle cx="151" cy="252" r="30" stroke="#ffab2f" fill="none" stroke-width="5"/>
+<path d="M151 230L157 245L172 252L157 258L151 274L145 258L130 252L145 245Z" fill="#fff5b7" stroke="none"/>
+</g><path d="M80 218C74 246 92 278 118 264Q134 246 113 237L105 235M218 217C231 245 210 272 189 263Q170 248 188 236L198 231" fill="#ffad68"/>
+</g></svg></template>
 </body></html>

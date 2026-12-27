@@ -12,7 +12,7 @@ function updateClock(){
 function wake(){
  if(document.hidden||$('header').hidden||coach.open)return;
  const d=today();
- updateClock();
+ updateClock();refreshPikoClock();
  if(d!==lastDay&&!dialog.open){
   if(month===lastDay.slice(0,7)){month=d.slice(0,7);chosenDay=0}
   lastDay=d;render();refreshWidget()
