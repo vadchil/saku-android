@@ -138,7 +138,8 @@ function hidePikoToast(){
 function refreshPikoClock(){
  const prompt=$('.pikoPrompt');
  if(prompt&&!!prompt.querySelector('.sleep')!==pikoNight())prompt.outerHTML=pikoPrompt();
- const scene=dialog.querySelector('.pikoScene');
+ // Only the weekly dashboard owns the clock. Other dialogs share its artwork.
+ const scene=dialog.querySelector('.pikoScene[data-date]');
  if(dialog.open&&scene&&scene.dataset.date!==today()){showPiko();return}
  if(dialog.open&&scene&&scene.classList.contains('night')!==pikoNight()){
   scene.classList.toggle('night',pikoNight());
