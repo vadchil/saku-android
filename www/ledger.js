@@ -8,30 +8,63 @@ function initial(day){
   {id:3,name:'Tersier',icon:'bag',start:0}
  ],entries:[],day};
 }
+// Existing books have a single implicit cash wallet. Only materialize it on edit.
+function walletRows(s){
+ return s.wallets===undefined?[{id:1,name:'Tunai',kind:'cash'}]:s.wallets
+}
 function ledger(s){
  const validDate=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
  const amount=n=>Number.isSafeInteger(n)&&n>=0&&n<=LIMIT;
  const valid=(v,msg='Data cadangan tidak valid.')=>{if(!v)throw Error(msg)};
  valid(s.v===1&&Array.isArray(s.entries)&&s.pots?.length>0&&validDate(s.day));
+ const wallets=new Map(),walletNames=new Set();
+ valid(Array.isArray(walletRows(s)));
+ for(const w of walletRows(s)){
+  valid(w&&Number.isSafeInteger(w.id)&&w.id>0&&!wallets.has(w.id)&&['cash','bank','ewallet'].includes(w.kind));
+  valid(typeof w.name==='string'&&w.name.trim()&&w.name.length<=32&&(w.archived===undefined||typeof w.archived==='boolean'));
+  const label=w.name.trim().toLowerCase();
+  valid(!walletNames.has(label),'Nama dompet sudah dipakai.');
+  walletNames.add(label);wallets.set(w.id,{...w,left:0})
+ }
+ valid(wallets.get(1)?.kind==='cash'&&!wallets.get(1).archived,'Dompet Tunai harus tersedia.');
+ function wallet(id=1){
+  valid(wallets.has(id),'Dompet tidak ditemukan.');
+  return wallets.get(id)
+ }
+ function credit(id,n){
+  const w=wallet(id);
+  w.left+=n;
+  valid(w.left>=0,'Saldo dompet tidak cukup. Periksa transaksi atau transfer dulu.')
+ }
  let map=new Map(),names=new Set();
  for(const p of s.pots){
   valid((p.date===undefined||validDate(p.date))&&Number.isSafeInteger(p.id)&&p.id>0&&!map.has(p.id)&&typeof p.name==='string'&&p.name.trim().length&&p.name.length<=32&&['basket','coffee','pig','bus','heart','bag','home','book','other'].includes(p.icon)&&(p.archived===undefined||typeof p.archived==="boolean")&&amount(p.start)&&(p.goal===undefined||amount(p.goal)));
   valid(!names.has(p.name.trim().toLowerCase()),'Nama pos sudah dipakai.');
   names.add(p.name.trim().toLowerCase());
+  credit(p.wallet,p.start);
   map.set(p.id,{...p,left:p.start,spent:0});
  }
  budgetEngine.validate(s,map);
+ for(const r of s.rules||[])valid(!wallet(r.wallet).archived,'Jadwal masih memakai dompet arsip.');
  for(const e of s.entries){
   valid(e.auto===undefined||(typeof e.auto==='string'&&/^[a-f0-9]{24}$/.test(e.auto)));
-  valid(['in','out','move'].includes(e.type)&&validDate(e.date)&&amount(e.n)&&e.n>0&&map.has(e.id)&&typeof e.note==='string'&&e.note.length<=100);
+  valid(validDate(e.date)&&amount(e.n)&&e.n>0&&typeof e.note==='string'&&e.note.length<=100);
+  if(e.type==='transfer'){
+   valid(e.wallet!==undefined&&e.dest!==undefined&&e.wallet!==e.dest&&e.id===undefined&&e.auto===undefined,'Pilih dua dompet berbeda.');
+   credit(e.wallet,-e.n);credit(e.dest,e.n);
+   continue
+  }
+  valid(['in','out','move','opening'].includes(e.type)&&map.has(e.id));
   let p=map.get(e.id);
-  p.left+=e.type==='in'?e.n:-e.n;
+  const delta=e.type==='in'||e.type==='opening'?e.n:-e.n;
+  p.left+=delta;
   if(e.type==='out')p.spent+=e.n;
   if(e.type==='move'){
    valid(map.has(e.to)&&e.to!==e.id,'Pilih pos tujuan yang berbeda.');
    map.get(e.to).left+=e.n;
   }
   valid(p.left>=0,'Saldo '+p.name+' tidak cukup. Pindahkan uang dari pos lain atau periksa nominal.');
+  if(e.type!=='move')credit(e.wallet,delta);
   valid(p.left<=LIMIT&&p.spent<=LIMIT,'Nominal terlalu besar.');
  }
  const pots=Array.from(map.values()),total=pots.reduce((n,p)=>n+p.left,0);
@@ -39,7 +72,10 @@ function ledger(s){
  const active=pots.filter(p=>!p.archived);
  valid(active.length>0,'Sisakan satu pos aktif.');
  valid(pots.every(p=>!p.archived||p.left===0),'Pulihkan dulu pos arsip sebelum mengubah transaksi itu.');
- return {pots:active,all:pots,total,get:id=>map.get(+id)};
+ const allWallets=[...wallets.values()];
+ valid(allWallets.every(w=>!w.archived||!w.left),'Pulihkan dompet di arsip sebelum mengubah saldonya.');
+ valid(allWallets.reduce((sum,w)=>sum+w.left,0)===total,'Saldo dompet dan pos tidak cocok.');
+ return {pots:active,all:pots,total,get:id=>map.get(+id),allWallets,wallets:allWallets.filter(w=>!w.archived),wallet};
 }
 function goalInfo(p){
  const goal=p.goal||0;
@@ -57,16 +93,17 @@ function removePot(source,id){
  else next.pots=next.pots.filter(p=>p.id!==id);
  return next;
 }
-function adjust(state,actual,id,date){
- const view=ledger(state),diff=actual-view.total;
+function adjust(state,actual,id,date,wid=1){
+ const view=ledger(state),diff=actual-view.wallet(wid).left;
+ const source=wid===1?{}:{wallet:wid};
  if(!diff)return;
- if(diff>0){state.entries.push({type:'in',date,id,n:diff,note:'Selisih cek dompet'});return}
+ if(diff>0){state.entries.push({...source,type:'in',date,id,n:diff,note:'Selisih cek dompet'});return}
  let rest=-diff;
  for(let p of [view.get(id),...view.pots.filter(p=>p.id!==id)]){
   const n=Math.min(rest,p.left);
-  if(n)state.entries.push({type:'out',date,id:p.id,n,note:'Selisih cek dompet'});
+  if(n)state.entries.push({...source,type:'out',date,id:p.id,n,note:'Selisih cek dompet'});
   rest-=n;
   if(!rest)break;
  }
 }
-if(typeof module!=='undefined')module.exports={ledger,initial,adjust,goalInfo,upgrade,removePot};
+if(typeof module!=='undefined')module.exports={ledger,initial,adjust,goalInfo,upgrade,removePot,walletRows};

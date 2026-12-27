@@ -121,10 +121,10 @@ function ruleList(){
   const when=finished?'Selesai':r.paused?'Dijeda':(pending?'Tertunda · ':'')+dateStr(r.next);
   const name=hidden?(r.type==='in'?'Uang masuk':'Pengeluaran'):r.note;
   return btn('rule:'+r.rid,badge(view.get(r.id))+
-   `<span class="rest"><b>${esc(name)}</b><small>${frequencies[r.freq]} · ${esc(view.get(r.id).name)}</small><small class="${pending?'out':''}">${when}</small></span>
+   `<span class="rest"><b>${esc(name)}</b><small>${frequencies[r.freq]} · ${esc(view.get(r.id).name)}${view.wallets.length>1?' · '+esc(walletLabel(view.wallet(r.wallet))):''}</small><small class="${pending?'out':''}">${when}</small></span>
    <b class="${r.type}">${r.type==='in'?'+':'−'}${show(r.n)}</b>`,'tx ruleRow')
  }).join('');
- modal('Transaksi berulang',`<p class="muted">Jadwal dicatat saat Saku aktif atau dibuka kembali, termasuk saat offline. Saldo tidak cukup? Jadwal menunggu sampai ada dana.</p>
+ modal('Transaksi berulang',`<p class="muted">Jadwal dicatat saat Saku aktif atau dibuka kembali, termasuk saat offline. Jika saldo dompet atau pos kurang, jadwal menunggu sampai ada dana.</p>
  ${btn('newRule','Tambah jadwal','btn wide','plus')}
  ${rows||'<p class="info muted">Belum ada jadwal. Coba tambahkan uang saku, tagihan kos, atau langganan.</p>'}
  ${rules.some(r=>Smart.due(r)&&r.next<=today())?btn('processRules','Coba proses lagi','btn soft wide','repeat'):''}`);
@@ -142,6 +142,7 @@ function ruleEditor(rid){
  <label for="ruleType">Jenis</label><select id="ruleType">${option('out','Pengeluaran',r?.type)}${option('in','Uang masuk',r?.type)}</select>
  ${money('Nominal',r?.n)}
  <label for="rulePot">Pos</label><select id="rulePot">${choices(r?.id)}</select>
+ ${walletField(r?.wallet)}
  <label for="ruleFreq">Ulangi</label><select id="ruleFreq">${Object.entries(frequencies).map(([k,v])=>option(k,v,r?.freq||'month')).join('')}</select>
  <label for="ruleDate">${r?'Tanggal berikutnya':'Mulai tanggal'}</label>
  <input type="date" id="ruleDate" required min="${earliest}" max="9997-12-31" value="${nextDate}">
@@ -154,7 +155,7 @@ function ruleEditor(rid){
   if(!note||!n)throw Error('Isi nama dan nominal di atas nol.');
   if(end&&end<start)throw Error('Tanggal akhir mendahului tanggal berikutnya.');
   const id=Number($('#rulePot').value);
-  const row={id,n,note,type:$('#ruleType').value,freq,next:start,end,paused:!!r?.paused,
+  const row={id,n,note,wallet:selectedWallet(),type:$('#ruleType').value,freq,next:start,end,paused:!!r?.paused,
    day:r&&r.next===start&&freq===r.freq?r.day:Number(start.slice(-2)),
    rid:rid||Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')};
   if(r)next.rules[next.rules.findIndex(x=>x.rid===rid)]=row;

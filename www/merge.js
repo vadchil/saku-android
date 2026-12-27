@@ -1,5 +1,6 @@
 'use strict';
 const Books=(()=>{
+ const rows=typeof module!=='undefined'?require('./ledger.js').walletRows:walletRows;
  const validate=typeof module!=='undefined'?require('./ledger.js').ledger:ledger;
  const random=()=>crypto.getRandomValues(new Uint32Array(4));
  const key=()=>Array.from(random(),x=>x.toString(16).padStart(8,'0')).join('');
@@ -41,7 +42,7 @@ const Books=(()=>{
    if(next===null&&field==='rid'&&l&&r&&same({...l,next:r.next},r))
     next=l.next>r.next?l:r;
    if(next===null&&field==='rid')throw Error('Jadwal yang sama berubah di dua perangkat.');
-   if(next===null)throw Error(field==='key'?'Transaksi yang sama berubah di dua perangkat.':'Pos yang sama berubah di dua perangkat.');
+   if(next===null)throw Error(field==='key'?'Transaksi yang sama berubah di dua perangkat.':'Pos atau dompet yang sama berubah di dua perangkat.');
    if(next)rows.push(next)
   }
   return rows
@@ -54,6 +55,8 @@ const Books=(()=>{
   check(base);check(local);
   const merged={...remote,pots:mergeRows(base.pots,local.pots,remote.pots,'id'),
     entries:mergeRows(base.entries,local.entries,remote.entries,'key')};
+  if(base.wallets||local.wallets||remote.wallets)
+   merged.wallets=mergeRows(rows(base),rows(local),rows(remote),'id');
   if(!same(local.plan,base.plan)){
    if(!same(remote.plan,base.plan)&&!same(local.plan,remote.plan))throw Error('Periode anggaran berubah di dua perangkat.');
    merged.plan=local.plan

@@ -47,7 +47,7 @@ async function authAction(action){
 }
 function setup(){
  main.innerHTML=`<section class="intro setup"><div class="split"><h1>Bagi uang tunai</h1><img src="piko.svg" alt="" width="78"></div>
- <p>Bagi uang tunaimu. Pos boleh kosong.</p>
+ <p>Isi uang tunai dulu. Pos boleh kosong. Tambahkan rekening dan e-wallet lewat Dompet di Ringkasan.</p>
  <form id="setup">${state.pots.map(p=>money(esc(p.name),'','start'+p.id).replace('required','')).join('')}
  <div class="split info"><span>Total tunai</span><b id="startTotal">${rp(0)}</b></div><p class="error" role="alert"></p>
  <button class="btn wide" type="submit">Buka ringkasan</button></form>

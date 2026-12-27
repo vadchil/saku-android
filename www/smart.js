@@ -57,23 +57,25 @@ const Smart=(()=>{
   if(!rules.length)return 0;
   const keys=new Set(book.entries.map(e=>e.key));
   const balances=new Map(view.pots.map(p=>[p.id,{left:p.left,spent:p.spent}]));
+  const funds=new Map(view.wallets.map(w=>[w.id,w.left]));
   let total=view.total, count=0;
   const blocked=new Set();
   while(count<366){
    const r=rules.filter(x=>due(x)&&x.next<=today&&!blocked.has(x))
     .sort((a,b)=>a.next.localeCompare(b.next)||a.type.localeCompare(b.type)||a.rid.localeCompare(b.rid))[0];
    if(!r)break;
-   const key=occurrence(r,r.next),p=balances.get(r.id);
+   const key=occurrence(r,r.next),p=balances.get(r.id),wid=r.wallet??1;
    if(!keys.has(key)){
-    if(r.type==='out'?(p.left<r.n||p.spent+r.n>MAX):total+r.n>MAX){blocked.add(r);continue}
+    if(r.type==='out'?(funds.get(wid)<r.n||p.left<r.n||p.spent+r.n>MAX):total+r.n>MAX){blocked.add(r);continue}
     const delta=r.type==='in'?r.n:-r.n;
+    funds.set(wid,funds.get(wid)+delta);
     total+=delta;p.left+=delta;
     if(r.type==='out')p.spent+=r.n;
     // A later deposit in the same catch-up batch can fund an older bill.
     for(const waiting of blocked){
-     if(waiting.type!==r.type&&(waiting.type==='in'||waiting.id===r.id))blocked.delete(waiting)
+     if(waiting.type!==r.type&&(waiting.type==='in'||waiting.id===r.id||(waiting.wallet??1)===wid))blocked.delete(waiting)
     }
-    book.entries.push({key,auto:r.rid,id:r.id,n:r.n,date:r.next,type:r.type,note:r.note});
+    book.entries.push({...(r.wallet===undefined?{}:{wallet:wid}),key,auto:r.rid,id:r.id,n:r.n,date:r.next,type:r.type,note:r.note});
     keys.add(key)
    }
    r.next=following(r);count++

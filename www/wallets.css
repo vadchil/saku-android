@@ -1,0 +1,34 @@
+.heroLabel .walletLink{
+ margin-left:auto;min-height:44px;gap:6px;padding:0 12px;
+ font-size:.87rem;color:#fff;background:#10392ed9;border:1px solid #ffffff69;border-radius:14px
+}
+.walletsTotal h3{margin-bottom:14px}
+.walletSegments{display:flex;overflow:hidden;background:#d0e6d9;border-radius:8px;height:7px}
+.walletSegments[hidden]{display:none}
+.walletSegments .cash{background:#239467}
+.walletSegments .bank{background:#528cc2}
+.walletSegments .ewallet{background:#9976ca}
+.walletIcon.cash{background:var(--pale);color:var(--green)}
+.walletIcon.bank{background:#e4f1ff;color:#245d95}
+.walletIcon.ewallet{background:#f0e9fc;color:#7450a2}
+.walletRow{padding:16px 0;gap:10px}
+.walletRow>svg{color:var(--muted)}
+.walletBalance{max-width:43%;overflow-wrap:anywhere;text-align:right;letter-spacing:-.3px}
+.walletActions{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}
+.walletActions .btn{flex:1 1 auto;padding:12px 11px}
+.walletHead{padding:14px 0 6px}
+.walletHead small{display:block}
+.walletHead h2{margin:6px 0}
+.walletDetail,#walletPreview{overflow-wrap:anywhere}
+.walletHead+.walletActions+.budgetMenu{margin-top:22px}
+@media(max-width:390px){
+ .heroLabel .walletLink{padding:0 9px;font-size:.82rem}
+ .walletRow{gap:7px;font-size:.87rem}
+ .walletRow .badge{width:35px;height:35px}
+ .walletActions .btn{font-size:.86rem;padding:10px 9px}
+}
+@media(max-width:345px){
+ .heroLabel{font-size:.85rem;gap:2px}
+ .heroLabel .walletLink{padding:0 6px}
+ .walletRow>svg{display:none}
+}

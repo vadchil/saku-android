@@ -17,7 +17,7 @@ function statsFor(book,period,now){
  const weekdays=Array(7).fill(0);
  let out=0,income=0,prior=0,count=0,weekend=0;
  for(const e of book.entries){
-  if(e.type==='move'||e.date>now)continue;
+  if(!['in','out'].includes(e.type)||e.date>now)continue;
   const key=e.date.slice(0,7),d=Number(e.date.slice(8));
   if(key===last&&e.type==='out'&&(period!==now.slice(0,7)||d<=cut))prior+=e.n;
   if(key!==period)continue;

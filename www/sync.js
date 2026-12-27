@@ -31,14 +31,14 @@ function bookSummary(data){
 }
 function account(){
  if(!signedIn()){
-  modal('Akun Saku',`<p>${profile.enabled?'Masuk untuk menyinkronkan pos, tabungan, dan transaksi lewat Firebase. Buku tamu tetap terpisah di HP ini.':'Catatan tamu tersimpan di HP ini.'}</p>${authButtons()}`);
+  modal('Akun Saku',`<p>${profile.enabled?'Masuk untuk menyinkronkan dompet, pos, tabungan, dan transaksi lewat Firebase. Buku tamu tetap terpisah di HP ini.':'Catatan tamu tersimpan di HP ini.'}</p>${authButtons()}`);
   return
  }
  const when=syncMeta.at?new Date(syncMeta.at).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'}):'Belum ada';
  modal('Akun dan sinkronisasi',`<p class="accountEmail">${esc(profile.email||'Akun Saku')}</p>
  <section class="info"><b data-sync>${syncText()}</b><p class="muted">Sinkron terakhir di HP ini · ${when}</p>
  ${syncMeta.error?'<p>'+esc(syncMeta.error)+'</p>':''}</section>
- <p class="muted">Pos, tabungan, dan transaksi mengikuti akun. Saat offline, perubahan disimpan di HP lalu dikirim saat terhubung.</p>
+ <p class="muted">Dompet, pos, tabungan, dan transaksi mengikuti akun. Saat offline, perubahan disimpan di HP lalu dikirim saat terhubung.</p>
  ${conflict?btn('reviewSync','Tinjau dua versi','btn wide'):btn('syncNow','Sinkronkan sekarang','btn soft wide','history')}
  ${btn('logoutCheck','Keluar dari akun','btn soft wide')}`)
 }

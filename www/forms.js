@@ -14,33 +14,36 @@ function quickExpense(){
  if(hidden){transaction('out',Daily.quickPot(view.pots,state.entries));return}
  let selected=Daily.quickPot(view.pots,state.entries);
  modal('Catat cepat',`<p class="muted">Hari ini · ${dateStr(today())}</p>
+ ${walletField()}
  <label for="quickPot">Ambil dari pos</label>
  <select id="quickPot">${choices(selected)}</select>
  <p class="quickHint">Ketuk nominal untuk langsung menyimpan.</p>
  <div class="quickAmounts"></div>
  ${btn('fullExpense','Nominal lain atau tambah catatan','link wide','plus')}`);
  const renderAmounts=()=>{
-  const p=view.get(selected);
+  const p=view.get(selected),available=Math.min(p.left,view.wallet(selectedWallet()).left);
   const amounts=[2000,5000,10000,15000,20000,50000];
   $('.quickAmounts').innerHTML=amounts.map(n=>
-    `<button type="button" class="btn soft" data-cost="${n}" ${n>p.left?'disabled':''}>${rp(n)}</button>`).join('');
-  $('.quickHint').textContent=p.left<amounts[0]?'Pilih pos lain atau masukkan nominal lain.':'Ketuk nominal untuk langsung menyimpan.'
+    `<button type="button" class="btn soft" data-cost="${n}" ${n>available?'disabled':''}>${rp(n)}</button>`).join('');
+  $('.quickHint').textContent=available<amounts[0]?'Pilih dompet atau pos lain atau masukkan nominal lain.':'Ketuk nominal untuk langsung menyimpan.'
  };
  renderAmounts();
+ if($('#walletId'))$('#walletId').onchange=renderAmounts;
  $('#quickPot').onchange=e=>{selected=Number(e.target.value);renderAmounts()};
- $('[data-do="fullExpense"]').onclick=()=>transaction('out',selected);
+ $('[data-do="fullExpense"]').onclick=()=>transaction('out',selected,undefined,null,selectedWallet());
  $('.quickAmounts').onclick=e=>{
   const b=e.target.closest('[data-cost]');
   if(!b||b.disabled||busy)return;
   const n=Number(b.dataset.cost),next=clone();
-  next.entries.push({type:'out',id:selected,n,date:today(),note:''});
+  next.entries.push({type:'out',wallet:selectedWallet(),id:selected,n,date:today(),note:''});
   save(next,'Pengeluaran dicatat',false,true)
  }
 }
-function transaction(type,id,index,destination){
+function transaction(type,id,index,destination,wid=1){
  if(type==='move'&&view.pots.length<2){toast('Tambahkan pos kedua dulu.');return}
  const prev=state.entries[index];
  if(prev&&(view.get(prev.id).archived||view.get(prev.to)?.archived)){modal('Pos diarsipkan','Pulihkan pos di Pengaturan sebelum mengedit transaksi ini.');return}
+ if(prev&&view.wallet(prev.wallet).archived){modal('Dompet diarsipkan','Pulihkan dompet ini dulu.');return}
  const editing=!!prev,move=type==='move',out=type==='out';
  let chosen=prev?.id||id||view.pots[0].id;
  let title=move?'Pindah saldo':out?'Catat pengeluaran':'Tambah uang';
@@ -48,6 +51,7 @@ function transaction(type,id,index,destination){
  ${money('Nominal',prev?.n)}
  <div class="chips" ${hidden?'hidden':''}>${[5000,10000,15000,20000,50000].map(n=>btn('quick:'+n,num(n),'chip')).join('')}</div>
  <label>${move?'Dari pos':'Pos anggaran'}</label><div id="choice"></div>
+ ${move?'':walletField(prev?.wallet??wid)}
  ${move?'<label for="to">Ke pos</label><select id="to"></select>':''}
  <div class="info" id="balance"></div>
  <label for="note">Catatan <span class="muted">(opsional)</span></label>
@@ -55,15 +59,20 @@ function transaction(type,id,index,destination){
  <label for="date">Tanggal</label><input id="date" required type="date" max="${today()}" value="${prev?.date||today()}">`,editing?'Simpan perubahan':move?'Pindahkan saldo':out?'Simpan pengeluaran':'Simpan uang masuk',()=>{
   let next=clone(),n=read();if(!n)throw Error('Isi nominal lebih dari Rp0.');
   let data={type,n,id:chosen,date:$('#date').value,note:$('#note').value.trim()};
-  if(move)data.to=+$('#to').value;
+  if(move)data.to=+$('#to').value;else data.wallet=selectedWallet();
   if(editing)next.entries[index]={...prev,...data,key:prev.key};else next.entries.push(data);
   save(next,editing?'Perubahan disimpan':move?'Saldo dipindahkan':out?'Pengeluaran dicatat':'Uang ditambahkan');
  });
  function update(){
   let p=view.get(chosen),n=read(),before=p.left;
-  if(prev?.id===chosen)before+=prev.type==='in'?-prev.n:prev.n;
+  if(prev?.id===chosen)before+=['in','opening'].includes(prev.type)?-prev.n:prev.n;
   if(prev?.to===chosen)before-=prev.n;
   let after=before+(out||move?-n:n);
+  if(!move&&$('#walletId')){
+   const wallet=view.wallet(selectedWallet());
+   const balance=wallet.left+(prev&&(prev.wallet??1)===wallet.id?(out?prev.n:-prev.n):0);
+   if(out&&balance<n){$('#balance').textContent='Saldo dompet kurang '+rp(n-balance)+'.';return}
+  }
   let bad=after<0;
   $('#balance').innerHTML=bad?`<span class="out">Kurang ${rp(-after)} di pos ${esc(p.name)}. Pilih pos lain atau pindahkan saldo dulu.</span>`:`${n?'Sisa setelah disimpan':'Saldo pos'} <b>${rp(after)}</b>${out&&n&&after<=.2*(before+p.spent)?'<br><span class="out">Saldo pos ini tinggal sedikit.</span>':''}`;
  }
@@ -73,6 +82,7 @@ function transaction(type,id,index,destination){
   update()
  }
  $('#choice').onclick=e=>{let b=e.target.closest('[data-pot]');if(b){chosen=+b.dataset.pot;choose()}};
+ if($('#walletId'))$('#walletId').onchange=update;
  $('#amount').addEventListener('input',update);choose();
  if(matchMedia('(min-width:801px)').matches)$('#amount').focus()
 }
@@ -83,12 +93,13 @@ function pot(id,goalMode=false){
  <label for="name">Nama pos</label><input id="name" maxlength="32" required placeholder="Misalnya, Tabungan" value="${esc(p?.name||'')}">
  <label for="icon">Ikon</label><select id="icon">${Object.entries(icons).map(([k,v])=>option(k,v,p?.icon||'pig')).join('')}</select>
  ${money('Saldo awal',p?.start||0)}
+ ${view.wallet(p?.wallet).archived?'<p class="smartNote">Saldo awal ada di dompet arsip. Pulihkan dompet untuk mengubahnya.</p>':walletField(p?.wallet,'Dompet saldo awal')}
  ${money(goalMode?'Target tabungan':'Target tabungan (opsional)',p?.goal||'','goal').replace('required',goalMode?'required':'')}
  <p class="muted">${goalMode?'Misalnya Rp500.000 untuk beli sepatu.':'Isi target jika pos ini untuk menabung.'}</p>
- <p class="muted" style="margin-top:9px">Saldo awal menambah total uang tunai. Untuk membagi uang yang sudah ada, ${exists?'gunakan Pindah saldo.':'isi Rp0, lalu pilih Pindah saldo.'}</p>
+ <p class="muted" style="margin-top:9px">Saldo awal menambah total saldo. Untuk membagi uang yang sudah ada, ${exists?'gunakan Pindah saldo.':'isi Rp0, lalu pilih Pindah saldo.'}</p>
  ${exists?`<div class="actions">${p.goal?btn('out:'+id,'Gunakan','link','cash'):''}${btn('move:'+id,'Pindah saldo','link','move')}${btn('entries:'+id,'Riwayat pos','link','history')}</div>`:''}`,exists?'Simpan perubahan':'Buat pos',()=>{
   let next=clone(),name=$('#name').value.trim();if(!name)throw Error('Masukkan nama pos.');
-  let goal=read('goal');if(goalMode&&!goal)throw Error('Isi target di atas Rp0.');let data={name,icon:$('#icon').value,start:read(),goal};
+  let goal=read('goal');if(goalMode&&!goal)throw Error('Isi target di atas Rp0.');let data={name,icon:$('#icon').value,start:read(),goal,wallet:view.wallet(p?.wallet).archived?p.wallet:selectedWallet()};
   if(exists)Object.assign(next.pots.find(p=>p.id===id),data);
   else next.pots.push({...data,date:today(),id:Books.potId(next.pots)});
   save(next,exists?'Pos diperbarui':'Pos dibuat');
@@ -98,27 +109,31 @@ function pot(id,goalMode=false){
   $('form').insertAdjacentHTML('beforeend',btn('remove:'+id,archive?'Arsipkan pos':'Hapus pos','btn danger wide'))
  }
 }
-function checkWallet(){
- modal('Cek dompet',`<p>Saldo yang tercatat <b>${rp(view.total)}</b>. Hitung semua uang tunai yang ada di posmu.</p>
- ${money('Uang tunai yang kamu pegang')}
+function checkWallet(wid=1){
+ modal('Cek dompet',`${walletField(wid)}<p class="info">Saldo tercatat <b id="checkedBalance"></b></p>
+ ${money('Saldo sebenarnya di dompet ini')}
  <div id="checkResult" class="info"></div><div id="adjust" hidden><label for="from">Pos untuk selisih</label><select id="from">${choices()}</select><p id="explain" class="muted info"></p></div>`,'Cek saldo',()=>{
-   if(read()===view.total){dialog.close();toast('Saldo sudah cocok');return}
-   let next=clone();adjust(next,read(),+$('#from').value,today());save(next,'Selisih dicatat. Saldo '+rp(read()));
+   if(read()===view.wallet(selectedWallet()).left){dialog.close();toast('Saldo sudah cocok');return}
+   let next=clone();adjust(next,read(),+$('#from').value,today(),selectedWallet());save(next,'Selisih dicatat. Saldo '+rp(read()));
  });
  function preview(){
-  let actual=read(),diff=actual-view.total,filled=$('#amount').value!=='',apply=filled&&diff!==0;
+  const funds=view.wallet(selectedWallet()).left;
+  $('#checkedBalance').textContent=rp(funds);
+  let actual=read(),diff=actual-funds,filled=$('#amount').value!=='',apply=filled&&diff!==0;
   $('#adjust').hidden=!apply;
   $('#checkResult').textContent=!filled?'':!diff?'Pas! Saldo sudah cocok.':(diff>0?'Uang lebih ':'Uang kurang ')+rp(Math.abs(diff));
   $('form [type=submit]').textContent=apply?'Simpan koreksi':filled?'Selesai':'Cek saldo';
   if(!apply)return;
-  let next=clone();adjust(next,actual,+$('#from').value,today());
+  let next=clone();adjust(next,actual,+$('#from').value,today(),selectedWallet());
   $('#explain').textContent=(diff>0?'Dicatat sebagai uang masuk ke ':'Dicatat sebagai pengeluaran dari ')+next.entries.slice(state.entries.length).map(e=>view.get(e.id).name+' '+rp(e.n)).join(', ')+'.'
  }
  $('#amount').addEventListener('input',preview);$('#from').onchange=preview;
+ if($('#walletId'))$('#walletId').onchange=()=>{$('#amount').value='';preview()};preview();
 }
 function detail(i){
  let e=state.entries[i];
- modal(e.type==='out'?'Pengeluaran':e.type==='in'?'Uang masuk':'Pindah saldo',`<div class="info"><h2>${rp(e.n)}</h2>${esc(view.get(e.id).name)}${e.type==='move'?' ke '+esc(view.get(e.to).name):''}<p class="muted">${dateStr(e.date,true)}</p><p>${hidden&&e.note?'Catatan disamarkan':esc(e.note)}</p></div>${btn('edit:'+i,'Edit transaksi','btn wide')}${btn('delete:'+i,'Hapus transaksi','btn danger wide')}`)
+ if(e.type==='transfer')return transferDetail(e,i);
+ modal(e.type==='opening'?'Saldo awal':e.type==='out'?'Pengeluaran':e.type==='in'?'Uang masuk':'Pindah saldo',`<div class="info"><h2>${rp(e.n)}</h2>${esc(view.get(e.id).name)}${e.type==='move'?' ke '+esc(view.get(e.to).name):' · '+esc(walletLabel(view.wallet(e.wallet)))}<p class="muted">${dateStr(e.date,true)}</p><p>${hidden&&e.note?'Catatan disamarkan':esc(e.note)}</p></div>${btn('edit:'+i,'Edit transaksi','btn wide')}${btn('delete:'+i,'Hapus transaksi','btn danger wide')}`)
 }
 function preference(action,label,icon,extra=''){
  return btn(action,`<span class="prefIcon">${ico(icon,22)}</span><span class="rest">${label}</span>${extra?'<small>'+esc(extra)+'</small>':''}${ico('next',17)}`,'pref')
@@ -156,7 +171,7 @@ async function securitySettings(){
 }
 function settings(){
  modal('Pengaturan',`<div class="preferences">
- <h3>Anggaran</h3><div>${preference('budget','Smart Budget','wallet')}${preference('rules','Transaksi berulang','repeat')}${preference('managePots','Saldo awal dan pos','wallet')}${preference('reminder','Pengingat harian','bell')}</div>
+ <h3>Anggaran</h3><div>${preference('wallets','Dompet','wallet')}${preference('budget','Smart Budget','wallet')}${preference('rules','Transaksi berulang','repeat')}${preference('managePots','Saldo awal dan pos','wallet')}${preference('reminder','Pengingat harian','bell')}</div>
  <h3>Aplikasi</h3><div>${preference('pin','Pasang widget','grid')}${preference('tutorial','Ulangi panduan','book')}${profile.enabled?preference('updates','Pembaruan','download',updater.rowText()):''}</div>
  <h3>Akun dan data</h3><div>${preference('security','Privasi dan keamanan','lock')}${preference('account','Akun','person',syncText())}${preference('backups','Cadangkan atau pulihkan','history')}</div></div>`);
  device('status').then(s=>{

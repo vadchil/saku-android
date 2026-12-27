@@ -2,7 +2,7 @@
   <img src="www/icon-192.png" width="88" alt="Ikon Saku">
 </p>
 <h1 align="center">Saku</h1>
-<p align="center"><strong>Anggaran uang tunai untuk Android</strong><br>
+<p align="center"><strong>Anggaran tunai, bank, dan e-wallet untuk Android</strong><br>
 Bagi uang ke beberapa pos, catat setiap belanja, lalu cocokkan dengan isi dompet.</p>
 <p align="center"><strong>Android 7+</strong> &nbsp; · &nbsp; Rust &amp; Tauri 2 &nbsp; · &nbsp; Kotlin &nbsp; · &nbsp; <a href="LICENSE">MIT</a></p>
 <p align="center">
@@ -38,6 +38,24 @@ Enam tangkapan layar dari emulator Android dengan data contoh. Tombol **Insight 
 5. Buka **Laporan** untuk melihat pola belanja dan memilih kartu rekap. Periksa pratinjau sebelum berbagi. Nominal, nama pos, dan catatan transaksi tidak ditampilkan pada kartu.
 
 **Supaya tidak lupa** · Aktifkan pengingat harian dari ikon lonceng. Pasang widget 4 × 2 lewat Pengaturan untuk membuka Catat, Cek dompet, atau Kalender langsung dari layar awal. Widget menampilkan jumlah transaksi keluar hari ini tanpa nominal.
+
+## Dompet
+
+Dompet menunjukkan **di mana uang disimpan**, sedangkan pos menunjukkan **untuk apa uang itu digunakan**. Misalnya, saldo Rp350.000 terdiri dari Rp200.000 di Tunai dan Rp150.000 di bank. Kalau kamu menarik Rp50.000 dari bank, catat transfer dari bank ke Tunai. Total tetap Rp350.000 dan jatah tiap pos tetap sama.
+
+| Semua dompet | Catat transfer | Riwayat satu rekening |
+| :---: | :---: | :---: |
+| ![Dompet tunai, bank, dan e-wallet](docs/screenshots/dompet.png) | ![Pratinjau saldo setelah transfer](docs/screenshots/transfer.png) | ![Riwayat dengan filter dompet](docs/screenshots/riwayat-dompet.png) |
+
+Tampilan Multi Wallet yang diuji di Chrome dengan data contoh.
+
+1. Ketuk **Dompet** pada kartu saldo, lalu **Tambah dompet**. Pilih Tunai, Bank, atau E-wallet. Cukup beri nama yang mudah dikenali. Saku tidak memerlukan nomor rekening atau akses ke layanan bank.
+2. Catatan lama otomatis masuk ke **Tunai**. Jika uang di rekeningmu sudah termasuk di sana, buat dompet dengan saldo Rp0 lalu catat **Transfer**. Jika belum tercatat, isi saldo awal dan pilih pos untuk menerimanya.
+3. Pilih dompet dan pos untuk belanja, pemasukan, atau transaksi berulang. Pengeluaran memerlukan saldo cukup di keduanya. Periksa jadwal lama jika perlu mengganti sumber dananya dari Tunai.
+4. Buka rincian dompet untuk **Cek saldo** atau melihat riwayat. Dompet tambahan bisa diarsipkan setelah saldo kosong dan jadwal dipindahkan. Riwayatnya tetap tersimpan.
+5. Gunakan **Pindah saldo** untuk mengubah pembagian antarpos. Gunakan **Transfer** untuk mencatat perpindahan uang antardompet. Keduanya tidak dihitung sebagai pengeluaran. Saku hanya mencatat, tanpa mengirim uang.
+
+Cadangkan buku dan perbarui semua perangkat yang memakai akun yang sama sebelum menggunakan Multi Wallet. Versi sebelumnya belum mengenali transfer antardompet dan saldo awal dompet baru.
 
 ## Smart Budget
 

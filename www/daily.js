@@ -13,15 +13,20 @@ const Daily=(()=>{
  }
  function matches(e,book,query,privateMode){
   const {kind,pot,from,to,text}=query;
-  if(kind!=='all'&&kind!==e.type&&!(kind==='in'&&e.type==='start'))return false;
+  if(kind!=='all'&&kind!==e.type&&!(kind==='in'&&['start','opening'].includes(e.type)))return false;
+  if(query.wallet&&(e.type==='move'||(e.wallet??1)!==query.wallet&&e.dest!==query.wallet))return false;
   if(pot&&pot!==e.id&&pot!==e.to)return false;
   if((from&&e.date<from)||(to&&e.date>to))return false;
   const q=text.trim().toLowerCase();
   if(!q)return true;
   const digits=q.replace(/^rp\s*/,'').replace(/[.,\s]/g,'');
   if(!privateMode&&/^\d+$/.test(digits)&&Number(digits)===e.n)return true;
-  const label={start:'saldo awal',out:'pengeluaran',in:'uang masuk',move:'pindah saldo'}[e.type];
-  const fields=[label,book.get(e.id).name,e.type==='move'?book.get(e.to).name:'',privateMode?'':e.note];
+  const label={opening:'saldo awal',transfer:'transfer antardompet',start:'saldo awal',out:'pengeluaran',in:'uang masuk',move:'pindah saldo'}[e.type];
+  const fields=[label,e.type==='transfer'?'':book.get(e.id).name,e.type==='move'?book.get(e.to).name:'',privateMode?'':e.note];
+  if(!privateMode&&book.wallet&&e.type!=='move'){
+   fields.push(book.wallet(e.wallet).name);
+   if(e.type==='transfer')fields.push(book.wallet(e.dest).name)
+  }
   return fields.some(value=>value&&value.toLowerCase().includes(q))
  }
  function canUndo(last,current,owner,now){
