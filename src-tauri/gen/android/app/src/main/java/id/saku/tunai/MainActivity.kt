@@ -98,7 +98,11 @@ class MainActivity : TauriActivity() {
         if (savedInstanceState == null) shortcut = intent.getStringExtra("shortcut").orEmpty()
         val content = findViewById<android.view.View>(android.R.id.content)
         ViewCompat.setOnApplyWindowInsetsListener(content) { v, insets ->
-            val safe = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val safe = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
+            )
             v.setPadding(safe.left, safe.top, safe.right, safe.bottom)
             insets
         }
