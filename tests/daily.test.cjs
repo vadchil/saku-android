@@ -32,7 +32,9 @@ test('search combines note, nominal, both sides of a transfer and inclusive date
   assert.equal(filter({text:'kopi',from:'2025-01-03'}),0);
   assert.equal(filter({text:'12.000'},true),0);
   assert.equal(filter({text:'kopi'},true),0);
-  assert.equal(filter({text:'sepatu',pot:1,kind:'move'},true),1);
+  assert.equal(filter({text:'sepatu',pot:1,kind:'move'}),1);
+  assert.equal(filter({text:'sepatu',pot:1,kind:'move'},true),0);
+  assert.equal(filter({text:'Pos 3',pot:1,kind:'move'},true),1);
   assert.equal(filter({text:'pokok',pot:3}),1);
   assert.equal(filter({text:'1200'}),0);
 });

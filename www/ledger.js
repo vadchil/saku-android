@@ -47,6 +47,7 @@ function ledger(s){
  budgetEngine.validate(s,map);
  for(const r of s.rules||[])valid(!wallet(r.wallet).archived,'Jadwal masih memakai dompet arsip.');
  for(const e of s.entries){
+  valid(e.correction===undefined||(e.correction===true&&!e.auto&&['in','out'].includes(e.type)));
   valid(e.auto===undefined||(typeof e.auto==='string'&&/^[a-f0-9]{24}$/.test(e.auto)));
   valid(validDate(e.date)&&amount(e.n)&&e.n>0&&typeof e.note==='string'&&e.note.length<=100);
   if(e.type==='transfer'){
@@ -58,7 +59,7 @@ function ledger(s){
   let p=map.get(e.id);
   const delta=e.type==='in'||e.type==='opening'?e.n:-e.n;
   p.left+=delta;
-  if(e.type==='out')p.spent+=e.n;
+  if(e.type==='out'&&!e.correction)p.spent+=e.n;
   if(e.type==='move'){
    valid(map.has(e.to)&&e.to!==e.id,'Pilih pos tujuan yang berbeda.');
    map.get(e.to).left+=e.n;
@@ -93,17 +94,32 @@ function removePot(source,id){
  else next.pots=next.pots.filter(p=>p.id!==id);
  return next;
 }
-function adjust(state,actual,id,date,wid=1){
- const view=ledger(state),diff=actual-view.wallet(wid).left;
- const source=wid===1?{}:{wallet:wid};
- if(!diff)return;
- if(diff>0){state.entries.push({...source,type:'in',date,id,n:diff,note:'Selisih cek dompet'});return}
- let rest=-diff;
- for(let p of [view.get(id),...view.pots.filter(p=>p.id!==id)]){
-  const n=Math.min(rest,p.left);
-  if(n)state.entries.push({...source,type:'out',date,id:p.id,n,note:'Selisih cek dompet'});
-  rest-=n;
-  if(!rest)break;
+// Preview and commit share the same allocation. Only explicitly selected pots are eligible.
+function correctionPlan(view,actual,ids,wid=1){
+ if(!Number.isSafeInteger(actual)||actual<0||actual>LIMIT)throw Error('Saldo tidak valid.');
+ const diff=actual-view.wallet(wid).left;
+ let remaining=Math.abs(diff);
+ const allocations=[];
+ for(const id of new Set(ids)){
+  if(!remaining)break;
+  const p=view.get(id);
+  if(!p||p.archived)throw Error('Pilih pos aktif.');
+  const n=diff>0?remaining:Math.min(remaining,p.left);
+  if(n)allocations.push({id,n});
+  remaining-=n
+ }
+ return {diff,remaining,allocations}
+}
+function adjust(state,actual,id,date,wid=1,extra=[],allowSavings=false){
+ const view=ledger(state);
+ const plan=correctionPlan(view,actual,[id,...extra],wid);
+ if(plan.remaining)throw Error('Pilih pos tambahan untuk menutup selisih.');
+ if(plan.diff<0&&!allowSavings&&plan.allocations.some(x=>view.get(x.id).goal)){
+  throw Error('Setujui penggunaan tabungan terlebih dahulu.')
+ }
+ for(const part of plan.allocations){
+  state.entries.push({...part,...(wid===1?{}:{wallet:wid}),type:plan.diff>0?'in':'out',
+   date,note:'Koreksi dompet',correction:true})
  }
 }
-if(typeof module!=='undefined')module.exports={ledger,initial,adjust,goalInfo,upgrade,removePot,walletRows};
+if(typeof module!=='undefined')module.exports={ledger,initial,adjust,correctionPlan,goalInfo,upgrade,removePot,walletRows};

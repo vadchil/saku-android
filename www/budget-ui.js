@@ -30,6 +30,7 @@ function budgetStrip(b){
   <strong>Sisa hari ini ${show(b.daily)}</strong></span>${ico('next',18)}</button>`
 }
 function budgetPage(){
+ if(privacyGate())return;
  const b=Smart.calculate(state,view,today());
  const items=b.items.map(x=>{
   const p=x.p,warning=x.room<0?'Batas atau saldo kurang':x.free===0?'Jatah habis':
@@ -51,6 +52,7 @@ function budgetPage(){
   <p class="smartNote">Tabungan dan pindah saldo tidak dihitung sebagai belanja. Batas ini tidak menghalangi pencatatan.</p>`)
 }
 function planPage(){
+ if(privacyGate())return;
  const plan=state.plan||{day:1,carry:false};
  const b=Smart.calculate(state,view,today());
  modal('Periode dan batas pos',`
@@ -89,6 +91,7 @@ function planPage(){
  })
 }
 function simulate(){
+ if(privacyGate())return;
  const b=Smart.calculate(state,view,today());
  if(!b.items.length)return;
  modal('Simulasi belanja',`<p class="muted">Coba nominal tanpa menyimpan transaksi.</p>
@@ -98,14 +101,14 @@ function simulate(){
  backTo('budget','Kembali ke Smart Budget');
  function preview(){
   const n=read(),x=b.items.find(x=>x.p.id===Number($('#trialPot').value));
-  const lines=['Tersedia untuk belanja '+show(x.free)];
+  const trial=Smart.simulate(b,n,x);
+  const lines=['Tersedia untuk belanja '+show(trial.free)];
   if(n){
    if(n>x.p.left)lines.push('Saldo pos tidak cukup.');
-   else if(n>x.free)lines.push('Melewati batas atau memakai dana tagihan.');
+   else if(trial.shortfall)lines.push('Kurang '+show(trial.shortfall)+' dari dana bebas.');
    else{
-    const left=x.free-n;
     lines.push('Sisa jatah hari ini '+show(Math.max(0,x.daily-n)));
-    if(b.days>1)lines.push('Mulai besok '+show(Math.floor(left/(b.days-1)))+' per hari');
+    if(b.days>1)lines.push('Mulai besok '+show(trial.tomorrow)+' per hari');
     if(n>x.daily)lines.push('Melewati saran hari ini.')
    }
   }
@@ -114,6 +117,7 @@ function simulate(){
  $('#amount').addEventListener('input',preview);$('#trialPot').onchange=preview;preview()
 }
 function ruleList(){
+ if(privacyGate())return;
  const rules=state.rules||[];
  const rows=rules.map(r=>{
   const finished=r.end&&r.next>r.end;

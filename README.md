@@ -29,6 +29,14 @@ Saku bisa dipakai **tanpa akun dan tanpa internet**. Misalnya, kamu punya Rp350.
 
 Enam tangkapan layar dari emulator Android dengan data contoh. Tombol **Insight AI** di layar laporan hanya tersedia pada build dengan Firebase.
 
+## Perbaikan 2.0.1
+
+- Tanya Piko membedakan harga total dan harga satuan. Periksa perkalian sebelum melihat simulasi. Minggu lalu berarti Senin sampai Minggu yang sudah selesai.
+- Pada pos dengan batas belanja, **Sisa jatah** menunjukkan dana yang masih bisa dipakai setelah memperhitungkan batas dan tagihan. **Saldo pos** menunjukkan uang yang masih ada.
+- **Cek dompet** menampilkan rincian koreksi per pos. Pilih sendiri sumber kekurangannya dan beri persetujuan jika perlu memakai tabungan. Ketuk **Urungkan** dalam 10 detik untuk membatalkan seluruh koreksi sekaligus.
+- Koreksi baru tetap ada di Riwayat dan ekspor, di luar perhitungan pemasukan dan belanja. Saku mempertahankan transaksi lama apa adanya. Perbarui semua perangkat yang memakai buku yang sama agar laporan konsisten.
+- Saat mengisi pengeluaran, kamu bisa membatalkan scan atau kembali ke isian manual. Pilih sendiri hasil scan yang akan menggantikan isian berbeda. Draf hanya ada di memori selama sesi dan akun yang sama.
+
 ## Saku 2.0
 
 | Tanya Piko | Koreksi hasil scan | Tema gelap |
@@ -107,7 +115,7 @@ Piko tidur mulai pukul 21.00 sampai sebelum 05.00 sesuai jam perangkat. Matikan 
 - **Catat cepat** memilih pos belanja terakhir yang masih punya saldo. Nominal yang melebihi sisa pos tidak bisa dipilih. Pintasan Catat di widget membuka menu yang sama.
 - **Urungkan** tersedia selama 10 detik setelah mencatat, mengedit, atau menghapus transaksi biasa. Jika buku berubah, periksa riwayat sebelum mencatat lagi.
 - **Riwayat** bisa dicari dengan kata dalam catatan, nama pos, atau nominal tepat seperti `Rp12.000`. Tekan ikon kalender untuk menyaring tanggal awal dan akhir. Filter jenis dan pos tetap bisa dipakai bersamaan.
-- **Mode privasi** bisa diubah lewat ikon mata di Ringkasan atau **Pengaturan → Privasi dan keamanan**. Saat aktif, nominal dan catatan disamarkan. Pencarian dibatasi ke tanggal, pos dan jenis, sedangkan Catat cepat membuka formulir dengan input tersamarkan.
+- **Mode privasi** bisa diubah lewat ikon mata di Ringkasan atau **Pengaturan → Privasi dan keamanan**. Saat aktif, Saku menyamarkan nominal, catatan, serta nama pos dan dompet. Warna intensitas kalender dan rincian laporan disembunyikan. Kamu masih bisa mencari tanggal, label seperti **Pos 1**, dan jenis transaksi, sedangkan Catat cepat membuka formulir dengan input tersamarkan.
 - **Kunci aplikasi** memakai verifikasi layar Android, termasuk biometrik bila tersedia. Aktifkan dari **Pengaturan → Privasi dan keamanan** setelah mengatur kunci layar HP. Pilihan ini berlaku di perangkat tersebut untuk akun dan buku tamu.
 
 ## Memperbarui Saku

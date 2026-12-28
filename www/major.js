@@ -61,7 +61,7 @@ const Major=(()=>{
   for(const e of book.entries){
    if(e.date>now)continue;
    const m=e.date.slice(0,7),day=Number(e.date.slice(-2));
-   const flow=e.type==='in'||e.type==='out';
+   const flow=!e.correction&&(e.type==='in'||e.type==='out');
    if(flow){
     const point=months.find(x=>x.month===m);
     if(point)point[e.type==='in'?'income':'out']+=e.n;
@@ -72,7 +72,7 @@ const Major=(()=>{
     }
    }
    if(m!==month)continue;
-   const kind={out:'Pengeluaran',in:'Uang masuk',move:'Pindah pos',transfer:'Transfer',opening:'Saldo awal'}[e.type];
+   const kind=e.correction?(e.type==='in'?'Koreksi (+)':'Koreksi (−)'):{out:'Pengeluaran',in:'Uang masuk',move:'Pindah pos',transfer:'Transfer',opening:'Saldo awal'}[e.type];
    const pot=e.type==='transfer'?'':view.get(e.id).name+(e.type==='move'?' → '+view.get(e.to).name:'');
    const wallet=e.type==='move'?'':view.wallet(e.wallet).name+(e.type==='transfer'?' → '+view.wallet(e.dest).name:'');
    rows.push([e.date,kind,pot,wallet,e.n,e.note])
@@ -89,28 +89,77 @@ const Major=(()=>{
  function exportData(r){
   return {month:r.month,previous:r.previous+' (1–'+r.cut+')',summary:r.summary,rows:r.rows}
  }
- function answer(question,book,view,now){
+ // Don't guess a price from the first number in a sentence.
+ function prices(q){
+  return Array.from(q.matchAll(/(?:rp\.?\s*)?\d+(?:[.,]\d+)*\s*(?:ribu|rb|k|juta|jt)?\b/g),m=>({
+   value:nominal(m[0]),index:m.index,raw:m[0].trim(),
+   money:/rp|ribu|rb|k|juta|jt|[.,]\d{3}/.test(m[0])
+  }))
+ }
+ function purchase(q){
+  const all=prices(q);
+  const totals=all.filter(x=>/\btotal(?:nya)?\s*(?:harga|sebesar)?\s*[:=]?\s*$/.test(q.slice(0,x.index)));
+  if(totals.length===1)return {n:totals[0].value};
+  const marked=all.filter(x=>x.money);
+  if(marked.length>1||all.length>2)return {};
+  if(all.length===1){
+   const price=all[0];
+   if(!price.money&&price.value<100)return {};
+   return {n:price.value}
+  }
+  if(all.length!==2)return {};
+  const item=marked[0]||all.find(x=>x.value>=100&&/harga\s*$/.test(q.slice(0,x.index)));
+  if(!item)return {};
+  const count=all.find(x=>x!==item);
+  if(!/^\d{1,4}$/.test(count.raw)||!count.value)return {};
+  if(!/\b(per|masing-masing|satunya|satuan|sebuah|perbuah|seharga satu)\b|\d\s*[x×]/.test(q))return {};
+  const n=count.value*item.value;
+  return valid(n)?{n,formula:count.value+' × '+rp(item.value)}:{}
+ }
+ function dateRange(q,now){
+  const next=budget.add(now,1);
+  const monday=budget.add(now,-((new Date(now).getUTCDay()+6)%7));
+  if(/\bkemarin\b/.test(q)&&!/(minggu|pekan) kemarin/.test(q))return [budget.add(now,-1),now];
+  if(/\bhari ini\b/.test(q))return [now,next];
+  if(/\b(?:minggu|pekan) (?:lalu|kemarin)\b/.test(q))return [budget.add(monday,-7),monday];
+  if(/\b(?:minggu|pekan) ini\b/.test(q))return [monday,next];
+  const days=q.match(/\b(\d{1,3}) hari terakhir\b/);
+  if(days&&+days[1])return [budget.add(now,1-Number(days[1])),next];
+  if(/\b(?:minggu|pekan) terakhir\b/.test(q))return [budget.add(now,-6),next];
+  return null
+ }
+ function answer(question,book,view,now,confirmed=false){
   const q=question.trim().toLowerCase(),b=budget.calculate(book,view,now);
   const month=now.slice(0,7);
   const named=items=>items.filter(p=>q.includes(p.name.toLowerCase())).sort((a,b)=>b.name.length-a.name.length)[0];
   const pot=named(view.pots),wallet=named(view.wallets),goals=view.pots.filter(p=>p.goal);
   const result=(title,text,topic='spending')=>({title,text,topic});
   if(/beli|belanja seharga|kalau.*\d|bayar.*\d/.test(q)&&!/(nabung|menabung|tabung|sisih)/.test(q)){
-   const n=nominal(q);
-   if(!n)return result('Simulasi belanja','Tulis harga barang, misalnya “Beli sepatu Rp300.000 dari Jajan”.','purchase');
+   const {n,formula}=purchase(q);
+   if(!n)return result('Berapa totalnya?', 'Tulis harga total, misalnya “Beli sepatu total Rp300.000”.','help');
+   if(formula&&!confirmed)return {...result('Cek total pembelian',formula+' = '+rp(n)+'. Sudah benar?','help'),confirm:true};
    const row=pot&&!pot.goal?b.items.find(x=>x.p.id===pot.id):null;
-   const free=row?row.free:b.free;
+   const {free,remaining,shortfall,daily}=budget.simulate(b,n,row);
    const source=row?'Pos '+row.p.name:'Semua pos belanja';
-   const effect=n>free?'Kurang '+rp(n-free)+' dari dana bebas.':'Sisa dana bebas '+rp(free-n)+'. Jika dibagi selama '+b.days+' hari termasuk hari ini, rata-ratanya '+rp(Math.floor((free-n)/b.days))+' per hari.';
+   const effect=shortfall?'Kurang '+rp(shortfall)+' dari dana bebas.':'Sisa dana bebas '+rp(remaining)+'. Jika dibagi selama '+b.days+' hari termasuk hari ini, rata-ratanya '+rp(daily)+' per hari.';
    return result('Simulasi '+rp(n),source+' punya '+rp(free)+' di luar tabungan dan tagihan. '+effect+(wallet&&wallet.left<n?' Saldo '+wallet.name+' juga belum cukup.':'')+' Cek saldo pos dan dompet sebelum membeli.','purchase')
   }
   if(/tabung|nabung|sisih|target/.test(q)){
-   const duration=q.match(/(\d{1,3})\s*bulan/);
-   const n=nominal(q.replace(/\d+\s*bulan/g,''));
-   const goal=named(goals)||(!n&&goals.length===1&&!/untuk|buat/.test(q)?goals[0]:null);
-   if(!goal&&!n)return result('Rencana tabungan','Sebutkan nama target atau nominal, misalnya “Nabung 3 juta dalam 6 bulan”.','saving');
+   const duration=/\b(\d+)\s*(bulan|tahun)\b/g;
+   const normalized=q.replace(/\bsetahun\b/g,'1 tahun').replace(/\bsebulan\b/g,'1 bulan');
+   const times=[...normalized.matchAll(duration)];
+   const target=named(goals);
+   const remainder=normalized.replace(duration,'').replace(target?.name.toLowerCase()||'','');
+   const amounts=prices(remainder);
+   const months=times.length===1?Number(times[0][1])*(times[0][2]==='tahun'?12:1):0;
+   if(amounts.length>1||amounts.some(x=>!x.money&&x.value<100)||!months||months>1200||/\b(minggu|pekan|hari|tahun|bulan)\b/.test(remainder)){
+    return result('Rencana tabungan','Sebutkan target dan waktu dalam bulan atau tahun, misalnya “Nabung 3 juta dalam 6 bulan”.','help')
+   }
+   const n=amounts[0]?.value;
+   const goal=target||(!n&&goals.length===1&&!/untuk|buat/.test(q)?goals[0]:null);
+   if(!goal&&!n)return result('Rencana tabungan','Sebutkan nama target atau nominal yang ingin ditabung.','help');
+   if(goal&&n&&n!==goal.goal)return result('Pilih satu target','Nominal berbeda dari target '+goal.name+'. Tanyakan nama target atau nominal saja beserta tenggatnya.','help');
    const missing=goal?Math.max(0,goal.goal-goal.left):n;
-   const months=Number(duration?.[1])||6;
    const monthly=Math.ceil(missing/months);
    return result(goal?'Target '+goal.name:'Rencana '+rp(n),!missing?'Target sudah tercapai.':'Masih perlu '+rp(missing)+'. Untuk '+months+' bulan, sisihkan '+rp(monthly)+' per bulan atau sekitar '+rp(Math.ceil(missing/(months*30)))+' per hari (30 hari per bulan).'+(monthly>b.free?' Setoran ini melebihi dana bebas saat ini. Coba tenggat lebih panjang.':''),'saving')
   }
@@ -119,13 +168,14 @@ const Major=(()=>{
    if(pot)return result(pot.name,'Saldo pos '+rp(pot.left)+'. '+(pot.goal?'Ini pos tabungan.':'Saran belanja hari ini '+rp(b.items.find(x=>x.p.id===pot.id).daily)+'.'),'budget');
    return result('Sisa hari ini '+rp(b.daily),'Total saldo '+rp(view.total)+'. Dana bebas '+rp(b.free)+' untuk '+b.days+' hari, setelah memperhitungkan batas pos, tabungan, dan tagihan '+rp(b.reserved)+'.','budget')
   }
-  if(/keluar|belanja|habis|boros|naik|meningkat|besar|banyak|masuk|penghasilan|minggu|hari ini|jajan|hemat|uang|turun/.test(q)||pot||wallet){
+  const range=dateRange(q,now);
+  if(!range&&/minggu|pekan|kemarin|hari terakhir|tahun lalu/.test(q))return result('Periode mana?','Pilih hari ini, kemarin, minggu ini, minggu lalu, atau bulan lalu.','help');
+  if(range||/keluar|belanja|habis|boros|naik|meningkat|besar|banyak|masuk|penghasilan|minggu|hari ini|jajan|hemat|uang|turun/.test(q)||pot||wallet){
    const prior=/bulan lalu/.test(q),r=monthly(book,view,prior?periods.shiftMonth(month,-1):month,now);
    const income=/masuk|penghasilan/.test(q);
-   if(/hari ini|minggu/.test(q)||pot||wallet){
-    const start=q.includes('hari ini')?now:q.includes('minggu')?budget.add(now,-6):r.month+'-01';
-    const end=prior&&!/minggu|hari ini/.test(q)?month+'-01':budget.add(now,1);
-    const matches=book.entries.filter(e=>e.date>=start&&e.date<end&&e.type===(income?'in':'out')&&(!pot||e.id===pot.id)&&(!wallet||(e.wallet??1)===wallet.id));
+   if(range||pot||wallet){
+    const [start,end]=range||[r.month+'-01',prior?month+'-01':budget.add(now,1)];
+    const matches=book.entries.filter(e=>!e.correction&&e.date>=start&&e.date<end&&e.type===(income?'in':'out')&&(!pot||e.id===pot.id)&&(!wallet||(e.wallet??1)===wallet.id));
     return result((income?'Masuk ':'Keluar ')+rp(matches.reduce((a,e)=>a+e.n,0)),matches.length+' transaksi'+(pot?' di pos '+pot.name:'')+(wallet?' lewat '+wallet.name:'')+' dari '+start+' sampai '+budget.add(end,-1)+'.')
    }
    if(income)return result('Masuk '+rp(r.income[0]),'Uang masuk selama '+r.month+', di luar transfer dan saldo awal.');

@@ -1,6 +1,6 @@
 'use strict';
 function modal(title,html,submit,onSave){
- dialog.oncancel=null;
+ dialog.oncancel=null;delete dialog.dataset.protect;
  dialog.innerHTML=`<div class="split"><h2 id="title">${esc(title)}</h2>${ib('close','Tutup','close')}</div><form>${html}<p class="error" role="alert"></p>${submit?`<button class="btn wide" type="submit">${submit}</button>`:''}</form>`;
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
@@ -10,6 +10,42 @@ function modal(title,html,submit,onSave){
 const money=(label,n='',id='amount')=>`<label for="${id}">${label}</label><div class="money"><span>Rp</span><input id="${id}" type="${hidden?'password':'text'}" required inputmode="numeric" placeholder="0" autocomplete="off" value="${n===''?'':num(n)}"></div>`;
 const read=(id='amount')=>Number($('#'+id).value.replaceAll('.',''));
 const clone=()=>JSON.parse(JSON.stringify(state));
+// Keep the live form and its handlers in memory only, for the active account.
+function suspendForm(){
+ const nodes=[...dialog.childNodes],cancel=dialog.oncancel,guard=dialog.dataset.protect;
+ const scroll=dialog.scrollTop,owner=profile.uid||'';
+ return ()=>{
+  if(owner!==(profile.uid||'')){dialog.close();return false}
+  dialog.replaceChildren(...nodes);
+  dialog.oncancel=cancel;
+  if(guard)dialog.dataset.protect=guard;else delete dialog.dataset.protect;
+  dialog.scrollTop=scroll;
+  return true
+ }
+}
+function handleDialogBack(callback){
+ dialog.dataset.protect='true';
+ dialog.oncancel=e=>{e.preventDefault();callback()}
+}
+function cancelLayer(){
+ if(busy)return;
+ if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close()
+}
+function protectTransaction(){
+ const form=dialog.querySelector('form');
+ const snapshot=()=>JSON.stringify([...form.querySelectorAll('input,select')].map(x=>x.value).concat(form.querySelector('[data-pot].active')?.dataset.pot));
+ const initial=snapshot();
+ handleDialogBack(()=>{
+  if(initial===snapshot()){dialog.close();return}
+  const resume=suspendForm();
+  modal('Buang perubahan?',`<p>Transaksi ini belum disimpan.</p>
+   ${btn('resumeDraft','Lanjut mengisi','btn wide')}
+   ${btn('discardDraft','Buang perubahan','btn danger wide')}`);
+  handleDialogBack(resume);
+  dialog.querySelector('[data-do="resumeDraft"]').onclick=resume;
+  dialog.querySelector('[data-do="discardDraft"]').onclick=()=>dialog.close()
+ })
+}
 function quickExpense(){
  if(hidden){transaction('out',Daily.quickPot(view.pots,state.entries));return}
  let selected=Daily.quickPot(view.pots,state.entries);
@@ -43,13 +79,14 @@ function quickExpense(){
 function transaction(type,id,index,destination,wid=1){
  if(type==='move'&&view.pots.length<2){toast('Tambahkan pos kedua dulu.');return}
  const prev=state.entries[index];
+ if(prev?.correction){checkWallet(prev.wallet??1);return}
  if(prev&&(view.get(prev.id).archived||view.get(prev.to)?.archived)){modal('Pos diarsipkan','Pulihkan pos di Pengaturan sebelum mengedit transaksi ini.');return}
  if(prev&&view.wallet(prev.wallet).archived){modal('Dompet diarsipkan','Pulihkan dompet ini dulu.');return}
  const editing=!!prev,move=type==='move',out=type==='out';
  let chosen=prev?.id||id||view.pots[0].id;
  let title=move?'Pindah saldo':out?'Catat pengeluaran':'Tambah uang';
- modal(editing?'Edit transaksi':title,`
- ${out&&!editing?btn('scan','Scan struk','link','scan'):''}
+ modal(prev?.correction?'Edit koreksi':editing?'Edit transaksi':title,`
+ ${out&&!editing&&!hidden?btn('scan','Scan struk','link','scan'):''}
  ${money('Nominal',prev?.n)}
  <div class="chips" ${hidden?'hidden':''}>${[5000,10000,15000,20000,50000].map(n=>btn('quick:'+n,num(n),'chip')).join('')}</div>
  <label>${move?'Dari pos':'Pos anggaran'}</label><div id="choice"></div>
@@ -76,19 +113,20 @@ function transaction(type,id,index,destination,wid=1){
    if(out&&balance<n){$('#balance').textContent='Saldo dompet kurang '+rp(n-balance)+'.';return}
   }
   let bad=after<0;
-  $('#balance').innerHTML=bad?`<span class="out">Kurang ${rp(-after)} di pos ${esc(p.name)}. Pilih pos lain atau pindahkan saldo dulu.</span>`:`${n?'Sisa setelah disimpan':'Saldo pos'} <b>${rp(after)}</b>${out&&n&&after<=.2*(before+p.spent)?'<br><span class="out">Saldo pos ini tinggal sedikit.</span>':''}`;
+  $('#balance').innerHTML=bad?`<span class="out">Kurang ${rp(-after)} di pos ${esc(potLabel(p))}. Pilih pos lain atau pindahkan saldo dulu.</span>`:`${n?'Sisa setelah disimpan':'Saldo pos'} <b>${rp(after)}</b>${out&&n&&after<=.2*(before+p.spent)?'<br><span class="out">Saldo pos ini tinggal sedikit.</span>':''}`;
  }
  function choose(){
-  $('#choice').innerHTML=view.pots.map(p=>`<button type="button" data-pot="${p.id}" class="chip ${p.id===chosen?'active':''}" aria-pressed="${p.id===chosen}">${ico(p.icon,18)}${esc(p.name)}</button>`).join('');
+  $('#choice').innerHTML=view.pots.map(p=>`<button type="button" data-pot="${p.id}" class="chip ${p.id===chosen?'active':''}" aria-pressed="${p.id===chosen}">${ico(hidden?'wallet':p.icon,18)}${esc(potLabel(p))}</button>`).join('');
   if(move)$('#to').innerHTML=choices(prev?.to||destination,chosen);
   update()
  }
  $('#choice').onclick=e=>{let b=e.target.closest('[data-pot]');if(b){chosen=+b.dataset.pot;choose()}};
  if($('#walletId'))$('#walletId').onchange=update;
- $('#amount').addEventListener('input',update);choose();
+ $('#amount').addEventListener('input',update);choose();protectTransaction();
  if(matchMedia('(min-width:801px)').matches)$('#amount').focus()
 }
 function pot(id,goalMode=false){
+ if(privacyGate())return;
  let p=view.get(id),exists=!!p;
  const icons={other:'Lain-lain',pig:'Tabungan',basket:'Belanja',coffee:'Jajan',bus:'Transportasi',heart:'Kesehatan',bag:'Tas',home:'Rumah',book:'Pendidikan',food:'Makan',bike:'Sepeda',gift:'Hadiah',game:'Hiburan',smile:'Hobi',phone:'Pulsa',bank:'Bank',cash:'Uang'};
  modal(exists?'Kelola pos':goalMode?'Target tabungan':'Tambah pos',`${exists?`<div class="split info"><b>Sisa ${rp(p.left)}</b>${p.goal?btn('fund:'+id,'Sisihkan uang','link','pig'):btn('out:'+id,'Catat belanja','link','plus')}</div>`:''}
@@ -120,30 +158,62 @@ function pot(id,goalMode=false){
  }
 }
 function checkWallet(wid=1){
- modal('Cek dompet',`${walletField(wid)}<p class="info">Saldo tercatat <b id="checkedBalance"></b></p>
- ${money('Saldo sebenarnya di dompet ini')}
- <div id="checkResult" class="info"></div><div id="adjust" hidden><label for="from">Pos untuk selisih</label><select id="from">${choices()}</select><p id="explain" class="muted info"></p></div>`,'Cek saldo',()=>{
-   if(read()===view.wallet(selectedWallet()).left){dialog.close();toast('Saldo sudah cocok');return}
-   let next=clone();adjust(next,read(),+$('#from').value,today(),selectedWallet());save(next,'Selisih dicatat. Saldo '+rp(read()));
+ if(privacyGate())return;
+ const options=view.pots.slice().sort((a,b)=>Number(!!a.goal)-Number(!!b.goal));
+ modal('Cek dompet',`${walletField(wid)}
+ <p class="info">Saldo tercatat <b id="checkedBalance"></b></p>
+ ${money('Saldo sebenarnya')}
+ <div id="checkResult" class="info"></div>
+ <section id="adjust" hidden>
+  <label for="from">Pos untuk selisih</label>
+  <select id="from">${options.map(p=>option(p.id,p.name+' · '+rp(p.left)+(p.goal?' · Tabungan':''),options[0].id)).join('')}</select>
+  <div id="morePots"></div><div id="explain" class="info" aria-live="polite"></div>
+  <label class="carryLine" id="approveLine" hidden><input id="allowSavings" type="checkbox">Izinkan pemakaian tabungan untuk koreksi ini</label>
+  <small>Koreksi mengubah saldo dan dicatat terpisah dari belanja.</small>
+ </section>`,'Cek saldo',()=>{
+  const wallet=selectedWallet();
+  if(read()===view.wallet(wallet).left){dialog.close();toast('Saldo sudah cocok');return}
+  const next=clone();
+  adjust(next,read(),+$('#from').value,today(),wallet,extras(),$('#allowSavings').checked);
+  save(next,'Koreksi tersimpan',false,true)
  });
- function preview(){
-  const funds=view.wallet(selectedWallet()).left;
-  $('#checkedBalance').textContent=rp(funds);
-  let actual=read(),diff=actual-funds,filled=$('#amount').value!=='',apply=filled&&diff!==0;
-  $('#adjust').hidden=!apply;
-  $('#checkResult').textContent=!filled?'':!diff?'Pas! Saldo sudah cocok.':(diff>0?'Uang lebih ':'Uang kurang ')+rp(Math.abs(diff));
-  $('form [type=submit]').textContent=apply?'Simpan koreksi':filled?'Selesai':'Cek saldo';
-  if(!apply)return;
-  let next=clone();adjust(next,actual,+$('#from').value,today(),selectedWallet());
-  $('#explain').textContent=(diff>0?'Dicatat sebagai uang masuk ke ':'Dicatat sebagai pengeluaran dari ')+next.entries.slice(state.entries.length).map(e=>view.get(e.id).name+' '+rp(e.n)).join(', ')+'.'
+ const extras=()=>[...dialog.querySelectorAll('[data-extra]:checked')].map(x=>Number(x.dataset.extra));
+ const submit=dialog.querySelector('[type=submit]');
+ function preview(reset=false){
+  const wid=selectedWallet(),id=+$('#from').value,actual=read();
+  $('#checkedBalance').textContent=rp(view.wallet(wid).left);
+  if(reset)$('#morePots').replaceChildren();
+  $('#allowSavings').checked=false;
+  const plan=correctionPlan(view,actual,[id,...extras()],wid);
+  const {diff,remaining,allocations}=plan;
+  const filled=$('#amount').value!=='';
+  $('#adjust').hidden=!filled||!diff;
+  $('#checkResult').textContent=!filled?'':!diff?'Saldo sudah cocok.':(diff>0?'Uang lebih ':'Uang kurang ')+rp(Math.abs(diff));
+  submit.textContent=filled?(diff?'Simpan koreksi':'Selesai'):'Cek saldo';
+  submit.disabled=false;
+  if(!filled||!diff)return;
+  if(reset&&remaining){
+   $('#morePots').innerHTML='<p>Pilih pos tambahan</p>'+options.filter(p=>p.id!==id&&p.left>0).map(p=>
+    `<label class="carryLine"><input type="checkbox" data-extra="${p.id}">${esc(potLabel(p))} · ${rp(p.left)}${p.goal?' · Tabungan':''}</label>`).join('')
+  }
+  const needsApproval=diff<0&&allocations.some(x=>view.get(x.id).goal);
+  $('#approveLine').hidden=!needsApproval;
+  $('#explain').innerHTML=allocations.map(x=>`<div class="split"><span>${esc(view.get(x.id).name)}</span><b>${diff>0?'+':'−'}${rp(x.n)}</b></div>`).join('')+
+   (remaining?'<strong class="out">Belum dialokasikan '+rp(remaining)+'</strong>':'');
+  const available=()=>{submit.disabled=!!remaining||(needsApproval&&!$('#allowSavings').checked)};
+  $('#allowSavings').onchange=available;
+  available()
  }
- $('#amount').addEventListener('input',preview);$('#from').onchange=preview;
- if($('#walletId'))$('#walletId').onchange=()=>{$('#amount').value='';preview()};preview();
+ $('#amount').addEventListener('input',()=>preview(true));
+ $('#from').onchange=()=>preview(true);
+ $('#morePots').onchange=()=>preview();
+ if($('#walletId'))$('#walletId').onchange=()=>{$('#amount').value='';preview(true)};
+ preview(true)
 }
 function detail(i){
  let e=state.entries[i];
  if(e.type==='transfer')return transferDetail(e,i);
- modal(e.type==='opening'?'Saldo awal':e.type==='out'?'Pengeluaran':e.type==='in'?'Uang masuk':'Pindah saldo',`<div class="info"><h2>${rp(e.n)}</h2>${esc(view.get(e.id).name)}${e.type==='move'?' ke '+esc(view.get(e.to).name):' · '+esc(walletLabel(view.wallet(e.wallet)))}<p class="muted">${dateStr(e.date,true)}</p><p>${hidden&&e.note?'Catatan disamarkan':esc(e.note)}</p></div>${btn('edit:'+i,'Edit transaksi','btn wide')}${btn('delete:'+i,'Hapus transaksi','btn danger wide')}`)
+ modal(e.correction?'Koreksi dompet':e.type==='opening'?'Saldo awal':e.type==='out'?'Pengeluaran':e.type==='in'?'Uang masuk':'Pindah saldo',`<div class="info"><h2>${rp(e.n)}</h2>${esc(potLabel(view.get(e.id)))}${e.type==='move'?' ke '+esc(potLabel(view.get(e.to))):' · '+esc(walletLabel(view.wallet(e.wallet)))}<p class="muted">${dateStr(e.date,true)}</p><p>${hidden&&e.note?'Catatan disamarkan':esc(e.note)}</p></div>${e.correction?btn('edit:'+i,'Cek ulang saldo','btn wide'):btn('edit:'+i,'Edit transaksi','btn wide')}${btn('delete:'+i,'Hapus transaksi','btn danger wide')}`)
 }
 function preference(action,label,icon,extra=''){
  return btn(action,`<span class="prefIcon">${ico(icon,22)}</span><span class="rest">${label}</span>${extra?'<small>'+esc(extra)+'</small>':''}${ico('next',17)}`,'pref')
@@ -163,7 +233,7 @@ async function securitySettings(){
  ${btn('lockToggle',active?'Nonaktifkan kunci':'Aktifkan kunci',active?'btn soft wide':'btn wide','lock')}
  </section>
  <section class="securityBlock"><h3>${ico(hidden?'hide':'eye')} Mode privasi</h3>
- <p class="muted">Samarkan nominal dan catatan transaksi di layar. File cadangan tetap berisi data lengkap.</p>
+ <p class="muted">Nominal, nama pos, catatan dan pola belanja disamarkan. Tanggal serta jenis transaksi tetap terlihat. Cadangan memuat data lengkap.</p>
  ${btn('privacyToggle',hidden?'Tampilkan nominal':'Sembunyikan nominal','btn soft wide')}
  </section>`);
  const button=$('[data-do="lockToggle"]');
@@ -197,12 +267,13 @@ function subSettings(title,body){
  dialog.oncancel=e=>{e.preventDefault();settings()}
 }
 function managePots(){
+ if(privacyGate())return;
  const archived=view.all.filter(p=>p.archived);
  subSettings('Saldo awal dan pos',`<p class="muted">Ketuk pos untuk mengubah nama atau saldo awal.</p>
- ${view.pots.map(p=>btn('pot:'+p.id,badge(p)+`<span class="rest">${esc(p.name)}</span><b>${show(p.start)}</b>`,'tx')).join('')}
+ ${view.pots.map(p=>btn('pot:'+p.id,badge(p)+`<span class="rest">${esc(potLabel(p))}</span><b>${show(p.start)}</b>`,'tx')).join('')}
  ${btn('add','Tambah pos','btn soft wide','plus')}
  ${archived.length?'<h3>Arsip pos</h3>':''}
- ${archived.map(p=>btn('restorePot:'+p.id,'Pulihkan '+esc(p.name),'btn soft wide')).join('')}`)
+ ${archived.map(p=>btn('restorePot:'+p.id,'Pulihkan '+esc(potLabel(p)),'btn soft wide')).join('')}`)
 }
 function backups(){
  subSettings('Cadangan data',`<p>Simpan salinan sebelum pindah HP atau menghapus Saku.</p>
@@ -218,7 +289,7 @@ document.addEventListener('click',e=>{
   clearSearch();page=act==='entries'?'history':act;filter='all';potFilter=id||0;dialog.close();render();scrollTo(0,0);break;
  case 'eye':togglePrivacy();break;
  case 'security':securitySettings();break;
- case 'close':dialog.close();break;
+ case 'close':if(dialog.dataset.protect)cancelLayer();else dialog.close();break;
  case 'out':if(id)transaction(act,id);else quickExpense();break;
  case 'in':case 'move':transaction(act,id);break;
  case 'quick':$('#amount').value=num(id);$('#amount').dispatchEvent(new Event('input'));break;
@@ -238,4 +309,4 @@ document.addEventListener('click',e=>{
  case 'export':case 'import':case 'notifications':case 'test':deviceAction(act).catch(failure);break;
  }
 });
-dialog.onclick=e=>{if(e.target===dialog){let r=dialog.getBoundingClientRect();if(e.x<r.left||e.x>r.right||e.y<r.top||e.y>r.bottom)dialog.close()}};
+dialog.onclick=e=>{if(e.target===dialog){let r=dialog.getBoundingClientRect();if(e.x<r.left||e.x>r.right||e.y<r.top||e.y>r.bottom){if(dialog.dataset.protect)cancelLayer();else dialog.close()}}};

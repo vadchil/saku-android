@@ -7,7 +7,7 @@ const Daily=(()=>{
   const usable=options.filter(p=>p.left>0);
   for(let i=entries.length-1;i>=0;i--){
    const e=entries[i];
-   if(e.type==='out'&&usable.some(p=>p.id===e.id))return e.id
+   if(!e.correction&&e.type==='out'&&usable.some(p=>p.id===e.id))return e.id
   }
   return (usable[0]||options[0]).id
  }
@@ -24,8 +24,9 @@ const Daily=(()=>{
   if(e.date&&e.date.startsWith(q)&&/^\d{4}-\d\d/.test(q))return true;
   const digits=q.replace(/^rp\s*/,'').replace(/[.,\s]/g,'');
   if(!privateMode&&/^\d+$/.test(digits)&&Number(digits)===e.n)return true;
-  const label={opening:'saldo awal',transfer:'transfer antardompet',start:'saldo awal',out:'pengeluaran',in:'uang masuk',move:'pindah saldo'}[e.type];
-  const fields=[label,e.type==='transfer'?'':book.get(e.id).name,e.type==='move'?book.get(e.to).name:'',privateMode?'':e.note];
+  const label=e.correction?'koreksi dompet':{opening:'saldo awal',transfer:'transfer antardompet',start:'saldo awal',out:'pengeluaran',in:'uang masuk',move:'pindah saldo'}[e.type];
+  const name=id=>privateMode?'pos '+((book.all||[]).findIndex(p=>p.id===id)+1):book.get(id).name;
+  const fields=[label,e.type==='transfer'?'':name(e.id),e.type==='move'?name(e.to):'',privateMode?'':e.note];
   if(!privateMode&&book.wallet&&e.type!=='move'){
    fields.push(book.wallet(e.wallet).name);
    if(e.type==='transfer')fields.push(book.wallet(e.dest).name)

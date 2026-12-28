@@ -2,7 +2,7 @@
 const invoke=(name,args)=>window.__TAURI__.core.invoke(name,args);
 const device=(action,payload='')=>invoke('device',{action,payload});
 function failure(err){
- const msg=String(err?.message||err);
+ const msg=hidden&&String(err?.message||err).startsWith('Saldo ')?'Saldo tidak cukup. Periksa transaksi.':String(err?.message||err);
  if(dialog.open)$('form .error').textContent=msg;
  else toast(msg);
 }
@@ -85,4 +85,20 @@ async function start(){
   main.innerHTML='<div class="info">Saku gagal membuka catatan. Tutup aplikasi, periksa ruang penyimpanan, lalu coba lagi.<p class="muted">'+esc(e)+'</p></div>';
  }
 }
+window.sakuBack=()=>{
+ if(busy||changingAccount)return true;
+ if(coach.open){finishTour();return true}
+ if(dialog.open){cancelLayer();return true}
+ if(replay){resumeBook(false);return true}
+ if($('#setup')){$('[data-do="welcome"]').click();return true}
+ if($('header').hidden){
+  if($('.welcome')&&slide>0){welcome(slide-1);return true}
+  return false
+ }
+ if(page!=='home'){$('nav [data-do="home"]').click();return true}
+ return false
+};
+dialog.addEventListener('close',()=>{
+ if(!dialog.open){dialog.oncancel=null;dialog.replaceChildren()}
+});
 start();

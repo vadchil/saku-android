@@ -74,6 +74,7 @@ document.addEventListener('click',async e=>{
  const cmd=e.target.closest('[data-do]')?.dataset.do;
  if(cmd==='ai')aiPreview();
  if(cmd==='story'||cmd==='storyNow'){
+  if(privacyGate())return;
   const s=statsFor(state,cmd==='story'?month:today().slice(0,7),today());
   if(!s.count){modal('Rekap belum tersedia','<p>Catat satu pengeluaran di bulan ini dulu, lalu buka kembali rekap.</p>');return}
   storyData=safeRecap(s);story(0);

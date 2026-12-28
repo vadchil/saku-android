@@ -7,7 +7,7 @@ assert.equal(ledger(s).total,350000);
 add(2,'out',10000);assert.equal(ledger(s).get(2).left,140000);
 assert.equal(ledger(s).total,340000);
 adjust(s,335000,1,date);assert.equal(ledger(s).total,335000);
-assert.equal(ledger(s).get(1).spent,5000);
+assert.equal(ledger(s).get(1).spent,0);
 s.pots.push({id:4,name:"Tabungan",start:0,icon:"pig"});
 add(2,"move",40000,4);
 assert.equal(ledger(s).get(4).left,40000);assert.equal(ledger(s).total,335000);assert.equal(ledger(s).get(2).spent,10000);
@@ -16,7 +16,7 @@ add(4,"out",50001);assert.throws(()=>ledger(s),/tidak cukup/);s.entries.pop();
 add(4,"move",1,4);assert.throws(()=>ledger(s));s.entries.pop();
 assert.deepEqual(ledger(JSON.parse(JSON.stringify(s))).pots,ledger(s).pots);
 for(let id=1;id<=3;id++)for(let n=0;n<450000;n+=777){
- let test=structuredClone(s);adjust(test,n,id,date);assert.equal(ledger(test).total,n);
+ let test=structuredClone(s);adjust(test,n,id,date,1,test.pots.map(p=>p.id));assert.equal(ledger(test).total,n);
 }
 console.log('All ledger checks passed, including 1740 wallet reconciliations');
 const {goalInfo,upgrade}=require('../www/ledger.js');

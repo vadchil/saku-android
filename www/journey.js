@@ -20,7 +20,7 @@ function wake(){
  if(!dialog.open)runSchedules();
 }
 function refreshWidget(){
- const day=today(),count=state.entries.filter(e=>e.type==='out'&&e.date===day).length;
+ const day=today(),count=state.entries.filter(e=>!e.correction&&e.type==='out'&&e.date===day).length;
  device('widget',JSON.stringify({day,count})).catch(()=>toast('Widget belum diperbarui.'));
 }
 function authButtons(){
@@ -92,7 +92,7 @@ function calendarPage(){
  const date=month+'-'+String(day).padStart(2,'0');
  const list=events().filter(e=>e.date===date&&e.type!=='start');
  const cells=Array.from({length:s.days},(_,i)=>{
-  const d=i+1,v=s.daysOut[d],level=v?Math.ceil(4*v/s.peak):0;
+  const d=i+1,v=s.daysOut[d],level=!hidden&&v?Math.ceil(4*v/s.peak):0;
   const text=d>s.cut?'':hidden?'••':v?compact(v):'–';
   return `<button class="date level${level}" ${d>s.cut?'disabled':''} aria-pressed="${day===d}" data-do="date:${d}" aria-label="${d} ${periodName(month)}, ${show(v)}"><b>${d}</b><small>${text}</small></button>`
  }).join('');
@@ -100,7 +100,7 @@ function calendarPage(){
  ${monthBar()}<div class="panel calendar">
  <div class="split"><span>Pengeluaran</span><b>${show(s.out)}</b></div>
  <div class="week">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(n=>'<b>'+n+'</b>').join('')}${'<span></span>'.repeat(s.offset)}${cells}</div>
- <p class="muted">Makin pekat, makin besar pengeluaran. Ketuk tanggal untuk melihat nominal tepatnya.</p></div>
+ <p class="muted" ${hidden?'hidden':''}>Makin pekat, makin besar pengeluaran. Ketuk tanggal untuk melihat nominal tepatnya.</p></div>
  <h2 class="dateTitle">${dateStr(date,true)}</h2>
  <div class="summary"><div class="panel"><small>Uang masuk</small><b class="in">${show(s.daysIn[day])}</b></div><div class="panel"><small>Keluar</small><b>${show(s.daysOut[day])}</b></div></div>
  <div class="panel">${txList(list)}</div>${btn('logday:'+day,'Catat untuk tanggal ini','btn wide','plus')}`;

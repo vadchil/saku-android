@@ -6,7 +6,7 @@ const Piko=(()=>{
  const ratio=(n,total)=>Math.min(100,Math.floor(100*n/total));
 
  function journal(entries,now){
-  const dates=new Set(entries.filter(e=>!e.auto&&e.date<=now&&['in','out'].includes(e.type)).map(e=>e.date));
+  const dates=new Set(entries.filter(e=>!e.correction&&!e.auto&&e.date<=now&&['in','out'].includes(e.type)).map(e=>e.date));
   let best=0,run=0,last='',earned='';
   for(const d of [...dates].sort()){
    run=last&&calendar.add(last,1)===d?run+1:1;
@@ -55,7 +55,7 @@ const Piko=(()=>{
   const history=new Map();
   for(const e of book.entries){
    const c=caps.get(e.id);
-   if(e.type!=='out'||!c||e.date<c.since||e.date>=cycle.start)continue;
+   if(e.correction||e.type!=='out'||!c||e.date<c.since||e.date>=cycle.start)continue;
    const start=calendar.period(e.date,day).start;
    if(!history.has(start))history.set(start,new Map());
    const row=history.get(start);
@@ -81,7 +81,7 @@ const Piko=(()=>{
   if(book.day>first)return null;
   const rows=new Map();
   for(const e of book.entries){
-   if(e.type!=='out'||e.date<first||e.date>now)continue;
+   if(e.correction||e.type!=='out'||e.date<first||e.date>now)continue;
    if(!rows.has(e.id))rows.set(e.id,{id:e.id,before:0,after:0});
    const x=rows.get(e.id);
    if(e.date<middle)x.before+=e.n;else x.after+=e.n

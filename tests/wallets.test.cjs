@@ -61,11 +61,12 @@ test('reject unknown or duplicate wallets, self transfers and overspending on ei
 });
 test('reconciliation uses only the selected wallet, spreading a shortfall across pots',()=>{
  const b=sample();b.entries.push(transfer(1,7,300000));
- adjust(b,40000,2,date,7);
+ assert.throws(()=>adjust(b,40000,2,date,7),/pos tambahan/);
+ adjust(b,40000,2,date,7,[1]);
  assert.deepEqual(funds(b),[50000,40000,0]);assert.equal(ledger(b).get(2).left,0);
  adjust(b,50000,2,date,7);
  assert.deepEqual(funds(b),[50000,50000,0]);
- assert.equal(ledger(b).total,100000);assert.equal(stats(b).out,260000)
+ assert.equal(ledger(b).total,100000);assert.equal(stats(b).out,0)
 });
 test('recurring expense waits for wallet and can be funded by income in another pot',()=>{
  const b=sample(),rule={id:1,wallet:7,type:'out',n:15000,rid:'1'.repeat(24),note:'Listrik',day:3,next:date,end:'',freq:'month',paused:false};

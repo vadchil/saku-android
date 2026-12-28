@@ -48,8 +48,8 @@ const show=rp;
 try{hidden=localStorage.getItem('saku.private')==='1'}catch{}
 function togglePrivacy(){
  hidden=!hidden;
- if(hidden)hidePikoToast();
- clearSearch();
+ if(hidden)dismissToast();
+ clearSearch();potFilter=0;
  try{localStorage.setItem('saku.private',hidden?'1':'0')}catch{toast('Mode ini hanya berlaku selama Saku terbuka.')}
  render()
 }
@@ -59,7 +59,8 @@ const badge=p=>`<span style="${palette(p)}" class="badge">${ico(p.icon,24)}</spa
 const btn=(action,label,cls='btn',icon='')=>`<button type="button" class="${cls}" data-do="${action}">${icon?ico(icon):''}${label}</button>`;
 const ib=(action,title,ic)=>`<button type="button" class="icon" aria-label="${title}" title="${title}" data-do="${action}">${ico(ic,21)}</button>`;
 const option=(v,t,x)=>`<option value="${v}" ${v===x?'selected':''}>${esc(t)}</option>`;
-const choices=(id,skip)=>view.pots.filter(p=>p.id!==skip).map(p=>option(p.id,p.name+' · '+show(p.left),id)).join('');
+const potLabel=p=>hidden?'Pos '+(view.all.findIndex(x=>x.id===p.id)+1):p.name;
+const choices=(id,skip)=>view.pots.filter(p=>p.id!==skip).map(p=>option(p.id,potLabel(p)+' · '+show(p.left),id)).join('');
 let undoRecord=null;
 function dismissToast(){
  clearTimeout(timer);undoRecord=null;
@@ -108,27 +109,37 @@ function txList(events){
  return events.map(e=>{
  if(e.type==='transfer')return `<button class="tx" data-do="detail:${e.i}">${badge({icon:'move'})}<span class="rest"><strong>${esc(!hidden&&e.note||'Transfer')}</strong><small>${esc(transferTitle(e))} · ${dateStr(e.date)}</small></span><strong class="nums">${show(e.n)}</strong></button>`;
  let p=view.get(e.id),opening=e.type==='start',moving=e.type==='move',expense=e.type==='out';
- let heading=opening||e.type==='opening'?'Saldo awal':(!hidden&&e.note)||(moving?'Pindah saldo':expense?'Pengeluaran':'Uang masuk');
- let desc=p.name+(moving?' ke '+view.get(e.to).name:view.allWallets.length>1?' · '+walletLabel(view.wallet(e.wallet)):'');
+ let heading=e.correction?'Koreksi dompet':opening||e.type==='opening'?'Saldo awal':(!hidden&&e.note)||(moving?'Pindah saldo':expense?'Pengeluaran':'Uang masuk');
+ let desc=potLabel(p)+(moving?' ke '+potLabel(view.get(e.to)):view.allWallets.length>1?' · '+walletLabel(view.wallet(e.wallet)):'');
  let when=e.date===today()?'Hari ini':dateStr(e.date);
- return `<button class="tx" data-do="${opening?'pot:'+e.id:'detail:'+e.i}">${badge(moving?{icon:'move'}:p)}<span class="rest"><strong>${esc(heading)}</strong><small>${esc(desc)} · ${when}${e.auto?' · Berulang':''}</small></span><strong class="nums ${moving?'':expense?'out':'in'}">${moving?'':expense?'−':'+'}${show(e.n)}</strong></button>`
+ return `<button class="tx" data-do="${opening?'pot:'+e.id:'detail:'+e.i}">${badge(hidden?{icon:"wallet"}:moving?{icon:'move'}:p)}<span class="rest"><strong>${esc(heading)}</strong><small>${esc(desc)} · ${when}${e.auto?' · Berulang':''}</small></span><strong class="nums ${moving?'':expense?'out':'in'}">${moving?'':expense?'−':'+'}${show(e.n)}</strong></button>`
  }).join('')||'<div class="empty">Belum ada transaksi di sini.</div>';
 }
 function events(){
  return [...state.entries.map((e,i)=>({...e,i})).reverse(),...state.pots.filter(p=>p.start).map(p=>({type:'start',wallet:p.wallet,id:p.id,n:p.start,date:p.date||state.day}))].sort((a,b)=>b.date.localeCompare(a.date))
 }
 function pos(p,budget){
+ if(hidden)return `<div class="pos"><div class="row">${badge({icon:'wallet'})}<b class="rest">${esc(potLabel(p))}</b><b>${show(p.left)}</b></div></div>`;
  const g=goalInfo(p);
  if(g.goal)return `<button class="pos" style="${palette(p)}" data-do="pot:${p.id}">
  <span class="row">${badge(p)}<span class="rest"><strong>${esc(p.name)}</strong><small>Target ${show(g.goal)}</small></span><span class="right"><strong class="price nums">${show(p.left)}</strong><small>terkumpul</small></span></span>
  <span class="track line"><span class="fill" style="width:${g.percent}%"></span></span>
  <span class="split muted"><span>${g.missing?'Kurang '+show(g.missing):'Target tercapai'}</span><b>${g.percent}%</b></span></button>`;
- const used=budget?.used??p.spent,total=budget?.limit??(p.left+used);
- const percent=total?Math.max(0,Math.round((total-used)*100/total)):0;
+ const used=budget?.used??p.spent,limited=budget?.limit!=null;
+ const total=limited?budget.limit:p.left+used;
+ const reserved=budget?.reserved||0;
+ const free=budget?.free??p.left;
+ const primary=limited?free:p.left;
+ const percent=total?Math.max(0,Math.min(100,Math.round((total-used)*100/total))):0;
+ const caption=limited?'Sisa jatah':'Saldo pos';
  return `<button class="pos" style="${palette(p)}" data-do="pot:${p.id}">
- <span class="row">${badge(p)}<span class="rest"><strong>${esc(p.name)}</strong><small>${budget?.limit?'Batas':'Anggaran'} ${show(total)}</small></span><span class="right"><strong class="price nums">${show(p.left)}</strong><small>tersisa</small></span></span>
+ <span class="row">${badge(p)}<span class="rest"><strong>${esc(p.name)}</strong>
+ ${limited?'<small>Saldo pos '+show(p.left)+'</small>':reserved?'<small>Dana bebas '+show(free)+'</small>':''}</span>
+ <span class="right"><strong class="price nums">${show(primary)}</strong><small>${caption}</small></span></span>
  <span class="track line"><span class="fill" style="width:${percent}%"></span></span>
- <span class="split muted"><span>${total?'Terpakai '+show(used):''}</span><b style="color:${percent<=20?'var(--red)':'var(--green)'}">${used>total?'Lewat batas':percent?percent+'% tersisa':used<total?'&lt;1% tersisa':total?'Habis':'Belum diisi'}</b></span></button>`;
+ <span class="split muted"><span>${limited?'Terpakai '+show(used)+' dari '+show(total):total?'Terpakai '+show(used):'Belum diisi'}</span>
+ <b style="color:var(--red)">${used>total?'Lewat batas':limited&&used===total?'Jatah habis':''}</b></span>
+ ${reserved?'<small>Untuk tagihan '+show(reserved)+'</small>':''}</button>`;
 }
 function dashboard(){
  const budget=Smart.calculate(state,view,today());
@@ -136,9 +147,9 @@ function dashboard(){
  const amount=current.daysOut[Number(today().slice(-2))];
 return `<section class="hero"><div class="land" aria-hidden="true"><i class="orb"></i><i class="cloud"></i><i class="starlight"></i><i class="ridge"></i></div><div class="heroLabel">${view.wallets.length>1?'Total saldo':'Sisa uang tunai'}<button data-do="eye" aria-label="${hidden?'Tampilkan':'Sembunyikan'} nominal">${ico(hidden?'hide':'eye')}</button><button type="button" class="walletLink" data-do="wallets">${ico('wallet',17)} Dompet</button></div>
 <h1>${show(view.total)}</h1><button class="daily" data-do="today"><span>Keluar hari ini <b>${show(amount)}</b></span><span>Bulan ini <b>${show(current.out)}</b></span></button><div class="heroActions">${btn('out','Catat cepat','btn','bolt')}${btn('in','Tambah uang','btn alt','cash')}</div></section>
-${newsBanner()}${budgetStrip(budget)}<div id="updateNotice" hidden></div>${signedIn()?'<button id="syncNotice" data-do="account" hidden></button>':''}<div class="grid"><section><div class="split sectionTitle"><h2>Pos anggaran</h2>${btn('add','Tambah pos','link','plus')}</div>
+${newsBanner()}${hidden?'':budgetStrip(budget)}<div id="updateNotice" hidden></div>${signedIn()?'<button id="syncNotice" data-do="account" hidden></button>':''}<div class="grid"><section><div class="split sectionTitle"><h2>Pos anggaran</h2>${btn('add','Tambah pos','link','plus')}</div>
 ${view.pots.map(p=>pos(p,budget.items.find(x=>x.p.id===p.id))).join('')}<div class="actions budgetActions">${view.pots.length>1?btn('move','Pindah saldo','move','move'):''}${btn('goal','Target tabungan','move','pig')}</div></section>
-<section class="activity"><div class="storyCta">${badge({icon:"report"})}<div class="rest"><h3>Jejak bulan ini</h3></div>${btn('storyNow','Rekap','link')}</div><div class="split sectionTitle"><h2>Aktivitas terbaru</h2>${btn('history','Lihat semua','link')}</div><div class="panel">${txList(events().slice(0,4))}</div>
+<section class="activity"><div class="storyCta" ${hidden?'hidden':''}>${badge({icon:"report"})}<div class="rest"><h3>Jejak bulan ini</h3></div>${btn('storyNow','Rekap','link')}</div><div class="split sectionTitle"><h2>Aktivitas terbaru</h2>${btn('history','Lihat semua','link')}</div><div class="panel">${txList(events().slice(0,4))}</div>
 <div class="split callout"><div><h3>Saldo sudah cocok?</h3></div>${btn('check','Cek dompet')}</div></section></div>
 <footer>${signedIn()?'<span data-sync></span>':'Tersimpan di perangkat ini.'} ${btn('backups','Cadangan data','link')}</footer>`;
 }
@@ -168,7 +179,7 @@ function historyPage(){
   <label>Sampai<input type="date" id="toDate" max="${today()}" value="${toDate}"></label>
  </div>
  <div class="split filters"><div class="chips">${[['all','Semua'],['out','Keluar'],['in','Masuk'],['move','Pindah'],...(view.allWallets.length>1?[['transfer','Transfer']]:[])].map(([v,t])=>btn('filter:'+v,t,'chip '+(v===filter?'active':''))).join('')}</div>
- <select id="filterPot" aria-label="Filter pos">${option(0,'Semua pos',potFilter)+view.all.map(p=>option(p.id,p.name,potFilter)).join('')}</select>
+ <select id="filterPot" aria-label="Filter pos">${option(0,'Semua pos',potFilter)+view.all.map(p=>option(p.id,potLabel(p),potFilter)).join('')}</select>
  ${view.allWallets.length>1?`<select id="filterWallet" aria-label="Filter dompet">${option(0,'Semua dompet',walletFilter)+walletOptions(walletFilter,undefined,true)}</select>`:''}</div>
  <div class="split countRow"><small id="resultCount" role="status"></small><button type="button" id="resetSearch" class="link">Atur ulang</button></div>
  <small class="swipeHelp">Geser kanan untuk edit, kiri untuk hapus.</small><div class="panel" id="results"></div>`
@@ -187,13 +198,15 @@ function bindHistory(){
  refreshHistory()
 }
 function report(){
- const list=state.entries.filter(e=>e.date.startsWith(month)&&['in','out'].includes(e.type));
+ if(hidden)return `<h1>Laporan</h1><section class="info"><h3>Mode privasi</h3>
+ <p>Nominal dan pola belanja disamarkan.</p>${btn('eye','Tampilkan laporan','btn','eye')}</section>`;
+ const list=state.entries.filter(e=>!e.correction&&e.date.startsWith(month)&&['in','out'].includes(e.type));
  const sum=(t,id)=>list.filter(e=>e.type===t&&(!id||id===e.id)).reduce((a,e)=>a+e.n,0);
  const out=sum('out');
  return `<div class="split filters"><h1>Laporan</h1><input aria-label="Bulan laporan" id="month" type="month" max="${today().slice(0,7)}" value="${month}"></div>
  <div class="summary"><div class="panel"><span class="muted">Uang masuk</span><b class="in">${show(sum('in'))}</b></div><div class="panel"><span class="muted">Pengeluaran</span><b>${show(out)}</b></div></div>
  ${reportTools()}${pikoPrompt()}${insightBlock()}<h2 class="sectionTitle">Belanja per pos</h2><div class="panel">${view.all.map(p=>{let n=sum('out',p.id);return `<div class="item" style="${palette(p)}"><div class="row">${badge(p)}<b class="rest">${esc(p.name)}</b><b>${show(n)}</b></div><div class="track"><div class="fill" style="width:${out?n*100/out:0}%"></div></div></div>`}).join('')}</div>
- <p class="muted info">Persentase belanja dihitung dari total pengeluaran bulan ini. Saldo awal, transfer antardompet, dan perpindahan antarpos tidak dihitung. Koreksi dompet masuk sesuai jenisnya.</p>`
+ <p class="muted info">Persentase belanja dihitung dari total pengeluaran bulan ini. Saldo awal, transfer antardompet, dan perpindahan antarpos tidak dihitung. Koreksi baru dicatat terpisah.</p>`
 }
 function render(){
  view=ledger(state);

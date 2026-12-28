@@ -89,7 +89,7 @@ const Smart=(()=>{
   const spent=new Map(),reserve=new Map();
   let pending=0;
   for(const e of book.entries){
-   if(e.type!=='out'||e.date>now)continue;
+   if(e.correction||e.type!=='out'||e.date>now)continue;
    if(!spent.has(e.id))spent.set(e.id,[]);
    spent.get(e.id).push(e)
   }
@@ -140,6 +140,13 @@ const Smart=(()=>{
   const sum=k=>items.reduce((n,x)=>n+x[k],0);
   return {...cycle,items,pending,daily:sum('daily'),free:sum('free'),reserved:sum('reserved')}
  }
- return {period,add,following,resume,due,validate,post,calculate,occurrence}
+ function simulate(plan,n,row){
+  const free=row?row.free:plan.free;
+  const remaining=Math.max(0,free-n);
+  return {free,remaining,shortfall:Math.max(0,n-free),
+   daily:Math.floor(remaining/plan.days),
+   tomorrow:plan.days>1?Math.floor(remaining/(plan.days-1)):null}
+ }
+ return {simulate,period,add,following,resume,due,validate,post,calculate,occurrence}
 })();
 if(typeof module!=='undefined')module.exports=Smart;

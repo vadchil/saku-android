@@ -60,3 +60,9 @@
 .dark .tip:before{background-color:#18332b}
 .dark :is(.btn:not(.soft,.danger,.hero .btn),#toast){background:#186447;color:white}
 .dark :is(.sampleCash,.sampleWeek,.tickets>div,.introTop .icon){color:var(--ink)}
+
+.storyCta[hidden],#approveLine[hidden],#adjust[hidden],.chips[hidden],.walletSegments[hidden]{display:none!important}
+#adjust .carryLine{display:flex;align-items:center;gap:10px;min-height:44px;overflow-wrap:anywhere}
+#adjust .carryLine input{width:20px;height:20px;flex-shrink:0}
+#explain .split{gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}
+#explain:empty,#checkResult:empty{display:none}

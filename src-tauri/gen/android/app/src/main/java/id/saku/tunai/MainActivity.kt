@@ -110,6 +110,26 @@ class MainActivity : TauriActivity() {
         Reminders.schedule(this)
     }
 
+    override fun onWebViewCreate(webView: android.webkit.WebView) {
+        super.onWebViewCreate(webView)
+        // The IME consumes Back first. Let the active Saku layer handle the next press.
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            private var handling = false
+            override fun handleOnBackPressed() {
+                if (handling || isFinishing || isDestroyed) return
+                if (appLock.locked) {
+                    moveTaskToBack(true)
+                    return
+                }
+                handling = true
+                webView.evaluateJavascript("typeof window.sakuBack === 'function' && window.sakuBack()") { handled ->
+                    handling = false
+                    if (handled != "true" && !isFinishing && !isDestroyed) moveTaskToBack(true)
+                }
+            }
+        })
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)

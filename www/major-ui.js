@@ -44,23 +44,39 @@ function privacyGate(){
 }
 function scanPage(pot,wallet=1){
  if(privacyGate())return;
+ const draft=dialog.open&&$('#choice')?suspendForm():null;
+ const previous=dialog.open&&$('#quickPot')?suspendForm():draft;
  modal('Scan struk',`<div class="scanFrame">${ico('scan',48)}<h3>Foto satu struk</h3>
  <p>Pastikan baris total terlihat jelas dan tidak terlipat.</p></div>
  ${btn('cameraReceipt','Buka kamera','btn wide','scan')}${btn('pickReceipt','Pilih foto','btn soft wide','grid')}
  <p class="smartNote">ML Kit membaca foto di HP. Foto tidak disimpan di buku atau dikirim untuk pemrosesan AI. Google dapat menerima metrik penggunaan dan performa ML Kit.</p>
  <div id="scanStatus" role="status"></div>${btn('receiptManual','Isi manual','link wide')}`);
  const screen=$('dialog form');
+ if(previous)handleDialogBack(previous);
  const fill=(receipt,lines=[])=>{
-  transaction('out',pot,undefined,null,wallet);
+  if(draft){if(!draft())return}
+  else transaction('out',pot,undefined,null,wallet);
   if(!receipt)return;
-  const amount=$('#amount');
-  if(receipt.date)$('#date').value=receipt.date;
-  if(receipt.n){amount.value=num(receipt.n);amount.dispatchEvent(new Event('input'))}
-  const text=receipt.n?'Periksa total, tanggal, dan pos sebelum menyimpan.':receipt.options.length?'Pilih nominal yang benar atau ketik sendiri.':'Total tidak terbaca. Isi nominal secara manual.';
+  const amount=$('#amount'),date=$('#date');
+  const apply=n=>{amount.value=num(n);amount.dispatchEvent(new Event('input'))};
+  const conflict=!!draft&&((amount.value&&receipt.n&&read()!==receipt.n)||(receipt.date&&date.value!==receipt.date));
+  if(!conflict){
+   if(receipt.date)date.value=receipt.date;
+   if(receipt.n)apply(receipt.n)
+  }
+  const text=conflict?'Isian awal dipertahankan. Pilih hasil scan untuk menggantinya.':
+   receipt.n?'Periksa total, tanggal dan pos.':receipt.options.length?'Pilih nominal atau ketik sendiri.':'Total tidak terbaca. Isi nominal secara manual.';
+  const amounts=receipt.options.filter(n=>!receipt.n||n!==read());
   const scan=$('dialog [data-do="scan"]');
-  scan.outerHTML=`<div class="scanReview"><strong>Hasil scan</strong><p>${text}</p>
-  <div class="chips">${receipt.options.map(n=>btn('quick:'+n,show(n),'chip')).join('')}</div>
-  <details><summary>Teks yang terbaca</summary><p>${lines.map(x=>esc(String(x))).join('<br>')}</p></details></div>`;
+  const review=document.createElement('div');
+  review.className='scanReview';
+  review.innerHTML=`<strong>Hasil scan</strong><p>${text}</p>
+   ${amounts.length?'<div class="chips">'+amounts.map(n=>btn('quick:'+n,show(n),'chip')).join('')+'</div>':''}
+   ${conflict&&receipt.date&&date.value!==receipt.date?btn('scanDate','Pakai '+dateStr(receipt.date),'link'):''}
+   <details><summary>Teks yang terbaca</summary><p>${lines.map(x=>esc(String(x))).join('<br>')}</p></details>`;
+  scan.replaceWith(review);
+  const pickDate=review.querySelector('[data-do="scanDate"]');
+  if(pickDate)pickDate.onclick=()=>{date.value=receipt.date;pickDate.remove()};
   dialog.scrollTop=0
  };
  $('dialog [data-do="receiptManual"]').onclick=()=>fill(null);
@@ -71,7 +87,7 @@ function scanPage(pot,wallet=1){
   try{
    const out=await device('scan',source);
    if(!screen.isConnected||!dialog.open)return;
-   if(out.cancelled){status.textContent='';return}
+   if(out.cancelled){status.textContent='';if(previous)previous();return}
    fill(Major.receipt(out.lines||[],today()),out.lines)
   }catch(e){status.textContent=String(e?.message||e)}
   finally{screen.querySelectorAll('button').forEach(x=>x.disabled=false)}
@@ -88,13 +104,20 @@ function askPiko(){
  <section id="reply" aria-live="polite" hidden></section>`,'Tanya Piko',()=>{
   const input=$('#question'),reply=$('#reply');
   if(!input.value.trim())return;
-  const answer=Major.answer(input.value,state,view,today());
+  const question=input.value;
+  function respond(confirmed){
+  const answer=Major.answer(question,state,view,today(),confirmed);
   reply.hidden=false;
-  reply.innerHTML=`<h3>${esc(answer.title)}</h3><p>${esc(answer.text)}</p><small>Perhitungan lokal · Tanpa mengubah saldo</small>
+  reply.innerHTML=`<h3>${esc(answer.title)}</h3><p>${esc(answer.text)}</p><small>Dihitung di HP · Saldo tetap</small>
+  ${answer.confirm?btn('confirmPrice','Ya, hitung','btn wide'):''}
   ${profile.enabled&&answer.topic!=='help'?btn('reflect','Tinjau bantuan AI','link wide','smile'):''}`;
+  const confirm=$('dialog [data-do="confirmPrice"]');
+  if(confirm)confirm.onclick=()=>{if(input.value===question)respond(true)};
   const ai=$('dialog [data-do="reflect"]');
   if(ai)ai.onclick=()=>aiPreview(answer.topic);
   input.blur();reply.scrollIntoView({block:'nearest'})
+  }
+  respond(false)
  });
  dialog.querySelectorAll('.promptList button').forEach((b,i)=>b.onclick=()=>{
   $('#question').value=prompts[i];$('dialog form').requestSubmit()
@@ -119,7 +142,7 @@ function compareReport(current=month,prior=shiftMonth(current,-1)){
  ${changes(r.summary.slice(0,3).map(([name,a,b])=>({name,a,b})))}
  <h3>Belanja per pos</h3>${changes(r.byPot)}
  <h3>Belanja per dompet</h3>${changes(r.byWallet)}
- <p class="smartNote">Saldo awal, pindah pos, dan transfer dikecualikan dari arus bersih. Ekspor berisi ringkasan dan ${r.rows.length} transaksi bulan pilihan, termasuk catatan. Simpan di tempat pribadi.</p>
+ <p class="smartNote">Saldo awal, koreksi, pindah pos, dan transfer tidak dihitung dalam arus bersih. Ekspor berisi ringkasan dan ${r.rows.length} transaksi bulan pilihan, termasuk catatan. Simpan di tempat pribadi.</p>
  <div class="reportTools">${btn('xlsx','Excel','btn soft','download')}${btn('pdf','PDF','btn','download')}</div>
  <p role="status" id="exportStatus"></p>`);
  $('#currentMonth').onchange=e=>{if(e.target.value&&e.target.validity.valid)compareReport(e.target.value)};
