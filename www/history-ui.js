@@ -12,7 +12,7 @@ function refreshHistory(action='first'){
  if(key!==historyQuery){historyWindow=null;historyQuery=key}
  const invalid=fromDate&&toDate&&fromDate>toDate;
  const filtered=!!(searchText||fromDate||toDate||potFilter||walletFilter||filter!=='all');
- const list=invalid?[]:filtered?events().filter(e=>Daily.matches(e,view,query,hidden)):events();
+ const list=invalid?[]:filtered?projections().history(query,hidden):events();
  const prev=historyWindow,total=list.length;
  historyWindow=Timeline.windowFor(total,prev,action);
  const {start,end}=historyWindow;
@@ -38,13 +38,11 @@ function refreshHistory(action='first'){
   }
  }
 }
-document.addEventListener('click',e=>{
- if(e.target.closest('[data-do="historyHelp"]')){
+Actions.register('historyHelp latestRows previousRows moreRows oldestRows',({action})=>{
+ if(action==='historyHelp'){
   modal('Riwayat','<p>Cari catatan, pos, atau tanggal. Gunakan filter kalender untuk rentang tanggal.</p><p>Ketuk transaksi untuk melihat detail. Geser kanan untuk mengedit atau kiri untuk menghapus.</p>');
   return
  }
- const action=e.target.closest('.pages [data-do]')?.dataset.do;
- if(!action)return;
  if(action==='latestRows')historyWindow=null;
  refreshHistory(({previousRows:'previous',moreRows:'more',oldestRows:'last',latestRows:'firstPage'})[action])
 });

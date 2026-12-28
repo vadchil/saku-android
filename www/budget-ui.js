@@ -14,9 +14,9 @@ async function runSchedules(opening=false){
  try{
   const next=clone(),n=Smart.post(next,ledger(next),today());
   if(!n)return;
-  ledger(next);
+  const balances=ledger(next);
   const data=await writeBook(next,cache);
-  cache=data;state=next;
+  acceptBook(data,next,balances);
   if(!opening){render();refreshWidget()}
   toast('Jadwal berulang diproses')
  }catch{toast('Jadwal belum tersimpan. Coba lagi dari Smart Budget.')}
@@ -29,7 +29,7 @@ function budgetStrip(b){
 }
 function budgetPage(){
  if(privacyGate())return;
- const b=Smart.calculate(state,view,today());
+ const b=projections().plan(today());
  const items=b.items.map(x=>{
   const p=x.p,warning=x.room<0?'Batas atau saldo kurang':x.free===0?'Jatah habis':
    x.runway!==null&&x.runway<b.days-1?'Bisa habis '+periodLabel(Smart.add(today(),x.runway)):'';
@@ -52,7 +52,7 @@ function budgetPage(){
 function planPage(){
  if(privacyGate())return;
  const plan=state.plan||{day:1,carry:false};
- const b=Smart.calculate(state,view,today());
+ const b=projections().plan(today());
  modal('Periode dan batas pos',`
   <label for="payday">Tanggal mulai setiap bulan</label>
   <select id="payday">${Array.from({length:31},(_,i)=>option(i+1,'Tanggal '+(i+1),plan.day)).join('')}</select>
@@ -90,7 +90,7 @@ function planPage(){
 }
 function simulate(){
  if(privacyGate())return;
- const b=Smart.calculate(state,view,today());
+ const b=projections().plan(today());
  if(!b.items.length)return;
  modal('Simulasi belanja',`<p class="muted">Coba nominal tanpa menyimpan transaksi.</p>
  <label for="trialPot">Pos belanja</label><select id="trialPot">${b.items.map(x=>option(x.p.id,x.p.name)).join('')}</select>
@@ -192,8 +192,7 @@ function changeRule(action,rid){
  });
  backTo('rules','Kembali ke jadwal')
 }
-document.addEventListener('click',async e=>{
- const [action,rid]=(e.target.closest('[data-do]')?.dataset.do||'').split(':');
+Actions.register('budget plan simulate rules newRule rule pauseRule removeRule skipRule processRules',async ({action,value:rid})=>{
  switch(action){
  case 'budget':budgetPage();break;
  case 'plan':planPage();break;

@@ -1,7 +1,7 @@
 'use strict';
 function aiPreview(topic){
  if(hidden){modal('Mode privasi','Tampilkan nominal dulu untuk memakai Insight AI.');return}
- const s=statsFor(state,topic?today().slice(0,7):month,today()),stats=aiFields(s);
+ const s=projections().period(topic?today().slice(0,7):month,today()),stats=aiFields(s);
  const subject={purchase:'Simulasi pembelian',saving:'Menabung',budget:'Batas harian',spending:'Pengeluaran'}[topic];
  if(subject)stats.topic=topic;
  const trend=({'-1':'Turun',0:'Tetap',1:'Naik',9:'Belum cukup data'})[stats.trend];
@@ -59,18 +59,16 @@ async function story(index){
  const c=$('#poster'),share=$('[data-do="shareRecap"]');share.disabled=true;
  try{await paintSlide(c,storyData,index);share.disabled=false}catch{failure('Kartu belum bisa dibuat. Buka kembali rekap.')}
 }
-document.addEventListener('click',async e=>{
- const cmd=e.target.closest('[data-do]')?.dataset.do;
+Actions.register('ai story storyNow nextStory priorStory shareRecap',async ({action:cmd,button})=>{
  if(cmd==='ai')aiPreview();
  if(cmd==='story'||cmd==='storyNow'){
   if(privacyGate())return;
-  const s=statsFor(state,cmd==='story'?month:today().slice(0,7),today());
+  const s=projections().period(cmd==='story'?month:today().slice(0,7),today());
   if(!s.count){modal('Rekap belum tersedia','<p>Catat satu pengeluaran di bulan ini dulu, lalu buka kembali rekap.</p>');return}
   storyData=safeRecap(s);story(0);
  }
  if(cmd==='nextStory'||cmd==='priorStory')story((storyIndex+(cmd==='nextStory'?1:2))%3);
  if(cmd==='shareRecap'){
-  const button=e.target.closest('button');
   button.disabled=true;
   try{await device('share',$('#poster').toDataURL('image/png').split(',')[1])}
   catch(err){failure(err)}

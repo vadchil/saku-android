@@ -97,10 +97,11 @@ async function save(next,msg,reset=false,undoable=false){
  const submit=$('form [type=submit]');
  if(submit)submit.disabled=true;
  try{
-  const posted=Smart.post(next,ledger(next),today());
-  if(posted)ledger(next);
+  let balances=ledger(next);
+  const posted=Smart.post(next,balances,today());
+  if(posted)balances=ledger(next);
   const data=await writeBook(next,cache,'',reset);
-  cache=data;state=next;dialog.close();render();refreshWidget();haptic();toast(posted?msg+' · Jadwal diproses':msg,before);
+  acceptBook(data,next,balances);dialog.close();render();refreshWidget();haptic();toast(posted?msg+' · Jadwal diproses':msg,before);
   if(!reset&&msg!=='Perubahan diurungkan')pikoToast(previous,oldView);
   return true;
  }catch(e){failure(e)}
@@ -116,13 +117,8 @@ function txList(events){
  return `<button class="tx" data-do="${opening?'pot:'+e.id:'detail:'+e.i}">${badge(hidden?{icon:"wallet"}:moving?{icon:'move'}:p)}<span class="rest"><strong>${esc(heading)}</strong><small>${esc(desc)} · ${when}${e.auto?' · Berulang':''}</small></span><strong class="nums ${moving?'':expense?'out':'in'}">${moving?'':expense?'−':'+'}${show(e.n)}</strong></button>`
  }).join('')||'<div class="empty">Belum ada transaksi di sini.</div>';
 }
-let eventBook,eventRows;
-function events(){
- if(eventBook!==state){
-  eventRows=Timeline.sorted(state);eventBook=state
- }
- return eventRows
-}
+const projections=()=>Projections.get(state);
+const events=()=>projections().events();
 function pos(p,budget){
  if(hidden)return `<div class="pos"><div class="row">${badge({icon:'wallet'})}<b class="rest">${esc(potLabel(p))}</b><b>${show(p.left)}</b></div></div>`;
  const g=goalInfo(p);
@@ -147,8 +143,8 @@ function pos(p,budget){
  ${reserved?'<small>Untuk tagihan '+show(reserved)+'</small>':''}</button>`;
 }
 function dashboard(){
- const budget=Smart.calculate(state,view,today());
- const current=statsFor(state,today().slice(0,7),today());
+ const budget=projections().plan(today());
+ const current=projections().period(today().slice(0,7),today());
  const amount=current.daysOut[Number(today().slice(-2))];
 return `<section class="hero"><div class="land" aria-hidden="true"><i class="orb"></i><i class="cloud"></i><i class="starlight"></i><i class="ridge"></i></div><div class="heroLabel">${view.wallets.length>1?'Total saldo':'Sisa uang tunai'}<button data-do="eye" aria-label="${hidden?'Tampilkan':'Sembunyikan'} nominal">${ico(hidden?'hide':'eye')}</button></div>
 <h1 class="${!hidden&&view.total>=100000000?'largeBalance':''}">${show(view.total)}</h1>
@@ -171,7 +167,7 @@ function navigation(){
 }
 function render(){
  const keepScroll=page==='history'&&$('#results')?scrollY:null;
- view=ledger(state);
+ view=projections().view;
  if(walletFilter&&!view.allWallets.some(w=>w.id===walletFilter))walletFilter=0;
  $('nav').innerHTML=navigation();
  updateClock();

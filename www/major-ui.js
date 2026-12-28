@@ -26,8 +26,8 @@ function appearance(){
  $('#haptics').onchange=e=>{touchFeedback=e.target.checked;storeOption('haptic',touchFeedback?'on':'off');haptic()}
 }
 function news(){
- modal('Yang baru di Saku 2.2',`<p>Bandingkan perubahan sebelum memulihkan cadangan atau memilih buku saat sinkronisasi bentrok.</p>
- <div class="budgetMenu">${preference('backups','Cadangan data','history')}${preference('advanced','Ekspor ringkasan','report')}${preference('security','Privasi dan keamanan','lock')}</div>`)
+ modal('Yang baru di Saku 2.3',`<p>Riwayat lebih cepat dibuka. Perubahan offline disinkronkan saat HP kembali terhubung.</p>
+ <div class="budgetMenu">${preference('entries','Buka riwayat','history')}${preference('advanced','Bandingkan bulan','report')}${preference('account','Akun dan sinkronisasi','person')}</div>`)
 }
 function privacyGate(){
  if(!hidden)return false;
@@ -99,7 +99,7 @@ function askPiko(){
   const question=input.value;
   $('.promptList').hidden=true;
   function respond(confirmed){
-  const answer=Major.answer(question,state,view,today(),confirmed);
+  const answer=Major.answer(question,state,view,today(),confirmed,projections().plan(today()));
   reply.hidden=false;
   reply.innerHTML=`<h3>${esc(answer.title)}</h3><p>${esc(answer.text)}</p>
   ${answer.confirm?btn('confirmPrice','Ya, hitung','btn wide'):''}
@@ -122,7 +122,7 @@ function askPiko(){
 }
 function compareReport(current=month,prior=shiftMonth(current,-1)){
  if(privacyGate())return;
- const r=Major.monthly(state,view,current,today(),prior);
+ const r=Major.monthly(state,view,current,today(),prior,projections());
  const max=Math.max(1,...r.months.flatMap(x=>[x.out,x.income]));
  const changes=rows=>rows.map(x=>`<div class="compareRow"><span>${esc(x.name)}</span><b>${show(x.a)}</b><small>${show(x.b)}</small></div>`).join('')||'<p class="smartNote">Belum ada pengeluaran.</p>';
  const delta=r.out[0]-r.out[1];
@@ -164,8 +164,7 @@ function pinWidget(){
  <div class="budgetMenu">${preference('size:small','Catat cepat','bolt','2 × 2')}${preference('size:medium','Catat dan cek dompet','wallet','4 × 2')}${preference('size:large','Semua pintasan','grid','4 × 4')}</div>
  <p class="smartNote">Versi besar juga membuka Scan struk, Tanya Piko, Smart Budget, dan Laporan.</p>`)
 }
-document.addEventListener('click',event=>{
- const [action,param]=(event.target.closest('[data-do]')?.dataset.do||'').split(':');
+Actions.register('appearance whatsNew askPiko advanced pin size scan',({action,value:param})=>{
  switch(action){
   case 'appearance':appearance();break;
   case 'whatsNew':news();break;

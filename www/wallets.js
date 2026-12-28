@@ -124,8 +124,8 @@ function transferDetail(e,i){
  modal('Transfer antardompet',`<div class="info walletDetail"><h2>${show(e.n)}</h2>${esc(transferTitle(e))}<p class="muted">${dateStr(e.date,true)}</p><p>${hidden&&e.note?'Catatan disamarkan':esc(e.note)}</p></div>
  ${btn('editTransfer:'+i,'Edit transfer','btn wide')}${btn('delete:'+i,'Hapus transfer','btn danger wide')}`)
 }
-document.addEventListener('click',async e=>{
- const [action,value]=(e.target.closest('[data-do]')?.dataset.do||'').split(':'),id=Number(value);
+Actions.register('wallets wallet newWallet editWallet retireWallet restoreWallet walletHistory transfer editTransfer spendWallet fundWallet reconcile',async ({action,value})=>{
+ const id=Number(value);
  switch(action){
  case 'wallets':walletList();break;
  case 'wallet':walletInfo(id);break;

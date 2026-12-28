@@ -29,6 +29,12 @@ Saku bisa dipakai **tanpa akun dan tanpa internet**. Misalnya, kamu punya Rp350.
 
 Enam tampilan Saku 2.1 di Chrome pada ukuran layar ponsel, menggunakan data contoh dan simulasi layanan Android. Tombol **Insight AI** di layar laporan hanya tersedia pada build dengan Firebase.
 
+## Saku 2.3
+
+- **Riwayat dan kalender** memakai indeks tanggal. Hari dengan lebih dari 50 transaksi menampilkan 50 baris pertama dan tautan ke riwayat yang sudah difilter.
+- **Anggaran, laporan dan Piko** menggunakan kembali hasil perhitungan selama buku dan tanggal acuannya sama.
+- **Penyimpanan offline** tetap memakai berkas yang kompatibel dengan versi lama. Perubahan yang menunggu koneksi dapat memakai satu tugas sinkronisasi per akun. Buku tamu tetap terpisah.
+
 ## Saku 2.2
 
 - **Dua versi, saldo sama?** Buka **Akun → Tinjau dua versi**. Bandingkan tanggal, nominal, catatan, pos dan dompet. Simpan masing-masing JSON sebelum memilih satu buku untuk semua perangkat.
@@ -210,6 +216,8 @@ npm.cmd test
 cargo test --locked --manifest-path src-tauri/Cargo.toml --lib
 npm.cmd run check:public
 ```
+
+Jalankan `node scripts/benchmark-bridge.cjs` untuk membandingkan ukuran argumen JSON saat menyimpan buku dengan versi sebelumnya dan dengan nomor revisi. Angka ini mengukur argumen aplikasi sebelum pembungkus Tauri.
 
 Jalankan `node scripts/benchmark-recovery.cjs` untuk mengukur penyimpanan dan peninjauan konflik lokal pada 5.000 serta 20.000 transaksi sintetis. Angka adalah median lima pengukuran setelah pemanasan di komputer tersebut. Jumlah bagian unggahan dihitung dari ukuran gzip. Pengujian ini tidak menggunakan Firebase atau mengukur jaringan maupun perangkat Android.
 

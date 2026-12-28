@@ -13,7 +13,7 @@ const pikoSnapshots=new WeakMap();
 function pikoData(book=state,balances=view){
  const now=today(),cached=pikoSnapshots.get(book);
  if(cached?.date===now)return cached.summary;
- const summary=Piko.summary(book,balances,now);
+ const summary=Piko.summary(book,balances,now,Projections.get(book).plan(now));
  pikoSnapshots.set(book,{date:now,summary});
  return summary
 }
@@ -139,8 +139,7 @@ function refreshPikoClock(){
   scene.querySelector('small').textContent=pikoNight()?'Selamat beristirahat':'Kabar minggu ini'
  }
 }
-document.addEventListener('click',e=>{
- const [action,key]=(e.target.closest('[data-do]')?.dataset.do||'').split(':');
+Actions.register('piko award',({action,value:key})=>{
  if(action==='piko')showPiko();
  if(action==='award')awardDetail(key)
 });

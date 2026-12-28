@@ -92,22 +92,9 @@ function logoutCheck(){
   $('[data-do="keepCopy"]').onclick=cancel
  })
 }
-async function writeBook(next,previous,resolve='',reset=false){
- if(!signedIn()){
-  const data=JSON.stringify(next);
-  await invoke('save_budget',{data,previous});
-  return data
- }
- const data=JSON.stringify(Books.prepare(next,reset));
- const res=await cloudCall('syncWrite',{data,previous:previous||'',resolve,restore:reset&&!!previous});
- if(res.uid!==profile.uid)throw Error('Akun berubah. Buka ulang Saku.');
- syncMeta=res;
- if(resolve)conflict=null;
- return data
-}
 async function showBook(data,first=false){
  if(undoRecord&&data!==cache)dismissToast();
- cache=data;state=JSON.parse(data);ledger(state);
+ acceptBook(data,JSON.parse(data));
  picking=false;opening=false;
  if(!cloudReady){cloudReady=true;await enterBook(first)}
  else{
@@ -125,6 +112,7 @@ async function consumeSnapshot(s){
   return
  }
  syncMeta=s;
+ accountRevision={uid:s.uid,version:s.version,data:s.data};
  if(s.incoming){
   conflict=null;
   let remote;
@@ -152,7 +140,8 @@ async function syncTick(force=false){
  if(dialog.open&&!force&&!dialog.querySelector('[data-sync]'))return;
  syncBusy=true;
  try{
-  const res=await cloudCall(force?'syncOpen':'syncPoll',{token:syncMeta.token||''});
+  const res=await cloudCall(force?'syncOpen':'syncPoll',{token:syncMeta.token||'',
+   version:accountRevision?.uid===profile.uid&&accountRevision.data===cache?accountRevision.version:''});
   if(!signedIn()||busy||changingAccount||settingUp||opening||coach.open||replay)return;
   if(dialog.open){
    if(dialog.querySelector('[data-sync]')){
@@ -168,7 +157,7 @@ async function syncTick(force=false){
  }finally{syncBusy=false}
 }
 async function startCloud(){
- guestCopy=await invoke('read_budget');
+ guestCopy=await openGuest();
  if(guestCopy){try{ledger(JSON.parse(guestCopy))}catch{guestCopy=null}}
  cache=null;state=initial(today());picking=true;showChoice();
  await syncTick(true);
@@ -187,8 +176,7 @@ async function useVersion(local){
   dialog.close();await showBook(data);toast('Buku diperbarui')
  }catch(e){failure(e)}finally{busy=false}
 }
-document.addEventListener('click',async e=>{
- const cmd=e.target.closest('[data-do]')?.dataset.do;
+Actions.register('syncNow logoutCheck copyGuest newBook reviewSync',async ({action:cmd})=>{
  try{
   switch(cmd){
   case 'syncNow':if(dialog.open)dialog.close();await syncTick(true);if(cloudReady)toast(syncText());break;

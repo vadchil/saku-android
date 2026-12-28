@@ -4,7 +4,8 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const src = fs.readFileSync(path.join(__dirname, '../www/updates.js'), 'utf8');
+const src = ['actions.js', 'updates.js'].map(file =>
+  fs.readFileSync(path.join(__dirname, '../www', file), 'utf8')).join('\n');
 function dashboard(enabled, response) {
   const calls = [], events = {}, notice = {hidden: true};
   const listen = (name, fn) => { events[name] = fn };

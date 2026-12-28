@@ -74,11 +74,28 @@ object BookSync {
         error=""
         synchronized(lock){cached=null;cachedUid=""}
     }
+    // Values in this envelope are immutable strings, flags and numbers.
+    private fun JSONObject.snapshot():JSONObject = JSONObject().also { copy ->
+        keys().forEach { key -> copy.put(key,get(key)) }
+    }
+    private val queue=SyncQueue()
+    fun started(uid:String,id:String)=queue.release(uid,id)
     private fun schedule(ctx:Context,uid:String){
         val task=OneTimeWorkRequestBuilder<SyncWorker>()
+            .setInitialDelay(750,java.util.concurrent.TimeUnit.MILLISECONDS)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .setInputData(workDataOf("uid" to uid)).build()
-        WorkManager.getInstance(ctx).enqueueUniqueWork("saku-book-"+uid,ExistingWorkPolicy.APPEND_OR_REPLACE,task)
+        val id=task.id.toString()
+        if(!queue.reserve(uid,id))return
+        try {
+            // Only called on Dispatchers.IO, outside the file lock.
+            WorkManager.getInstance(ctx)
+                .enqueueUniqueWork("saku-book-"+uid,ExistingWorkPolicy.APPEND_OR_REPLACE,task)
+                .result.get()
+        } catch(e:Exception) {
+            queue.release(uid,id)
+            throw e
+        }
     }
     @Synchronized private fun watch(ctx:Context,uid:String){
         stop()
@@ -101,7 +118,7 @@ object BookSync {
                         if(!owner(uid)||watching!=uid)return@launch
                         val local=read(ctx,uid)
                         if(!snap.exists() && !local.has("known")){
-                            persist(ctx,uid,JSONObject(local.toString()).put("known",true))
+                            persist(ctx,uid,local.snapshot().put("known",true))
                         }
                         remote!=local.optString("rev") && remote!=local.optString("incomingId")
                     }
@@ -127,9 +144,10 @@ object BookSync {
                         val data=input.getString("data")
                         val incomingId=input.optString("resolve")
                         require(data.toByteArray().size<=MAX && data.isNotBlank())
-                        require(input.optString("previous")==current.optString("data"))
+                        require(SyncPolicy.matches(current.optString("data"),current.optString("dataVersion"),
+                            input.opt("previous") as? String,input.opt("version") as? String))
                         if(input.optBoolean("restore",false))require(!current.has("incoming"))
-                        val next=JSONObject(current.toString())
+                        val next=current.snapshot()
                         if(incomingId.isNotBlank()){
                             require(incomingId==current.getString("incomingId"))
                             next.put("rev",incomingId)
@@ -147,6 +165,7 @@ object BookSync {
                             next.put("pending",uuid())
                         }
                         next.put("data",data)
+                        next.put("dataVersion",uuid())
                         persist(ctx,uid,next)
                         current=next
                     }
@@ -165,8 +184,15 @@ object BookSync {
                         // The next poll must still fetch and merge the pending incoming book.
                         val deferred=req.action=="syncWrite" && current.has("incoming")
                         put("token",if(deferred) "" else current.optString("token"))
-                        if(req.action!="syncPoll" || input.optString("token")!=current.optString("token")){
-                            for(k in listOf("data","base","incoming","incomingId"))put(k,current.optString(k))
+                        val version=current.optString("dataVersion")
+                        put("version",version)
+                        val sameBook=version.isNotEmpty() && version==input.optString("version")
+                        val changed=input.optString("token")!=current.optString("token")
+                        if(SyncPolicy.includeBook(req.action,changed,sameBook,current.has("incoming"))){
+                            put("data",current.optString("data"))
+                            if(current.has("incoming")){
+                                for(k in listOf("base","incoming","incomingId"))put(k,current.optString(k))
+                            }
                         }
                     }
                 }
@@ -282,14 +308,17 @@ object BookSync {
             if(!owner(uid))return true
             val current=read(ctx,uid)
             if(current.optString("rev")!=snap.optString("rev"))return true
-            val next=JSONObject(current.toString()).put("known",true)
+            val next=current.snapshot().put("known",true)
             if(result.sent){
                 next.put("rev",result.rev)
                 next.put("at",System.currentTimeMillis())
-                if(current.optString("pending")==pending){
+                if(!SyncPolicy.needsUpload(current.getString("data"),snap.getString("data"))){
                     next.remove("pending")
                     next.remove("base")
-                }else next.put("base",snap.getString("data"))
+                }else{
+                    next.put("base",snap.getString("data"))
+                    if(!next.has("pending"))next.put("pending",uuid())
+                }
             }else if(result.downloaded!=null){
                 next.put("incoming",result.downloaded)
                 next.put("incomingId",result.rev)
@@ -297,6 +326,8 @@ object BookSync {
             if(result.sent||result.downloaded!=null||!current.has("known"))persist(ctx,uid,next)
             if(watching==uid)error=""
         }
+        // A local undo can race the acknowledgement and leave no queued work.
+        if(result.sent && synchronized(lock){owner(uid) && read(ctx,uid).has("pending")})schedule(ctx,uid)
         return true
     }
     fun failed(uid:String,e:Exception){
@@ -312,6 +343,7 @@ class SyncWorker(ctx:Context, params:WorkerParameters):CoroutineWorker(ctx,param
     override suspend fun doWork():Result=withContext(Dispatchers.IO){
         val uid=inputData.getString("uid")?:return@withContext Result.failure()
         try {
+            BookSync.started(uid,id.toString())
             BookSync.reconcile(applicationContext,uid)
             Result.success()
         }catch(e:CancellationException){throw e}

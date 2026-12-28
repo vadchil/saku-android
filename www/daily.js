@@ -11,32 +11,50 @@ const Daily=(()=>{
   }
   return (usable[0]||options[0]).id
  }
- function matches(e,book,query,privateMode){
-  const {kind,pot,from,to,text}=query;
-  if(e.correction&&(kind==='in'||kind==='out'))return false;
-  if(kind!=='all'&&kind!==e.type&&!(kind==='in'&&['start','opening'].includes(e.type)))return false;
-  if(query.wallet&&(e.type==='move'||(e.wallet??1)!==query.wallet&&e.dest!==query.wallet))return false;
-  if(pot&&pot!==e.id&&pot!==e.to)return false;
-  if((from&&e.date<from)||(to&&e.date>to))return false;
-  const q=text.trim().toLowerCase();
-  if(!q)return true;
+ const labels={opening:'saldo awal',transfer:'transfer antardompet',start:'saldo awal',
+  out:'pengeluaran',in:'uang masuk',move:'pindah saldo'};
+ function predicate(book,query,privateMode){
+  const {kind,pot,from,to,wallet}=query;
+  const q=query.text.trim().toLowerCase();
   const when=q.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
-  if(when)return e.date===when[3]+'-'+when[2].padStart(2,'0')+'-'+when[1].padStart(2,'0');
-  if(e.date&&e.date.startsWith(q)&&/^\d{4}-\d\d/.test(q))return true;
+  const date=when&&when[3]+'-'+when[2].padStart(2,'0')+'-'+when[1].padStart(2,'0');
+  const iso=/^\d{4}-\d\d/.test(q);
   const digits=q.replace(/^rp\s*/,'').replace(/[.,\s]/g,'');
-  if(!privateMode&&/^\d+$/.test(digits)&&Number(digits)===e.n)return true;
-  const label=e.correction?'koreksi dompet':{opening:'saldo awal',transfer:'transfer antardompet',start:'saldo awal',out:'pengeluaran',in:'uang masuk',move:'pindah saldo'}[e.type];
-  const name=id=>privateMode?'pos '+((book.all||[]).findIndex(p=>p.id===id)+1):book.get(id).name;
-  const fields=[label,e.type==='transfer'?'':name(e.id),e.type==='move'?name(e.to):'',privateMode?'':e.note];
-  if(!privateMode&&book.wallet&&e.type!=='move'){
-   fields.push(book.wallet(e.wallet).name);
-   if(e.type==='transfer')fields.push(book.wallet(e.dest).name)
+  const amount=!privateMode&&/^\d+$/.test(digits)?Number(digits):null;
+  const pots=new Map(),wallets=new Map();
+  function potMatches(id){
+   if(!pots.has(id)){
+    const name=privateMode?'pos '+((book.all||[]).findIndex(p=>p.id===id)+1):book.get(id).name;
+    pots.set(id,name.toLowerCase().includes(q))
+   }
+   return pots.get(id)
   }
-  return fields.some(value=>value&&value.toLowerCase().includes(q))
+  function walletMatches(id){
+   if(!wallets.has(id))wallets.set(id,book.wallet(id).name.toLowerCase().includes(q));
+   return wallets.get(id)
+  }
+  return e=>{
+   if(e.correction&&(kind==='in'||kind==='out'))return false;
+   if(kind!=='all'&&kind!==e.type&&!(kind==='in'&&(e.type==='start'||e.type==='opening')))return false;
+   if(wallet&&(e.type==='move'||(e.wallet??1)!==wallet&&e.dest!==wallet))return false;
+   if(pot&&pot!==e.id&&pot!==e.to)return false;
+   if((from&&e.date<from)||(to&&e.date>to))return false;
+   if(!q)return true;
+   if(date)return e.date===date;
+   if(iso&&e.date?.startsWith(q)||amount!==null&&amount===e.n)return true;
+   if((e.correction?'koreksi dompet':labels[e.type])?.includes(q))return true;
+   if(e.type!=='transfer'&&potMatches(e.id)||e.type==='move'&&potMatches(e.to))return true;
+   if(privateMode)return false;
+   if(e.note?.toLowerCase().includes(q))return true;
+   return !!book.wallet&&e.type!=='move'&&(walletMatches(e.wallet)||e.type==='transfer'&&walletMatches(e.dest))
+  }
+ }
+ function matches(e,book,query,privateMode){
+  return predicate(book,query,privateMode)(e)
  }
  function canUndo(last,current,owner,now){
   return !!last&&last.after===current&&last.owner===owner&&now<last.until
  }
- return {quickPot,matches,canUndo}
+ return {quickPot,matches,predicate,canUndo}
 })();
 if(typeof module!=='undefined')module.exports=Daily;

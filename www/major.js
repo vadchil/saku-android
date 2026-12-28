@@ -50,7 +50,7 @@ const Major=(()=>{
   const certain=candidates[0]?.rank>=3&&!candidates.some(c=>c.rank===candidates[0].rank&&c.n!==candidates[0].n);
   return {n:certain?options[0]:0,date,options}
  }
- function monthly(book,view,month,now,previous=periods.shiftMonth(month,-1)){
+ function monthly(book,view,month,now,previous=periods.shiftMonth(month,-1),index=null){
   const last=month===now.slice(0,7)?Number(now.slice(-2)):31;
   const months=Array.from({length:6},(_,i)=>({month:periods.shiftMonth(month,i-5),income:0,out:0}));
   const rows=[],pots=new Map(),wallets=new Map();
@@ -58,7 +58,8 @@ const Major=(()=>{
    const pair=map.get(key)||[0,0];pair[index]+=n;map.set(key,pair)
   };
   const sums=[[0,0],[0,0]];
-  for(const e of book.entries){
+  const entries=index?index.monthsFor([...months.map(x=>x.month),previous]):book.entries;
+  for(const e of entries){
    if(e.date>now)continue;
    const m=e.date.slice(0,7),day=Number(e.date.slice(-2));
    const flow=!e.correction&&(e.type==='in'||e.type==='out');
@@ -128,8 +129,8 @@ const Major=(()=>{
   if(/\b(?:minggu|pekan) terakhir\b/.test(q))return [budget.add(now,-6),next];
   return null
  }
- function answer(question,book,view,now,confirmed=false){
-  const q=question.trim().toLowerCase(),b=budget.calculate(book,view,now);
+ function answer(question,book,view,now,confirmed=false,plan=null){
+  const q=question.trim().toLowerCase(),b=plan||budget.calculate(book,view,now);
   const month=now.slice(0,7);
   const named=items=>items.filter(p=>q.includes(p.name.toLowerCase())).sort((a,b)=>b.name.length-a.name.length)[0];
   const pot=named(view.pots),wallet=named(view.wallets),goals=view.pots.filter(p=>p.goal);

@@ -102,9 +102,9 @@ const Piko=(()=>{
   });
   return rows.sort((a,b)=>b.percent-a.percent||a.id-b.id)[0]||null
  }
- function summary(book,view,now){
+ function summary(book,view,now,plan=null){
   const days=journal(book.entries,now),goal=targets(book,now),budget=periods(book,view,now);
-  const low=warning(calendar.calculate(book,view,now));
+  const low=warning(plan||calendar.calculate(book,view,now));
   const awards=[
    {key:'days',title:'7 Hari Rajin Mencatat',date:days.earned,percent:ratio(days.current,7)},
    {key:'goal',title:'Target Pertama',date:goal.earned,percent:goal.closest?.percent||0},

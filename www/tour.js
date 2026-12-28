@@ -126,8 +126,7 @@ coach.addEventListener('keydown',e=>{
 addEventListener('resize',positionTip);
 addEventListener('scroll',positionTip,{passive:true});
 document.fonts?.ready.then(positionTip);
-document.addEventListener('click',event=>{
- const action=event.target.closest('[data-do]')?.dataset.do;
+Actions.register('introNext introBack introSkip loginOptions tutorial replayTour endReplay endTour',({action})=>{
  switch(action){
  case 'introNext':welcome(slide+1);break;
  case 'introBack':welcome(slide-1);break;

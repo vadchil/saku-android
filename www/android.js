@@ -77,9 +77,9 @@ async function start(){
  try{
   profile=await device('account');
   if(signedIn()){await startCloud();return}
-  cache=await invoke('read_budget');
+  cache=await openGuest();
   state=cache===null?initial(today()):JSON.parse(cache);
-  ledger(state);
+  view=Projections.get(state).view;
   if(cache===null){welcome();return}
   await enterBook();
  }catch(e){

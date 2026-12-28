@@ -123,8 +123,7 @@ const updater = (() => {
    window.addEventListener('focus',()=>{if($('#updatePanel')&&dialog.open)send('updateStatus')});
    resume()
  }
- document.addEventListener('click',e=>{
-   const action=e.target.closest('[data-do]')?.dataset.do;
+ Actions.register('updates updateLater updateCheck updateDownload updateInstall updateCancel',({action})=>{
    if(!profile.enabled)return;
    if(action==='updates'){
      subSettings('Pembaruan','<section id="updatePanel" aria-live="polite"><p>Membaca versi…</p></section>');

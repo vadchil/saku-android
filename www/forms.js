@@ -14,10 +14,12 @@ const clone=()=>JSON.parse(JSON.stringify(state));
 function suspendForm(){
  const nodes=[...dialog.childNodes],cancel=dialog.oncancel,guard=dialog.dataset.protect;
  const fields=dialog.querySelector('.entryFields'),offset=fields?.scrollTop;
- const scroll=dialog.scrollTop,owner=profile.uid||'';
+ const scroll=dialog.scrollTop;
+ const draft=FormDraft.capture(dialog,profile.uid,cache);
  return ()=>{
-  if(owner!==(profile.uid||'')){dialog.close();return false}
+  if(!draft.valid(profile.uid,cache)){dialog.close();return false}
   dialog.replaceChildren(...nodes);
+  draft.restore(dialog);
   dialog.oncancel=cancel;
   if(guard)dialog.dataset.protect=guard;else delete dialog.dataset.protect;
   dialog.scrollTop=scroll;
@@ -35,7 +37,7 @@ function cancelLayer(){
 }
 function protectTransaction(){
  const form=dialog.querySelector('form');
- const snapshot=()=>JSON.stringify([...form.querySelectorAll('input,select')].map(x=>x.value).concat(form.querySelector('[data-pot].active')?.dataset.pot));
+ const snapshot=()=>FormDraft.signature(form);
  const initial=snapshot();
  handleDialogBack(()=>{
   if(initial===snapshot()){dialog.close();return}
@@ -256,7 +258,7 @@ function settings(){
  <h3>Anggaran</h3><div>${preference('wallets','Dompet','wallet')}${preference('budget','Smart Budget','report')}${preference('rules','Transaksi berulang','repeat')}${preference('managePots','Saldo awal dan pos','grid')}${preference('reminder','Pengingat harian','bell')}</div>
 
  <h3>Akun dan data</h3><div>${preference('security','Privasi dan keamanan','lock')}${preference('account','Akun','person',syncText())}${preference('backups','Cadangkan atau pulihkan','history')}</div>
- <h3>Aplikasi</h3><div>${preference('appearance','Tampilan dan getaran','settings')}${preference('whatsNew','Yang baru di Saku','gift','2.2')}${preference('piko','Bersama Piko','heart')}${preference('pin','Pasang widget','home')}${preference('tutorial','Ulangi panduan','book')}${profile.enabled?preference('updates','Pembaruan','download',updater.rowText()):''}</div></div>`);
+ <h3>Aplikasi</h3><div>${preference('appearance','Tampilan dan getaran','settings')}${preference('whatsNew','Yang baru di Saku','gift','2.3')}${preference('piko','Bersama Piko','heart')}${preference('pin','Pasang widget','home')}${preference('tutorial','Ulangi panduan','book')}${profile.enabled?preference('updates','Pembaruan','download',updater.rowText()):''}</div></div>`);
  device('status').then(s=>{
   const row=$('.pref[data-do="reminder"]');
   if(row)row.outerHTML=preference('reminder','Pengingat harian','bell',s.time||'Nonaktif')
@@ -285,9 +287,8 @@ function backups(){
  ${btn('export','Simpan cadangan','btn wide','share')}${btn('import','Pulihkan dari file','btn soft wide','history')}`)
 }
 function confirmRemoval(id){modal('Hapus transaksi?','<p>Saldo pos akan dihitung ulang tanpa transaksi '+rp(state.entries[id].n)+' ini.</p>','Ya, hapus',()=>{let next=clone();next.entries.splice(id,1);save(next,'Transaksi dihapus',false,true)})}
-document.addEventListener('click',e=>{
- const button=e.target.closest('[data-do]');if(!button)return;
- let [act,value]=button.dataset.do.split(':'),id=+value;
+Actions.register('calendar home report history entries eye security close out in move quick detail edit delete pot add remove check settings backups managePots filter fund goal reminder export import notifications test',({action:act,value,button})=>{
+ const id=Number(value);
  switch(act){
  case 'calendar':case 'home':case 'report':case 'history':case 'entries':
   if(act==='history'&&page==='history'){scrollTo(0,0);break}

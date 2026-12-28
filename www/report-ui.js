@@ -9,7 +9,7 @@ function spendingRow([id,n],total){
 function report(){
  if(hidden)return `<h1>Laporan</h1><section class="info"><h3>Mode privasi</h3>
   <p>Nominal dan pola belanja disamarkan.</p>${btn('eye','Tampilkan laporan','btn','eye')}</section>`;
- const s=statsFor(state,month,today());
+ const s=projections().period(month,today());
  const [largest,...others]=[...s.byPot].sort((a,b)=>b[1]-a[1]);
  const comparison=s.delta===null?'':s.delta===0?'Setara bulan lalu':(s.delta>0?'Naik ':'Turun ')+Math.abs(s.delta)+'% dari bulan lalu';
  const period=month===today().slice(0,7)?' · tanggal 1–'+s.cut:'';
@@ -28,8 +28,7 @@ function report(){
   <p>Porsi tiap pos dihitung dari total belanja. Saldo awal, koreksi, transfer, dan pindah pos tidak dihitung. Bulan berjalan dibandingkan hingga tanggal yang sama pada bulan lalu. Ekspor PDF dan Excel tersedia di Bandingkan bulan.</p></details>
  </div>`
 }
-document.addEventListener('click',e=>{
- const [action,value]=(e.target.closest('[data-do]')?.dataset.do||'').split(':');
+Actions.register('inspectPot peak',({action,value})=>{
  if(action==='inspectPot'){
   clearSearch();reportReturn=true;potFilter=Number(value);filter='out';fromDate=month+'-01';
   const last=new Date(Number(month.slice(0,4)),Number(month.slice(5)),0).getDate();

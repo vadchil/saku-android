@@ -20,7 +20,7 @@ function wake(){
  if(!dialog.open)runSchedules();
 }
 function refreshWidget(){
- const day=today(),count=state.entries.filter(e=>!e.correction&&e.type==='out'&&e.date===day).length;
+ const day=today(),count=projections().range(day,day).filter(e=>!e.correction&&e.type==='out').length;
  device('widget',JSON.stringify({day,count})).catch(()=>toast('Widget belum diperbarui.'));
 }
 function authButtons(){
@@ -91,9 +91,9 @@ let dateList=false;
 function calendarPage(){
  if(hidden)return `<h1>Kalender</h1><section class="info"><h3>Mode privasi</h3>
  <p>Aktivitas harian disamarkan.</p>${btn('eye','Tampilkan kalender','btn','eye')}</section>`;
- const s=statsFor(state,month,today()),day=chosenDay&&chosenDay<=s.cut?chosenDay:s.cut;
+ const s=projections().period(month,today()),day=chosenDay&&chosenDay<=s.cut?chosenDay:s.cut;
  const date=month+'-'+String(day).padStart(2,'0');
- const list=events().filter(e=>e.date===date&&e.type!=='start');
+ const list=projections().range(date,date).filter(e=>e.type!=='start');
  const cells=Array.from({length:s.days},(_,i)=>{
   const d=i+1,v=s.daysOut[d],level=!hidden&&v?Math.ceil(4*v/s.peak):0;
   if(dateList){
@@ -113,11 +113,11 @@ function calendarPage(){
  </div>
  <h2 tabindex="-1" class="dateTitle">${dateStr(date,true)}</h2>
  <div class="summary"><div class="panel"><small>Uang masuk</small><b class="in">${show(s.daysIn[day])}</b></div><div class="panel"><small>Keluar</small><b>${show(s.daysOut[day])}</b></div></div>
- <div class="panel">${txList(list)}</div>${btn('logday:'+day,'Catat untuk tanggal ini','btn wide','plus')}`;
+ <div class="panel">${txList(list.slice(0,50))}</div>
+ ${list.length>50?btn('dayHistory:'+date,'Lihat semua di riwayat','btn soft wide','history'):''}${btn('logday:'+day,'Catat untuk tanggal ini','btn wide','plus')}`;
 }
-document.addEventListener('click',e=>{
- const el=e.target.closest('[data-do]');if(!el)return;
- const [cmd,param]=el.dataset.do.split(':'),id=Number(param);
+Actions.register('setup welcome account logout google email prev next today dayMode date dayHistory logday restorePot',({action:cmd,value:param})=>{
+ const id=Number(param);
  switch(cmd){
  case 'setup':setup();break;
  case 'welcome':if(signedIn()){opening=false;picking=true;lastScreen='';showChoice();syncTick(true)}else welcome();break;
@@ -131,6 +131,9 @@ document.addEventListener('click',e=>{
    if(dateList){$('.dateTitle').focus();$('.dateTitle').scrollIntoView({block:'start'})}
    else $('[data-do="date:'+id+'"]').focus({preventScroll:true});
    break;
+ case 'dayHistory':
+  clearSearch();filter='all';potFilter=0;fromDate=toDate=param;
+  page='history';render();scrollTo(0,0);break;
  case 'logday':transaction('out',undefined,undefined,undefined,1,month+'-'+String(id).padStart(2,'0'));break;
  case 'restorePot':{const n=clone();delete n.pots.find(p=>p.id===id).archived;save(n,'Pos dipulihkan');break}
  }
