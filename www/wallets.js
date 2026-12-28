@@ -17,7 +17,7 @@ const selectedWallet=()=>Number($('#walletId')?.value||1);
 const walletBadge=w=>`<span class="badge walletIcon ${w.kind}">${ico(walletIcons[w.kind],23)}</span>`;
 function walletRow(w){
  return btn('wallet:'+w.id,walletBadge(w)+`<span class="rest"><strong>${esc(walletLabel(w))}</strong><small>${w.archived?'Diarsipkan':w.id===1?'Dompet utama':walletKinds[w.kind]}</small></span>
- <b class="walletBalance">${show(w.left)}</b>${ico('next',16)}`,'tx walletRow')
+ <span class="walletAmount"><b class="walletBalance">${show(w.left)}</b>${ico('next',16)}</span>`,'tx walletRow')
 }
 function walletList(){
  const archive=view.allWallets.filter(w=>w.archived);

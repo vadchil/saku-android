@@ -258,7 +258,7 @@ function settings(){
  <h3>Anggaran</h3><div>${preference('wallets','Dompet','wallet')}${preference('budget','Smart Budget','report')}${preference('rules','Transaksi berulang','repeat')}${preference('managePots','Saldo awal dan pos','grid')}${preference('reminder','Pengingat harian','bell')}</div>
 
  <h3>Akun dan data</h3><div>${preference('security','Privasi dan keamanan','lock')}${preference('account','Akun','person',syncText())}${preference('backups','Cadangkan atau pulihkan','history')}</div>
- <h3>Aplikasi</h3><div>${preference('appearance','Tampilan dan getaran','settings')}${preference('whatsNew','Yang baru di Saku','gift','2.3')}${preference('piko','Bersama Piko','heart')}${preference('pin','Pasang widget','home')}${preference('tutorial','Ulangi panduan','book')}${profile.enabled?preference('updates','Pembaruan','download',updater.rowText()):''}</div></div>`);
+ <h3>Aplikasi</h3><div>${preference('appearance','Tampilan dan getaran','settings')}${preference('whatsNew','Yang baru di Saku','gift','2.3.1')}${preference('piko','Bersama Piko','heart')}${preference('pin','Pasang widget','home')}${preference('tutorial','Ulangi panduan','book')}${profile.enabled?preference('updates','Pembaruan','download',updater.rowText()):''}</div></div>`);
  device('status').then(s=>{
   const row=$('.pref[data-do="reminder"]');
   if(row)row.outerHTML=preference('reminder','Pengingat harian','bell',s.time||'Nonaktif')

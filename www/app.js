@@ -123,7 +123,7 @@ function pos(p,budget){
  if(hidden)return `<div class="pos"><div class="row">${badge({icon:'wallet'})}<b class="rest">${esc(potLabel(p))}</b><b>${show(p.left)}</b></div></div>`;
  const g=goalInfo(p);
  if(g.goal)return `<button class="pos${p.left>=10000000?' wideAmount':''}" style="${palette(p)}" data-do="pot:${p.id}">
- <span class="row">${badge(p)}<span class="rest"><strong>${esc(p.name)}</strong><small>Target ${show(g.goal)}</small></span><span class="right"><strong class="price nums">${show(p.left)}</strong><small>terkumpul</small></span></span>
+ <span class="row">${badge(p)}<span class="rest"><strong>${esc(p.name)}</strong><small>Target ${show(g.goal)}</small></span><span class="right"><strong class="price nums">${show(p.left)}</strong><small>Terkumpul</small></span></span>
  <span class="track line"><span class="fill" style="width:${g.percent}%"></span></span>
  <span class="split muted"><span>${g.missing?'Kurang '+show(g.missing):'Target tercapai'}</span><b>${g.percent}%</b></span></button>`;
  const used=budget?.used??p.spent,limited=budget?.limit!=null;
@@ -133,7 +133,7 @@ function pos(p,budget){
  const primary=limited?free:p.left;
  const percent=total?Math.max(0,Math.min(100,Math.round((total-used)*100/total))):0;
  const caption=limited?'Sisa jatah':'Saldo pos';
- return `<button class="pos${p.left>=10000000?' wideAmount':''}" style="${palette(p)}" data-do="pot:${p.id}">
+ return `<button class="pos${Math.abs(primary)>=10000000?' wideAmount':''}" style="${palette(p)}" data-do="pot:${p.id}">
  <span class="row">${badge(p)}<span class="rest"><strong>${esc(p.name)}</strong>
  ${limited?'<small>Saldo pos '+show(p.left)+'</small>':reserved?'<small>Dana bebas '+show(free)+'</small>':''}</span>
  <span class="right"><strong class="price nums">${show(primary)}</strong><small>${caption}</small></span></span>

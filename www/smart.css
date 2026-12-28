@@ -9,7 +9,7 @@
 .subhead h2{flex:1;font-size:1.18rem}
 .budgetSummary{padding:17px 18px;background:var(--pale);border-radius:18px;color:var(--green)}
 .budgetSummary small{color:#376351}
-.budgetSummary h3{font-size:1.78rem;letter-spacing:-1px;overflow-wrap:anywhere;margin:5px 0 0;line-height:1.2}
+.budgetSummary h3{font-size:min(1.78rem,7.5vw);letter-spacing:-1px;margin:5px 0 0;line-height:1.2}
 .budgetSummary span{font-size:.9rem}
 .budgetSummary p{margin:12px 0 0;padding-top:10px;border-top:1px solid #c6e5d3;font-size:.86rem}
 .budgetMenu{margin:12px 0 22px;padding:0 12px;background:#f5f8f5;border-radius:16px}
@@ -22,7 +22,7 @@
 .carryLine{display:flex;align-items:center;gap:10px;min-height:44px}
 .carryLine input{margin:0;width:21px;height:21px;min-height:0;accent-color:var(--green);flex:none}
 .limitHeading{margin-top:23px}
-.ruleRow>b{max-width:41%;overflow-wrap:anywhere;text-align:right}
+.ruleRow>b{margin-inline-start:auto;white-space:nowrap;text-align:right}
 @media(max-width:360px){
  .smartStrip{padding:11px;gap:8px}
  .smartRow .row{flex-wrap:wrap}

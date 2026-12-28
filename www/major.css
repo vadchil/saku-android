@@ -5,9 +5,10 @@
 .hueLine input{padding:4px;width:56px}
 .reportTools,.monthPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
 .reportTools .btn{padding:10px 6px;gap:5px;font-size:.89rem;line-height:1.2}
+.monthPair{grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr))}
 .monthPair label{min-width:0;margin:0}
 .monthPair input{display:block;margin-top:6px;padding:8px 5px;font-size:.88rem;font-weight:400}
-.barLegend{justify-content:center;color:var(--muted);margin:22px 0 12px;font-size:.8rem}
+.barLegend{justify-content:center;flex-wrap:wrap;color:var(--muted);margin:22px 0 12px;font-size:.8rem}
 .barLegend span:before{content:"";display:inline-block;border-radius:50%;height:9px;width:9px;margin-right:6px}
 .flowChart{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
 .flowChart button{flex-direction:column;padding:9px 0;border-radius:12px;min-width:0}
@@ -18,10 +19,25 @@
 .flowChart i{width:9px;border-radius:4px 4px 0 0}
 .flowChart i+i,.barLegend span+span:before{background:#ec9543}
 .compareRow{display:grid;grid-template-columns:1fr 1.1fr 1.1fr;gap:6px;font-size:.84rem;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.compareRow :not(:first-child){text-align:right}
+.compareTable{container-type:inline-size}
+.compareRow>:not(:first-child){text-align:right;white-space:nowrap}
+.compareRow>*>span{display:none}
+@container (max-width:27rem){
+ .longValues .compareRow{grid-template-columns:1fr;gap:3px}
+ .longValues .compareTitle>b+b{display:none}
+ .longValues .compareRow:not(.compareTitle)>:not(:first-child){display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 8px}
+ .longValues .compareRow>*>span{display:block;color:var(--muted);font-weight:400}
+}
 .compareRow small{font-size:inherit}
 .compareTitle{margin-top:18px;color:var(--green)}
 .compareRow+h3{margin-top:22px}
+@container (max-width:21rem){
+ .compareRow:not(.compareTitle){grid-template-columns:1fr 1fr}
+ .compareRow>span{grid-column:1/-1}
+ .compareTitle{grid-template-columns:1fr 1fr}
+ .compareTitle>b:first-child{grid-column:1/-1}
+ .longValues .compareRow:not(.compareTitle){grid-template-columns:1fr}
+}
 .scanFrame,.scanReview,#reply{border-radius:18px;padding:16px;background:var(--pale);overflow-wrap:anywhere;margin:14px 0}
 .scanFrame{padding:32px 18px;text-align:center;border:2px dashed #75bd96;color:var(--green)}
 .scanFrame h3{margin:12px 0 0}

@@ -10,7 +10,7 @@ nav button:focus-visible,.date:focus-visible{outline:3px solid var(--green);outl
 .hero .allowance{min-height:48px;max-width:90%;gap:5px;text-align:left;color:#e6f9ee;font-size:.91rem;font-weight:400}
 .allowance b{color:#d2f88e;white-space:nowrap}
 .allowance small{display:block}
-.hero .daily{display:flex;min-height:48px;margin-top:10px;padding:0;gap:6px 20px}
+.hero .daily{display:flex;max-width:100%;min-height:48px;margin-top:10px;padding:0;gap:6px 20px}
 .balanceActions,.entryOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .balanceActions{background:var(--controlBg);border:1px solid var(--line);border-top:none;border-radius:0 0 21px 21px}
 .balanceActions .link{font-size:.93rem;min-height:54px;position:relative;gap:9px}
@@ -27,7 +27,8 @@ nav button:focus-visible,.date:focus-visible{outline:3px solid var(--green);outl
 #results .tx{scroll-margin:14px 0 110px}
 #results .tx:focus-visible{outline-offset:-2px}
 #results:empty{display:none}
-#results .tx strong,.shareData b,.flows b{overflow-wrap:anywhere}
+#results .tx .rest strong,.shareData .split>b:first-child{overflow-wrap:anywhere}
+.flows b,.shareData .split>b:last-child,.daily b,.dayRow b,.peakDay b{white-space:nowrap}
 #results .tx span.rest{min-width:0}
 #resultCount{font-variant-numeric:tabular-nums}
 .statement{max-width:700px;margin:auto}
@@ -66,7 +67,9 @@ nav button:focus-visible,.date:focus-visible{outline:3px solid var(--green);outl
 .scale{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--muted);font-size:.82rem}
 .scale i{width:20px;height:10px;border-radius:3px}
 .dayRow{display:flex;align-items:center;gap:12px;width:100%;font-weight:400;min-height:50px;border-top:1px solid var(--line);padding:5px}
-.dayRow span{flex:1;text-align:left}
+.dayRow{flex-wrap:wrap;row-gap:3px}
+.dayRow span{flex:1 1 6em;text-align:left}
+.dayRow b{margin-inline-start:auto}
 .dayRow[aria-pressed=true]{background:var(--pale);font-weight:bold}
 .date[aria-pressed=true]{outline:2px solid var(--green);outline-offset:-2px}
 .date[aria-pressed=true] b,.dayRow[aria-pressed=true] span{text-decoration:underline;text-underline-offset:3px}
@@ -135,9 +138,7 @@ body:has(#toast.show button) main:has(#olderRows){padding-bottom:calc(210px + en
  #tools .icon{margin:0}
  .sectionTitle{flex-wrap:wrap;gap:0 6px}
  .hero .allowance span{overflow-wrap:anywhere}
- .allowance b{white-space:normal}
  .calendarHead .link{min-width:48px}
- .dayRow b,.peakDay b{overflow-wrap:anywhere}
 }
 @media(max-width:355px){
  .balanceActions .link{font-size:.82rem}
@@ -146,8 +147,7 @@ body:has(#toast.show button) main:has(#olderRows){padding-bottom:calc(210px + en
 }
 
 .hero h1.largeBalance{font-size:clamp(1.25rem,6.3vw,2.65rem);text-shadow:0 1px 6px #091d16}
-@media(max-width:430px){
- .pos.wideAmount>.row{flex-wrap:wrap}
- .pos.wideAmount .right{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left}
+@media(max-width:480px){
+ .pos.wideAmount .right{flex-basis:100%;display:flex;flex-flow:row-reverse wrap;align-items:center;justify-content:space-between;gap:2px 6px}
  .pos.wideAmount .right small{margin:0}
 }

@@ -26,7 +26,7 @@ function appearance(){
  $('#haptics').onchange=e=>{touchFeedback=e.target.checked;storeOption('haptic',touchFeedback?'on':'off');haptic()}
 }
 function news(){
- modal('Yang baru di Saku 2.3',`<p>Riwayat lebih cepat dibuka. Perubahan offline disinkronkan saat HP kembali terhubung.</p>
+ modal('Yang baru di Saku 2.3.1',`<p>Nominal panjang kini tampil utuh di Pos, Riwayat, dan Dompet. Laporan menyesuaikan ruang saat ukuran teks diperbesar.</p>
  <div class="budgetMenu">${preference('entries','Buka riwayat','history')}${preference('advanced','Bandingkan bulan','report')}${preference('account','Akun dan sinkronisasi','person')}</div>`)
 }
 function privacyGate(){
@@ -124,17 +124,20 @@ function compareReport(current=month,prior=shiftMonth(current,-1)){
  if(privacyGate())return;
  const r=Major.monthly(state,view,current,today(),prior,projections());
  const max=Math.max(1,...r.months.flatMap(x=>[x.out,x.income]));
- const changes=rows=>rows.map(x=>`<div class="compareRow"><span>${esc(x.name)}</span><b>${show(x.a)}</b><small>${show(x.b)}</small></div>`).join('')||'<p class="smartNote">Belum ada pengeluaran.</p>';
+ const summary=r.summary.slice(0,3).map(([name,a,b])=>({name,a,b}));
+ const wide=[...summary,...r.byPot,...r.byWallet].some(({a,b})=>Math.max(Math.abs(a),Math.abs(b))>=10000000);
+ const changes=rows=>rows.map(x=>`<div class="compareRow"><span>${esc(x.name)}</span><b><span>${current}</span>${show(x.a)}</b><small><span>${prior}</span>${show(x.b)}</small></div>`).join('')||'<p class="smartNote">Belum ada pengeluaran.</p>';
  const delta=r.out[0]-r.out[1];
  modal('Bandingkan dan ekspor',`<div class="monthPair"><label>Periode<input id="currentMonth" type="month" min="1900-02" max="${today().slice(0,7)}" value="${current}"></label><label>Pembanding<input id="compareMonth" type="month" min="1900-01" max="${shiftMonth(current,-1)}" value="${prior}"></label></div>
  <section class="budgetSummary"><small>Arus bersih · ${periodName(current)}</small><h3>${show(r.net[0])}</h3><p>Pengeluaran ${delta===0?'sama':(delta>0?'naik ':'turun ')+show(Math.abs(delta))} dibanding tanggal 1–${r.cut} pada ${periodName(prior)}.</p></section>
  <div class="barLegend"><span>Uang masuk</span><span>Pengeluaran</span></div>
  <div class="flowChart">${r.months.map(x=>`<button type="button" data-bar="${x.month}" aria-label="${periodName(x.month)}, masuk ${show(x.income)}, keluar ${show(x.out)}" aria-pressed="${x.month===current}"><span><i style="height:${100*x.income/max}%"></i><i style="height:${100*x.out/max}%"></i></span><small>${periodName(x.month).slice(0,3)}</small></button>`).join('')}</div>
  <p class="smartNote" id="barDetail">Ketuk bulan untuk melihat nominal. Grafik mencakup seluruh catatan tiap bulan hingga hari ini.</p>
+ <div class="compareTable${wide?' longValues':''}">
  <div class="compareRow compareTitle"><b>Ringkasan</b><b>${current}</b><b>${prior}</b></div>
- ${changes(r.summary.slice(0,3).map(([name,a,b])=>({name,a,b})))}
+ ${changes(summary)}
  <h3>Belanja per pos</h3>${changes(r.byPot)}
- <h3>Belanja per dompet</h3>${changes(r.byWallet)}
+ <h3>Belanja per dompet</h3>${changes(r.byWallet)}</div>
  <p class="smartNote">Saldo awal, koreksi, pindah pos, dan transfer tidak dihitung dalam arus bersih.</p>
  <h3>Simpan laporan</h3>
  <p class="smartNote">Ringkasan memuat nominal, nama pos dan dompet. File tidak dienkripsi.</p>
