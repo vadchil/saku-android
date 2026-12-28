@@ -29,7 +29,7 @@ class SakuPlugin(private val host: Activity) : Plugin(host) {
         val screen = host as MainActivity
         screen.runOnUiThread {
             try {
-                if (screen.appLock.locked && arg.action in setOf("pdf","xlsx","scan","export","import","email","google","share","updateInstall","lockChange","notifications","pin","allow")) {
+                if (screen.appLock.locked && arg.action in setOf("pdf","xlsx","scan","export","import","logout","email","google","share","updateInstall","lockChange","notifications","pin","allow")) {
                     invoke.reject("Buka kunci Saku dulu.")
                     return@runOnUiThread
                 }

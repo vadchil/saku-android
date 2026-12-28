@@ -156,7 +156,7 @@ ${hidden?'':budgetStrip(budget)}
 <button class="daily" data-do="today"><span>Keluar hari ini <b>${show(amount)}</b></span><span>Bulan ini <b>${show(current.out)}</b></span></button>
 </section>
 <div class="balanceActions">${btn('wallets','Dompet','link','wallet')}${btn('in','Tambah uang','link','cash')}</div>
-<div id="updateNotice"<div id="updateNotice" hidden></div>${signedIn()?'<button id="syncNotice" data-do="account" hidden></button>':''}<div class="grid"><section><div class="split sectionTitle"><h2>Pos anggaran</h2>${btn('add','Tambah pos','link','plus')}</div>
+<div id="updateNotice" hidden></div>${signedIn()?'<button id="syncNotice" data-do="account" hidden></button>':''}<div class="grid"><section><div class="split sectionTitle"><h2>Pos anggaran</h2>${btn('add','Tambah pos','link','plus')}</div>
 ${view.pots.map(p=>pos(p,budget.items.find(x=>x.p.id===p.id))).join('')}<div class="actions budgetActions">${view.pots.length>1?btn('move','Pindah saldo','move','move'):''}${btn('goal','Target tabungan','move','pig')}</div></section>
 <section class="activity"><div class="split sectionTitle"><h2>Aktivitas terbaru</h2>${btn('history','Lihat semua','link')}</div><div class="panel">${txList(events().slice(0,4))}</div>
 <div class="split callout"><div><h3>Saldo sudah cocok?</h3></div>${btn('check','Cek dompet')}</div></section></div>

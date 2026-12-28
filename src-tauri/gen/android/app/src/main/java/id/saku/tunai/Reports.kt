@@ -23,7 +23,7 @@ object Reports {
             }
         }
         val summary=listOf(listOf("Ringkasan (Rp)",month,data.getString("previous")))+table("summary")
-        val items=listOf(listOf("Tanggal","Jenis","Pos","Dompet","Nominal (Rp)","Catatan"))+table("rows")
+        val items=if (data.optBoolean("details",false)) listOf(listOf("Tanggal","Jenis","Pos","Dompet","Nominal (Rp)","Catatan"))+table("rows") else emptyList()
         if(type=="xlsx") workbook(out,summary,items) else pdf(out,month,summary,items)
     }
 
@@ -39,11 +39,13 @@ object Reports {
                 zip.write(xml.toByteArray())
                 zip.closeEntry()
             }
-            put("[Content_Types].xml","""<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${mime}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${mime}worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="${mime}worksheet+xml"/></Types>""")
+            val details=items.isNotEmpty()
+            fun detail(xml:String)=if(details) xml else ""
+            put("[Content_Types].xml","""<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${mime}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${mime}worksheet+xml"/>${detail("""<Override PartName="/xl/worksheets/sheet2.xml" ContentType="${mime}worksheet+xml"/>""")}</Types>""")
             put("_rels/.rels","""<Relationships xmlns="$pkg"><Relationship Id="rId1" Type="$rel/officeDocument" Target="xl/workbook.xml"/></Relationships>""")
-            put("xl/workbook.xml","""<workbook xmlns="$ns" xmlns:r="$rel"><sheets><sheet name="Ringkasan" sheetId="1" r:id="rId1"/><sheet name="Transaksi" sheetId="2" r:id="rId2"/></sheets></workbook>""")
-            put("xl/_rels/workbook.xml.rels","""<Relationships xmlns="$pkg"><Relationship Id="rId1" Type="$rel/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="$rel/worksheet" Target="worksheets/sheet2.xml"/></Relationships>""")
-            listOf(summary,items).forEachIndexed { idx,rows ->
+            put("xl/workbook.xml","""<workbook xmlns="$ns" xmlns:r="$rel"><sheets><sheet name="Ringkasan" sheetId="1" r:id="rId1"/>${detail("""<sheet name="Transaksi" sheetId="2" r:id="rId2"/>""")}</sheets></workbook>""")
+            put("xl/_rels/workbook.xml.rels","""<Relationships xmlns="$pkg"><Relationship Id="rId1" Type="$rel/worksheet" Target="worksheets/sheet1.xml"/>${detail("""<Relationship Id="rId2" Type="$rel/worksheet" Target="worksheets/sheet2.xml"/>""")}</Relationships>""")
+            listOf(summary,items).filter { it.isNotEmpty() }.forEachIndexed { idx,rows ->
                 zip.putNextEntry(ZipEntry("xl/worksheets/sheet${idx+1}.xml"))
                 fun emit(s:String)=zip.write(s.toByteArray())
                 emit("""<worksheet xmlns="$ns"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols>""")
@@ -126,7 +128,7 @@ object Reports {
         try{
             next()
             table(summary,listOf(376,205,205))
-            table(items,listOf(83,97,139,141,112,214))
+            if(items.isNotEmpty())table(items,listOf(83,97,139,141,112,214))
             doc.finishPage(requireNotNull(page));page=null
             doc.writeTo(out)
         } finally { page?.let { doc.finishPage(it) };doc.close() }

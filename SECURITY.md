@@ -9,9 +9,9 @@ Sertakan versi Saku dan Android, mode tamu atau akun, serta dampak yang terlihat
 ## Data pengguna
 
 - **Tamu** menyimpan buku di direktori privat aplikasi. Orang yang dapat membuka aplikasi di HP yang sama bisa mengakses buku tamu.
-- **Akun** menyimpan salinan lokal dan antrean perubahan per UID. Saku menyinkronkan seluruh buku akun ke Cloud Firestore, termasuk nominal, tanggal, nama pos, dan catatan. Keluar dari akun menghentikan sesi dan membuka buku tamu. Salinan lokal akun tidak otomatis dihapus.
+- **Akun** menyimpan salinan lokal dan antrean perubahan per UID. Saku menyinkronkan seluruh buku akun ke Cloud Firestore, termasuk nominal, tanggal, nama pos, dan catatan. Keluar dari akun menghentikan sesi dan membuka buku tamu. Secara default salinan lokal tetap ada. Opsi penghapusan mencocokkan isi dan revisi dengan server, lalu memeriksa ulang UID dan versi berkas. Opsi ini hanya menghapus berkas buku akun aktif di Saku. Cache SDK, ekspor, buku tamu, akun lain, dan data server berada di luar cakupannya.
 - **Penyimpanan** memakai aturan akses berdasarkan UID. Kompresi gzip tidak menyediakan enkripsi ujung ke ujung. Jangan mengandalkan login Saku sebagai kunci layar.
-- **Insight AI** hanya berjalan setelah pengguna menyetujui permintaan. Saku mengirim persentase pos terbesar, porsi akhir pekan, dan arah perubahan belanja. Pemrosesan oleh penyedia mengikuti ketentuan layanannya. Laporan lokal bisa dipakai tanpa AI.
+- **Insight AI** hanya berjalan setelah pengguna menyetujui permintaan. Saku mengirim persentase pos terbesar, porsi akhir pekan, arah perubahan belanja dan topik pilihan jika ada. Pemrosesan oleh penyedia mengikuti ketentuan layanannya. Laporan lokal bisa dipakai tanpa AI.
 - **Cadangan** berbentuk JSON yang bisa dibaca. Simpan di tempat pribadi. Menghapus aplikasi dapat menghilangkan data yang belum dikirim. Menghapus salinan lokal tidak menghapus data di server.
 
 ## Kunci aplikasi dan mode privasi
@@ -20,7 +20,9 @@ Kunci aplikasi bersifat opsional dan berlaku di perangkat yang mengaktifkannya. 
 
 Saku menutup tampilan buku saat aktivitas dijeda dan meminta verifikasi saat dibuka kembali. Ketika kunci aplikasi aktif, jendela menggunakan `FLAG_SECURE`. Ini merupakan perlindungan antarmuka. File cadangan JSON dan data di perangkat tidak mendapatkan lapisan enkripsi tambahan dari fitur ini.
 
-Mode privasi menyamarkan nominal dan catatan pada layar aplikasi. Nama pos, persentase, tanggal, jumlah transaksi di widget, dan file yang diekspor masih dapat terlihat. Ikon mata dapat menonaktifkannya tanpa verifikasi tambahan saat aplikasi terbuka.
+Mode privasi menyamarkan nominal, catatan, nama pos dan nama dompet. Kalender, rincian laporan, pratinjau rekap dan perbandingan buku memerlukan mode privasi dinonaktifkan. Tanggal dan jenis transaksi di riwayat serta jumlah transaksi di widget masih bisa terlihat. Ikon mata dapat menonaktifkannya tanpa autentikasi. Aktifkan kunci aplikasi untuk membatasi akses.
+
+File ekspor tidak dienkripsi. PDF dan Excel secara default berisi ringkasan dengan nominal, nama pos dan dompet. Menyertakan rincian akan menambahkan tanggal serta catatan. Cadangan JSON tetap berisi seluruh buku.
 
 ## Pembaruan Android
 

@@ -74,7 +74,7 @@ test('Correction requires explicit sources and approval before touching savings'
  const report=monthly(b,view,'2026-12',now);
  assert.equal(report.out[0],0);
  assert.equal(report.income[0],0);
- assert.equal(exportData(report).rows.filter(r=>r[1].startsWith('Koreksi')).length,3)
+ assert.equal(exportData(report,true).rows.filter(r=>r[1].startsWith('Koreksi')).length,3)
 });
 test('Private search uses visible labels and ignores user-defined names',()=>{
  const b=sample(),e={type:'in',id:3,n:4000,note:'Bonus',date:now};

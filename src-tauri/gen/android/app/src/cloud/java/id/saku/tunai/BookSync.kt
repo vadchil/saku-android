@@ -98,6 +98,7 @@ object BookSync {
             io.launch {
                 try {
                     val pull=synchronized(lock){
+                        if(!owner(uid)||watching!=uid)return@launch
                         val local=read(ctx,uid)
                         if(!snap.exists() && !local.has("known")){
                             persist(ctx,uid,JSONObject(local.toString()).put("known",true))
@@ -127,6 +128,7 @@ object BookSync {
                         val incomingId=input.optString("resolve")
                         require(data.toByteArray().size<=MAX && data.isNotBlank())
                         require(input.optString("previous")==current.optString("data"))
+                        if(input.optBoolean("restore",false))require(!current.has("incoming"))
                         val next=JSONObject(current.toString())
                         if(incomingId.isNotBlank()){
                             require(incomingId==current.getString("incomingId"))
@@ -192,6 +194,49 @@ object BookSync {
         }
         return out.toString("UTF-8")
     }
+    private fun readParts(tx:Transaction,head:DocumentSnapshot,revision:String,count:Int):String {
+        require(count in 1..10 && revision.isNotBlank() && head.getLong("format")==1L)
+        val out=ByteArrayOutputStream()
+        for(i in 0 until count){
+            val piece=if(i==0)head else tx.get(head.reference.collection("parts").document(i.toString()))
+            require(piece.getString("revision")==revision)
+            out.write(requireNotNull(piece.getBlob("chunk")).toBytes())
+        }
+        return unpack(out.toByteArray())
+    }
+
+    // Read the server, never the SDK cache. The network wait must not hold the file lock.
+    suspend fun verifyCopy(ctx:Context,uid:String,token:String){
+        val pair=synchronized(lock){
+            require(owner(uid))
+            val local=read(ctx,uid)
+            require(clean(local,token))
+            local.getString("rev") to local.getString("data")
+        }
+        val doc=ref(uid)
+        FirebaseFirestore.getInstance().runTransaction { tx ->
+            require(owner(uid))
+            val head=tx.get(doc)
+            require(head.getString("revision")==pair.first)
+            require(readParts(tx,head,pair.first,head.getLong("count")?.toInt()?:0)==pair.second)
+            true
+        }.await()
+    }
+    private fun clean(local:JSONObject,token:String)=token.isNotBlank() &&
+        local.optString("token")==token && !local.has("pending") && !local.has("incoming") &&
+        local.optString("rev").isNotBlank() && local.optString("data").isNotEmpty()
+
+    // Called on the main thread after verification. No suspension between final check and sign-out.
+    fun removeVerifiedCopy(ctx:Context,uid:String,token:String)=synchronized(lock){
+        require(owner(uid) && clean(read(ctx,uid),token))
+        val f=file(ctx,uid)
+        f.delete()
+        check(!f.baseFile.exists() && !File(f.baseFile.path+".bak").exists() && !File(f.baseFile.path+".new").exists())
+        cached=null
+        cachedUid=""
+        FirebaseAuth.getInstance().signOut()
+    }
+
     private data class Transfer(val rev:String, val downloaded:String?=null, val sent:Boolean=false)
     // Compare the last acknowledged revision inside a Firestore transaction. A concurrent
     // writer must be merged locally before a newer revision can replace the server book.
@@ -217,13 +262,7 @@ object BookSync {
                 pending.isNotEmpty() && pending==revision -> Transfer(revision,sent=true)
                 revision!=snap.optString("rev") -> {
                     require(head.exists())
-                    val out=ByteArrayOutputStream()
-                    for(i in 0 until count){
-                        val piece=if(i==0)head else tx.get(part(i))
-                        require(piece.getString("revision")==revision)
-                        out.write(requireNotNull(piece.getBlob("chunk")).toBytes())
-                    }
-                    Transfer(revision,unpack(out.toByteArray()))
+                    Transfer(revision,readParts(tx,head,revision,count))
                 }
                 bytes==null -> Transfer(revision)
                 else -> {
@@ -240,6 +279,7 @@ object BookSync {
             }
         }.await()
         synchronized(lock){
+            if(!owner(uid))return true
             val current=read(ctx,uid)
             if(current.optString("rev")!=snap.optString("rev"))return true
             val next=JSONObject(current.toString()).put("known",true)

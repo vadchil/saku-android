@@ -29,6 +29,13 @@ Saku bisa dipakai **tanpa akun dan tanpa internet**. Misalnya, kamu punya Rp350.
 
 Enam tampilan Saku 2.1 di Chrome pada ukuran layar ponsel, menggunakan data contoh dan simulasi layanan Android. Tombol **Insight AI** di layar laporan hanya tersedia pada build dengan Firebase.
 
+## Saku 2.2
+
+- **Dua versi, saldo sama?** Buka **Akun → Tinjau dua versi**. Bandingkan tanggal, nominal, catatan, pos dan dompet. Simpan masing-masing JSON sebelum memilih satu buku untuk semua perangkat.
+- **Pulihkan dari file** menampilkan perbedaan sebelum mengganti buku. Tombol **Urungkan** tersedia selama 10 detik jika buku belum berubah. Cadangan lama tanpa ID transaksi lengkap dibandingkan menurut urutan.
+- **Ekspor ringkasan** membuat PDF atau Excel tanpa baris transaksi. Centang opsi rincian untuk menyertakan tanggal dan catatan.
+- **Keluar dari akun** tetap menyimpan buku di HP secara default. Setelah sinkronisasi selesai, kamu bisa meminta Saku menghapus salinan buku akun di HP ini. Buku tamu dan buku di Firebase tetap ada.
+
 ## Saku 2.1
 
 - **Catat** tersedia di tengah navigasi bawah. Catat belanja dari kalender, riwayat, atau laporan tanpa menutup halaman yang sedang kamu lihat.
@@ -55,7 +62,7 @@ Pratinjau antarmuka di Chrome menggunakan buku contoh dan hasil scan simulasi.
 - **Laporan → Tanya Piko** menghitung langsung dari buku lokal. Coba “Kenapa uangku cepat habis bulan ini?”, “Nabung 3 juta dalam 6 bulan”, atau “Kalau beli sepatu Rp300.000?”. Piko mengenali pola pertanyaan tertentu. Simulasi tidak mengubah saldo.
 - **Tinjau bantuan AI** bersifat opsional. Setelah kamu menyetujui pengiriman, Gemini menerima topik, porsi pos terbesar, porsi belanja akhir pekan, dan arah tren bulanan. Pertanyaan asli, nama pos, nominal, catatan, dan foto tidak ikut dikirim. Jawaban AI berupa saran umum.
 - **Catat cepat → Scan struk** membuka kamera atau pemilih gambar Android. Model teks Latin ML Kit disertakan dalam APK dan bekerja offline. Saku tidak menyertakan gambar dalam buku maupun sinkronisasi. Google dapat menerima metrik performa dan penggunaan SDK. Selalu periksa nominal, tanggal dan pos sebelum menyimpan.
-- **Laporan → Bandingkan bulan** menampilkan grafik enam bulan dan perbandingan per pos serta dompet. Untuk bulan berjalan, pembanding berhenti pada tanggal yang sama atau akhir bulan yang lebih pendek. Ekspor PDF dan Excel menyertakan rincian transaksi dan catatan bulan pilihan. Simpan berkas di tempat pribadi.
+- **Laporan → Bandingkan bulan** menampilkan grafik enam bulan dan perbandingan per pos serta dompet. Untuk bulan berjalan, pembanding berhenti pada tanggal yang sama atau akhir bulan yang lebih pendek. Ringkasan PDF dan Excel memuat nominal serta nama pos dan dompet. Rincian transaksi bersifat opsional. Simpan berkas di tempat pribadi.
 - **Riwayat** mendukung pencarian tanggal seperti `3/3/2026` atau `2026-03`. Geser transaksi ke kanan untuk mengedit, ke kiri untuk membuka konfirmasi hapus.
 - **Pengaturan → Tampilan dan getaran** menyediakan tema terang, gelap, atau mengikuti perangkat. Ketuk pos di Beranda untuk mengganti ikon dan warna. Buka kembali panduan fitur melalui **Yang baru di Saku**.
 
@@ -122,7 +129,7 @@ Piko tidur mulai pukul 21.00 sampai sebelum 05.00 sesuai jam perangkat. Matikan 
 - **Catat cepat** memilih pos belanja terakhir yang masih punya saldo. Nominal yang melebihi sisa pos tidak bisa dipilih. Pintasan Catat di widget membuka menu yang sama.
 - **Urungkan** tersedia selama 10 detik setelah mencatat, mengedit, atau menghapus transaksi biasa. Jika buku berubah, periksa riwayat sebelum mencatat lagi.
 - **Riwayat** bisa dicari dengan kata dalam catatan, nama pos, atau nominal tepat seperti `Rp12.000`. Tekan ikon kalender untuk menyaring tanggal awal dan akhir. Filter jenis dan pos tetap bisa dipakai bersamaan.
-- **Mode privasi** bisa diubah lewat ikon mata di Beranda atau **Pengaturan → Privasi dan keamanan**. Saat aktif, Saku menyamarkan nominal, catatan, serta nama pos dan dompet. Warna intensitas kalender dan rincian laporan disembunyikan. Kamu masih bisa mencari tanggal, label seperti **Pos 1**, dan jenis transaksi, sedangkan Catat cepat membuka formulir dengan input tersamarkan.
+- **Mode privasi** bisa diubah lewat ikon mata di Beranda atau **Pengaturan → Privasi dan keamanan**. Saat aktif, Saku menyamarkan nominal, catatan, serta nama pos dan dompet. Kalender, laporan, rekap dan perbandingan buku disembunyikan. Kamu masih bisa mencari tanggal, label seperti **Pos 1**, dan jenis transaksi, sedangkan Catat cepat membuka formulir dengan input tersamarkan.
 - **Kunci aplikasi** memakai verifikasi layar Android, termasuk biometrik bila tersedia. Aktifkan dari **Pengaturan → Privasi dan keamanan** setelah mengatur kunci layar HP. Pilihan ini berlaku di perangkat tersebut untuk akun dan buku tamu.
 
 ## Memperbarui Saku
@@ -203,6 +210,8 @@ npm.cmd test
 cargo test --locked --manifest-path src-tauri/Cargo.toml --lib
 npm.cmd run check:public
 ```
+
+Jalankan `node scripts/benchmark-recovery.cjs` untuk mengukur penyimpanan dan peninjauan konflik lokal pada 5.000 serta 20.000 transaksi sintetis. Angka adalah median lima pengukuran setelah pemanasan di komputer tersebut. Jumlah bagian unggahan dihitung dari ukuran gzip. Pengujian ini tidak menggunakan Firebase atau mengukur jaringan maupun perangkat Android.
 
 Untuk menguji aturan pembaruan pada build dengan Firebase, jalankan perintah ini dari folder proyek setelah build Android.
 

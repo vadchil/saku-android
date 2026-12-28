@@ -49,6 +49,7 @@ Emulator biasa tidak memenuhi persyaratan Play Integrity untuk rilis. Jangan men
 - Pos, target tabungan, saldo awal, dan transaksi ikut disinkronkan. Pengingat harian serta pengaturan tampilan perangkat tetap lokal. Untuk memeriksa status atau mencoba lagi, buka Pengaturan → Akun.
 - Saku menulis ke berkas privat per UID sebelum mengantrekan unggahan lewat WorkManager. Android dapat menunda tugas di latar belakang. Setelah penghentian paksa, buka lagi aplikasinya. Jangan hapus data aplikasi atau copot APK ketika sinkronisasi masih tertunda.
 - Saat Saku terbuka, perubahan dari perangkat lain diambil lewat listener. Perubahan selama offline dibandingkan dengan versi bersama terakhir. Transaksi berbeda bisa digabung otomatis. Perubahan yang bentrok, saldo yang tidak valid atau pergantian buku memerlukan peninjauan saat aplikasi dibuka. Simpan kedua salinan sebelum memilih versi yang akan dipakai semua perangkat.
+- Saat keluar, opsi hapus buku lokal hanya tersedia saat tersambung tanpa konflik atau perubahan tertunda. Saku membaca ulang revisi dan isi buku dalam transaksi Firestore. Ini memakai kuota baca. Perbedaan, kegagalan jaringan atau perubahan berkas lokal membatalkan penghapusan. Cache SDK dan ekspor terpisah dari berkas buku.
 - Pemulihan dari JSON mengganti seluruh buku aktif dan bisa memengaruhi semua perangkat akun tersebut. Cadangan JSON tidak terenkripsi. Simpan di lokasi tepercaya.
 - Buku disimpan sebagai JSON terkompresi gzip di `users/{uid}/books/main` dan bila perlu subkoleksi `parts`. Batas transfer aplikasi 10 bagian × 700.000 byte, maksimal 16 MiB sebelum kompresi. Setiap perubahan mengirim ulang buku. Pantau kuota baca, tulis, penyimpanan dan lalu lintas Spark. Jika kuota habis, biarkan salinan lokal tetap ada sampai sinkronisasi kembali berhasil.
 
@@ -56,4 +57,4 @@ Emulator biasa tidak memenuhi persyaratan Play Integrity untuk rilis. Jangan men
 
 1. Masuk pada HP pertama, buat buku berisi saldo contoh, lalu tunggu status Tersinkron. Masuk pada HP kedua dengan akun yang sama dan periksa saldo.
 2. Putuskan koneksi HP pertama, catat pengeluaran lalu buka ulang. Tambahkan transaksi berbeda di HP kedua. Sambungkan kembali HP pertama dan periksa bahwa kedua transaksi hanya muncul sekali.
-3. Ubah transaksi yang sama secara berbeda saat offline dan periksa pilihan simpan serta tinjau setelah terhubung. Keluar dari akun lalu periksa bahwa buku tamu tidak berubah.
+3. Ubah catatan transaksi yang sama menjadi “Makan siang” di HP pertama dan “Kopi sore” di HP kedua tanpa mengubah nominal saat offline dan periksa pilihan simpan serta tinjau setelah terhubung. Keluar dari akun lalu periksa bahwa buku tamu tidak berubah.

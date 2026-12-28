@@ -24,6 +24,8 @@ async function reminder(){
  $('#clock').onchange=()=>$('#enabled').checked=true;
 }
 async function deviceAction(act,size=''){
+ if((act==='import'||act==='export')&&privacyGate())return;
+ const original=cache,uid=profile.uid;
  const result=await device(act,act==='export'?cache:size);
  if(result?.cancelled)return;
  if(act==='notifications')return;
@@ -35,8 +37,8 @@ async function deviceAction(act,size=''){
  if(act==='import'){
   let data;
   try{data=upgrade(JSON.parse(result.data))}catch{throw Error('File tidak valid. Pilih cadangan JSON dari Saku.')}
-  let v=ledger(data);
-  modal('Pulihkan cadangan?',`<p>Cadangan berisi ${v.pots.length} pos, ${data.entries.length} transaksi, dan saldo ${rp(v.total)}. Ini akan mengganti catatan ${signedIn()?'akun di semua perangkat':'di HP ini'}.</p>`,'Ganti dengan cadangan',()=>{potFilter=0;filter='all';save(data,'Data dipulihkan',true)});
+  if(uid!==profile.uid||original!==cache||conflict||syncMeta.incoming)throw Error('Buku berubah. Periksa sinkronisasi sebelum memulihkan.');
+  compareBooks(JSON.stringify(data));
   return;
  }
  dialog.close();toast(act==='test'?'Notifikasi uji dikirim':'Cadangan disimpan');

@@ -86,8 +86,8 @@ const Major=(()=>{
   const cut=Math.min(last,new Date(+previous.slice(0,4),+previous.slice(5),0).getDate());
   return {month,previous,last,cut,months,out,income,net,byPot,byWallet,summary,rows:rows.sort((a,b)=>a[0].localeCompare(b[0]))}
  }
- function exportData(r){
-  return {month:r.month,previous:r.previous+' (1–'+r.cut+')',summary:r.summary,rows:r.rows}
+ function exportData(r,details=false){
+  return {month:r.month,previous:r.previous+' (1–'+r.cut+')',summary:r.summary,details,rows:details?r.rows:[]}
  }
  // Don't guess a price from the first number in a sentence.
  function prices(q){

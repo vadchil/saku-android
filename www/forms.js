@@ -235,7 +235,7 @@ async function securitySettings(){
  ${btn('lockToggle',active?'Nonaktifkan kunci':'Aktifkan kunci',active?'btn soft wide':'btn wide','lock')}
  </section>
  <section class="securityBlock"><h3>${ico(hidden?'hide':'eye')} Mode privasi</h3>
- <p class="muted">Nominal, nama pos, catatan dan pola belanja disamarkan. Tanggal serta jenis transaksi tetap terlihat. Cadangan memuat data lengkap.</p>
+ <p class="muted">Menyamarkan nominal, nama pos, nama dompet dan catatan. Tanggal dan jenis transaksi masih terlihat di riwayat. Gunakan kunci aplikasi untuk membatasi akses.</p>
  ${btn('privacyToggle',hidden?'Tampilkan nominal':'Sembunyikan nominal','btn soft wide')}
  </section>`);
  const button=$('[data-do="lockToggle"]');
@@ -256,7 +256,7 @@ function settings(){
  <h3>Anggaran</h3><div>${preference('wallets','Dompet','wallet')}${preference('budget','Smart Budget','report')}${preference('rules','Transaksi berulang','repeat')}${preference('managePots','Saldo awal dan pos','grid')}${preference('reminder','Pengingat harian','bell')}</div>
 
  <h3>Akun dan data</h3><div>${preference('security','Privasi dan keamanan','lock')}${preference('account','Akun','person',syncText())}${preference('backups','Cadangkan atau pulihkan','history')}</div>
- <h3>Aplikasi</h3><div>${preference('appearance','Tampilan dan getaran','settings')}${preference('whatsNew','Yang baru di Saku','gift','2.1')}${preference('piko','Bersama Piko','heart')}${preference('pin','Pasang widget','home')}${preference('tutorial','Ulangi panduan','book')}${profile.enabled?preference('updates','Pembaruan','download',updater.rowText()):''}</div></div>`);
+ <h3>Aplikasi</h3><div>${preference('appearance','Tampilan dan getaran','settings')}${preference('whatsNew','Yang baru di Saku','gift','2.2')}${preference('piko','Bersama Piko','heart')}${preference('pin','Pasang widget','home')}${preference('tutorial','Ulangi panduan','book')}${profile.enabled?preference('updates','Pembaruan','download',updater.rowText()):''}</div></div>`);
  device('status').then(s=>{
   const row=$('.pref[data-do="reminder"]');
   if(row)row.outerHTML=preference('reminder','Pengingat harian','bell',s.time||'Nonaktif')
@@ -279,8 +279,9 @@ function managePots(){
  ${archived.map(p=>btn('restorePot:'+p.id,'Pulihkan '+esc(potLabel(p)),'btn soft wide')).join('')}`)
 }
 function backups(){
- subSettings('Cadangan data',`<p>Simpan salinan sebelum pindah HP atau menghapus Saku.</p>
- <p class="muted info">File JSON berisi semua transaksi tanpa enkripsi. Simpan di tempat pribadi.</p>
+ if(privacyGate())return;
+ subSettings('Cadangan data',`<p>Periksa perbedaan sebelum mengganti buku.</p>
+ <p class="muted info">JSON memuat saldo, pos, dompet, jadwal dan semua transaksi beserta catatan. File tidak dienkripsi.</p>
  ${btn('export','Simpan cadangan','btn wide','share')}${btn('import','Pulihkan dari file','btn soft wide','history')}`)
 }
 function confirmRemoval(id){modal('Hapus transaksi?','<p>Saldo pos akan dihitung ulang tanpa transaksi '+rp(state.entries[id].n)+' ini.</p>','Ya, hapus',()=>{let next=clone();next.entries.splice(id,1);save(next,'Transaksi dihapus',false,true)})}

@@ -1,0 +1,24 @@
+.compareBooks {overflow-wrap:anywhere}
+.compareBooks .bookPair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.bookPair section {border-radius:16px;padding:12px;background:var(--pale)}
+.bookPair section+section {background:var(--controlBg);border:1px solid var(--line)}
+.bookPair strong,.bookPair small,.reviewSide small {display:block}
+.bookPair strong {margin:5px 0;font-variant-numeric:tabular-nums}
+.compareBooks .reviewItem {border:1px solid var(--line);border-radius:16px;margin:12px 0}
+.reviewItem h3 {font-size:1rem;padding:10px 14px;margin:0;border-bottom:1px solid var(--line)}
+.reviewSide {padding:12px 14px;white-space:pre-wrap}
+.reviewValues {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.reviewSide+.reviewSide {border-inline-start:1px dashed var(--line)}
+.reviewItem h3 small {display:block;margin-top:4px}
+.reviewSide span {display:block}
+:root.dark dialog .icon,:root.dark #tools .icon {background:var(--pale);color:var(--ink)}
+@media(max-width:22rem){.reviewValues{grid-template-columns:1fr}.reviewSide+.reviewSide{border-inline:0;border-top:1px dashed var(--line)}}
+.reviewSide b {font-size:.9rem;color:var(--green)}
+.reviewSide div {margin-top:5px}
+.reviewSide span {font-size:.89rem;color:var(--muted)}
+.compareBooks .link {min-height:44px}
+.compareBooks .wide {white-space:normal;height:auto;min-height:48px}
+.compareBooks details {margin:12px 0}
+.compareBooks summary {font-weight:bold;cursor:pointer;padding:12px 0}
+.compareBooks p {margin:10px 0}
+@media(max-width:340px){.bookPair section{padding:9px}.bookPair strong{font-size:.94rem}}

@@ -70,8 +70,21 @@ object Cloud {
                 } catch (_:Exception){call.reject("Login Google dibatalkan atau akun belum tersedia. Kamu bisa lanjut sebagai tamu.")}
             }
             "logout" -> screen.lifecycleScope.launch {
+                if(req.payload.isNotBlank()){
+                    try {
+                        val request=JSONObject(req.payload)
+                        val uid=request.getString("uid")
+                        val token=request.getString("token")
+                        require(request.getBoolean("removeCopy") && !screen.appLock.locked)
+                        withTimeout(18000L){ BookSync.verifyCopy(screen.applicationContext,uid,token) }
+                        require(!screen.appLock.locked && !screen.isFinishing)
+                        BookSync.removeVerifiedCopy(screen.applicationContext,uid,token)
+                    } catch(_:Exception){
+                        call.reject("Belum bisa menghapus salinan. Periksa koneksi dan sinkronkan lagi.")
+                        return@launch
+                    }
+                } else auth.signOut()
                 BookSync.stop()
-                auth.signOut()
                 runCatching { CredentialManager.create(screen).clearCredentialState(ClearCredentialStateRequest()) }
                 call.resolve(status(auth,google))
             }

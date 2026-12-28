@@ -7,6 +7,24 @@ import java.util.zip.ZipInputStream
 import javax.xml.parsers.DocumentBuilderFactory
 
 class WorkbookTest {
+    @Test fun summaryHasNoTransactionSheetOrReferences(){
+        val out=ByteArrayOutputStream()
+        Reports.workbook(out,listOf(listOf("Uang masuk",8000)),emptyList())
+        val names=mutableListOf<String>()
+        ZipInputStream(out.toByteArray().inputStream()).use { zip ->
+            while(true){
+                val entry=zip.nextEntry?:break
+                names.add(entry.name)
+                val bytes=zip.readBytes()
+                DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(bytes.inputStream())
+                assertFalse(String(bytes).contains("sheet2"))
+                assertFalse(String(bytes).contains("Transaksi"))
+            }
+        }
+        assertEquals(5,names.size)
+        assertTrue("xl/worksheets/sheet1.xml" in names)
+    }
+
     @Test fun validWorkbookWithNumericRupiahAndLiteralNotes(){
         val out=ByteArrayOutputStream()
         val note="=SUM(A1)&<tag>"

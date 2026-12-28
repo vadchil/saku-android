@@ -26,9 +26,8 @@ function appearance(){
  $('#haptics').onchange=e=>{touchFeedback=e.target.checked;storeOption('haptic',touchFeedback?'on':'off');haptic()}
 }
 function news(){
- modal('Yang baru di Saku 2.1',`<p class="muted">Catat cepat kini ada di tengah navigasi. Ketuk pos di Laporan untuk melihat transaksinya.</p>
- <div class="budgetMenu">${preference('askPiko','Tanya Piko','smile')}${preference('scan','Scan struk','scan')}${preference('advanced','Bandingkan dan ekspor','report')}${preference('appearance','Tema gelap dan getaran','settings')}${preference('pin','Pilih ukuran widget','grid')}</div>
- <p class="smartNote">Geser transaksi di Riwayat ke kanan untuk edit atau ke kiri untuk hapus. Ketuk pos untuk mengganti ikon dan warna.</p>`)
+ modal('Yang baru di Saku 2.2',`<p>Bandingkan perubahan sebelum memulihkan cadangan atau memilih buku saat sinkronisasi bentrok.</p>
+ <div class="budgetMenu">${preference('backups','Cadangan data','history')}${preference('advanced','Ekspor ringkasan','report')}${preference('security','Privasi dan keamanan','lock')}</div>`)
 }
 function privacyGate(){
  if(!hidden)return false;
@@ -136,7 +135,10 @@ function compareReport(current=month,prior=shiftMonth(current,-1)){
  ${changes(r.summary.slice(0,3).map(([name,a,b])=>({name,a,b})))}
  <h3>Belanja per pos</h3>${changes(r.byPot)}
  <h3>Belanja per dompet</h3>${changes(r.byWallet)}
- <p class="smartNote">Saldo awal, koreksi, pindah pos, dan transfer tidak dihitung dalam arus bersih. Ekspor berisi ringkasan dan ${r.rows.length} transaksi bulan pilihan, termasuk catatan. Simpan di tempat pribadi.</p>
+ <p class="smartNote">Saldo awal, koreksi, pindah pos, dan transfer tidak dihitung dalam arus bersih.</p>
+ <h3>Simpan laporan</h3>
+ <p class="smartNote">Ringkasan memuat nominal, nama pos dan dompet. File tidak dienkripsi.</p>
+ <label class="carryLine"><input type="checkbox" id="includeRows">Sertakan ${r.rows.length} transaksi beserta tanggal dan catatan</label>
  <div class="reportTools">${btn('xlsx','Excel','btn soft','download')}${btn('pdf','PDF','btn','download')}</div>
  <p role="status" id="exportStatus"></p>`);
  $('#currentMonth').onchange=e=>{if(e.target.value&&e.target.validity.valid)compareReport(e.target.value)};
@@ -151,7 +153,7 @@ function compareReport(current=month,prior=shiftMonth(current,-1)){
    const status=$('#exportStatus');
    status.textContent='Pilih lokasi penyimpanan…';
    try{
-    const result=await device(type,JSON.stringify(Major.exportData(r)));
+    const result=await device(type,JSON.stringify(Major.exportData(r,$('#includeRows').checked)));
     status.textContent=result?.cancelled?'Ekspor dibatalkan.':'Laporan '+(type==='xlsx'?'Excel':'PDF')+' tersimpan.'
    }catch(e){status.textContent=String(e?.message||e)}
   }

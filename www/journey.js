@@ -29,12 +29,12 @@ function authButtons(){
  return btn('email','Masuk atau daftar dengan email','btn soft wide','person')+(profile.google?btn('google','Masuk dengan Google','btn soft wide'):'');
 }
 let changingAccount=false;
-async function authAction(action){
+async function authAction(action,payload=''){
  if(changingAccount||busy||syncBusy)return;
  changingAccount=true;
  try{
   const before=profile.uid||'';
-  const next=await device(action);
+  const next=await device(action,payload);
   if((next.uid||'')!==before){
    main.replaceChildren();$('header').hidden=true;dialog.close();
    await device('widget',JSON.stringify({day:today(),count:0})).catch(()=>{});
@@ -89,6 +89,8 @@ function monthBar(){
 }
 let dateList=false;
 function calendarPage(){
+ if(hidden)return `<h1>Kalender</h1><section class="info"><h3>Mode privasi</h3>
+ <p>Aktivitas harian disamarkan.</p>${btn('eye','Tampilkan kalender','btn','eye')}</section>`;
  const s=statsFor(state,month,today()),day=chosenDay&&chosenDay<=s.cut?chosenDay:s.cut;
  const date=month+'-'+String(day).padStart(2,'0');
  const list=events().filter(e=>e.date===date&&e.type!=='start');

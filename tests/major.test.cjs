@@ -42,8 +42,13 @@ test('perbandingan bulan aktif, bulan penuh, dan pilihan sendiri',()=>{
  assert.deepEqual(report.net,[175000,-5000]);
  assert.equal(report.byWallet[0].a,25000);
  assert.equal(report.months.at(-2).out,8000);
- assert.equal(exportData(report).rows.length,3);
- assert.equal(exportData(report).rows[2][5],'Kopi');
+ const small=exportData(report);
+ assert.deepEqual(small.rows,[]);
+ assert.deepEqual(small.summary,report.summary);
+ assert.equal(small.details,false);
+ assert.ok(!JSON.stringify(small).includes("Kopi"));
+ assert.equal(exportData(report,true).rows.length,3);
+ assert.equal(exportData(report,true).rows[2][5],'Kopi');
  assert.deepEqual(monthly(b,v,'2026-03',now,'2026-01').out,[25000,6000]);
  assert.deepEqual(monthly(b,v,'2026-02',now).out,[8000,6000])
 });
