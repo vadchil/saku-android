@@ -1,6 +1,6 @@
 'use strict';
 // Keep tutorial preferences separate from exported financial data.
-const tourKey='saku.tour.settings-widget.1';
+const tourKey='saku.tour.capture.2.1';
 let replay=false,slide=0, coachIndex=0, coachSteps=[], anchor=null;
 const coach=document.createElement('dialog');
 coach.id='coach';
@@ -55,14 +55,10 @@ function resumeBook(tour){
  else {page='home';render();scrollTo(0,0);shortcut()}
 }
 const basics=[
- ['.hero [data-do="out"]','Catat cepat','Pilih pos, lalu ketuk nominal untuk langsung menyimpan. Salah ketuk? Pilih Urungkan.'],
- ['.pos','Atur pos','Ketuk pos untuk mengubah saldo awal atau namanya.'],
- ['[data-do="goal"]','Buat target tabungan','Tentukan target, lalu sisihkan uang dari pos lain.'],
- ['nav [data-do="calendar"]','Cek kalender','Ketuk tanggal untuk melihat atau menambah catatan belanja.'],
- ['nav [data-do="report"]','Lihat laporan','Cek pola belanja dan buat rekap bulanan tanpa nominal.']
+ ['nav [data-do="out"]','Catat cepat','Pilih pos dan ketuk nominal untuk menyimpan. Salah ketuk? Pilih Urungkan.']
 ];
 const changes=[
- ['#tools [data-do="settings"]','Pengaturan baru','Atur pos, simpan cadangan, atau pasang widget baru dari sini.']
+ ['nav [data-do="out"]','Catat dari mana saja','Ketuk tombol plus untuk mencatat tanpa meninggalkan halaman ini.']
 ];
 function seenTour(){
  try{return localStorage.getItem(tourKey)==='done'}catch{return false}
@@ -77,9 +73,9 @@ function finishTour(){
 function positionTip(){
  if(!coach.open||!anchor)return;
  const box=coach.querySelector('.tip'),ring=coach.querySelector('.spot');
- const r=anchor.getBoundingClientRect(),w=coach.clientWidth||innerWidth,h=coach.clientHeight||innerHeight;
+ const r=(anchor.querySelector('span')||anchor).getBoundingClientRect(),w=coach.clientWidth||innerWidth,h=coach.clientHeight||innerHeight;
  const x=Math.max(5,r.left-4),y=Math.max(5,r.top-4);
- const right=Math.min(w-5,r.right+4),bottom=Math.min(h-5,r.bottom+4);
+ const right=Math.min(w-5,r.right+4),bottom=Math.min(h-5,anchor.getBoundingClientRect().bottom+4);
  Object.assign(ring.style,{left:x+'px',top:y+'px',width:right-x+'px',height:bottom-y+'px'});
  const above=y>h-bottom;
  const room=(above?y:h-bottom)-36;
@@ -102,11 +98,10 @@ function showTip(i){
   coach.showModal()
  }
  const box=coach.querySelector('.tip');
- const last=i===coachSteps.length-1,update=coachSteps===changes;
+ const update=coachSteps===changes;
  box.innerHTML=`<div class="tipScroll"><div class="tipBody"><img src="piko.svg" width="82" alt="">
- <div aria-live="polite"><small>${update?'Baru di Saku':(i+1)+' dari '+coachSteps.length}</small><h2 id="tipTitle">${title}</h2><p>${desc}</p></div></div>
- <div class="tipButtons">${btn('endTour',update?'Tutup':'Lewati','link')}${i?ib('priorTip','Sebelumnya','prev'):''}
- ${btn(update?'openPreferences':'step',update?'Lihat pengaturan':last?'Selesai':'Lanjut','btn')}</div></div>`;
+ <div aria-live="polite"><small>${update?'Baru di Saku':'Tips Piko'}</small><h2 id="tipTitle">${title}</h2><p>${desc}</p></div></div>
+ <div class="tipButtons">${btn('endTour','Mengerti','btn')}</div></div>`;
  if(getComputedStyle(anchor.closest('nav')||anchor).position!=='fixed'){
   const r=anchor.getBoundingClientRect();
   const navHeight=matchMedia('(max-width:800px)').matches?$('nav').offsetHeight:0;
@@ -114,6 +109,7 @@ function showTip(i){
    scrollTo(0,Math.max(0,scrollY+r.top-innerHeight*.19))
   }
  }
+ box.querySelector('img').onload=positionTip;
  positionTip();
  box.querySelector('.btn').focus({preventScroll:true});
 }
@@ -140,9 +136,6 @@ document.addEventListener('click',event=>{
  case 'tutorial':dialog.close();replay=true;$('header').hidden=true;welcome(0);break;
  case 'replayTour':resumeBook(true);break;
  case 'endReplay':resumeBook(false);break;
- case 'step':showTip(coachIndex+1);break;
- case 'priorTip':showTip(coachIndex-1);break;
  case 'endTour':finishTour();break;
- case 'openPreferences':finishTour();settings();break;
  }
 });

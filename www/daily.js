@@ -13,6 +13,7 @@ const Daily=(()=>{
  }
  function matches(e,book,query,privateMode){
   const {kind,pot,from,to,text}=query;
+  if(e.correction&&(kind==='in'||kind==='out'))return false;
   if(kind!=='all'&&kind!==e.type&&!(kind==='in'&&['start','opening'].includes(e.type)))return false;
   if(query.wallet&&(e.type==='move'||(e.wallet??1)!==query.wallet&&e.dest!==query.wallet))return false;
   if(pot&&pot!==e.id&&pot!==e.to)return false;

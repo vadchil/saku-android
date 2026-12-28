@@ -19,7 +19,7 @@ Saku bisa dipakai **tanpa akun dan tanpa internet**. Misalnya, kamu punya Rp350.
 
 ## Tampilan
 
-| Ringkasan | Catat pengeluaran | Kalender |
+| Beranda | Catat pengeluaran | Kalender |
 | :---: | :---: | :---: |
 | ![Saldo tunai dan sisa anggaran tiap pos](docs/screenshots/ringkasan.png) | ![Formulir nominal dan pilihan pos](docs/screenshots/catat.png) | ![Warna kalender mengikuti besar belanja harian](docs/screenshots/kalender.png) |
 
@@ -27,7 +27,14 @@ Saku bisa dipakai **tanpa akun dan tanpa internet**. Misalnya, kamu punya Rp350.
 | :---: | :---: | :---: |
 | ![Riwayat belanja dan perpindahan saldo](docs/screenshots/riwayat.png) | ![Pola pengeluaran dan persentase tiap pos](docs/screenshots/laporan.png) | ![Pratinjau kartu rekap tanpa nominal](docs/screenshots/rekap.png) |
 
-Enam tangkapan layar dari emulator Android dengan data contoh. Tombol **Insight AI** di layar laporan hanya tersedia pada build dengan Firebase.
+Enam tampilan Saku 2.1 di Chrome pada ukuran layar ponsel, menggunakan data contoh dan simulasi layanan Android. Tombol **Insight AI** di layar laporan hanya tersedia pada build dengan Firebase.
+
+## Saku 2.1
+
+- **Catat** tersedia di tengah navigasi bawah. Catat belanja dari kalender, riwayat, atau laporan tanpa menutup halaman yang sedang kamu lihat.
+- **Riwayat** menampilkan 50 baris pertama. Pencarian dan filter tetap mencakup seluruh buku. Gunakan **Muat lagi** untuk transaksi sebelumnya, **Terlama** untuk langsung ke awal buku, dan **Lebih baru** untuk kembali. Saku menampilkan maksimal 150 baris sekaligus.
+- **Laporan** menunjukkan pengeluaran, pemasukan, dan pos terbesar. Ketuk pos untuk melihat transaksi yang membentuk jumlahnya. Pilih hari dengan pengeluaran tertinggi untuk membuka kalender.
+- Di **Kalender**, pilih **Daftar** jika tombol tanggal terlalu kecil.
 
 ## Perbaikan 2.0.1
 
@@ -48,14 +55,14 @@ Pratinjau antarmuka di Chrome menggunakan buku contoh dan hasil scan simulasi.
 - **Laporan → Tanya Piko** menghitung langsung dari buku lokal. Coba “Kenapa uangku cepat habis bulan ini?”, “Nabung 3 juta dalam 6 bulan”, atau “Kalau beli sepatu Rp300.000?”. Piko mengenali pola pertanyaan tertentu. Simulasi tidak mengubah saldo.
 - **Tinjau bantuan AI** bersifat opsional. Setelah kamu menyetujui pengiriman, Gemini menerima topik, porsi pos terbesar, porsi belanja akhir pekan, dan arah tren bulanan. Pertanyaan asli, nama pos, nominal, catatan, dan foto tidak ikut dikirim. Jawaban AI berupa saran umum.
 - **Catat cepat → Scan struk** membuka kamera atau pemilih gambar Android. Model teks Latin ML Kit disertakan dalam APK dan bekerja offline. Saku tidak menyertakan gambar dalam buku maupun sinkronisasi. Google dapat menerima metrik performa dan penggunaan SDK. Selalu periksa nominal, tanggal dan pos sebelum menyimpan.
-- **Laporan → Laporan lanjutan** menampilkan grafik enam bulan dan perbandingan per pos serta dompet. Untuk bulan berjalan, pembanding berhenti pada tanggal yang sama atau akhir bulan yang lebih pendek. Ekspor PDF dan Excel menyertakan rincian transaksi dan catatan bulan pilihan. Simpan berkas di tempat pribadi.
+- **Laporan → Bandingkan bulan** menampilkan grafik enam bulan dan perbandingan per pos serta dompet. Untuk bulan berjalan, pembanding berhenti pada tanggal yang sama atau akhir bulan yang lebih pendek. Ekspor PDF dan Excel menyertakan rincian transaksi dan catatan bulan pilihan. Simpan berkas di tempat pribadi.
 - **Riwayat** mendukung pencarian tanggal seperti `3/3/2026` atau `2026-03`. Geser transaksi ke kanan untuk mengedit, ke kiri untuk membuka konfirmasi hapus.
-- **Pengaturan → Tampilan dan getaran** menyediakan tema terang, gelap, atau mengikuti perangkat. Ketuk pos di Ringkasan untuk mengganti ikon dan warna. Buka kembali panduan fitur melalui **Yang baru di Saku**.
+- **Pengaturan → Tampilan dan getaran** menyediakan tema terang, gelap, atau mengikuti perangkat. Ketuk pos di Beranda untuk mengganti ikon dan warna. Buka kembali panduan fitur melalui **Yang baru di Saku**.
 
 ## Mulai mencatat
 
 1. Pilih **Lanjut sebagai tamu**. Bagi saldo awal ke Kebutuhan Pokok, Sekunder, dan Tersier. Pos bisa diganti nama, dihapus jika belum digunakan, atau diarsipkan setelah saldonya dipindahkan.
-2. Ketuk **Catat cepat**. Periksa pos, lalu ketuk nominal untuk langsung menyimpan. Pilih **Nominal lain atau tambah catatan** untuk mengisi detail. Jika lupa mencatat kemarin, pilih tanggalnya lewat **Kalender**.
+2. Ketuk **Catat cepat**. Periksa pos, lalu ketuk nominal untuk langsung menyimpan. Pilih **Isi manual** untuk mengisi detail. Jika lupa mencatat kemarin, pilih tanggalnya lewat **Kalender**.
 3. Buat **Target tabungan** dengan saldo awal nol. Gunakan **Sisihkan uang** untuk memindahkan saldo antarpos. Pemindahan ini tidak dihitung sebagai belanja.
 4. Saat menghitung uang fisik, pilih **Cek dompet** dan periksa rincian selisih sebelum menyimpan koreksi. Sertakan uang yang kamu sisihkan jika masih ada di dompet.
 5. Buka **Laporan** untuk melihat pola belanja dan memilih kartu rekap. Periksa pratinjau sebelum berbagi. Nominal, nama pos, dan catatan transaksi tidak ditampilkan pada kartu.
@@ -72,7 +79,7 @@ Dompet menunjukkan **di mana uang disimpan**, sedangkan pos menunjukkan **untuk 
 
 Tampilan Multi Wallet yang diuji di Chrome dengan data contoh.
 
-1. Ketuk **Dompet** pada kartu saldo, lalu **Tambah dompet**. Pilih Tunai, Bank, atau E-wallet. Cukup beri nama yang mudah dikenali. Saku tidak memerlukan nomor rekening atau akses ke layanan bank.
+1. Ketuk **Dompet** di bawah kartu saldo, lalu **Tambah dompet**. Pilih Tunai, Bank, atau E-wallet. Cukup beri nama yang mudah dikenali. Saku tidak memerlukan nomor rekening atau akses ke layanan bank.
 2. Catatan lama otomatis masuk ke **Tunai**. Jika uang di rekeningmu sudah termasuk di sana, buat dompet dengan saldo Rp0 lalu catat **Transfer**. Jika belum tercatat, isi saldo awal dan pilih pos untuk menerimanya.
 3. Pilih dompet dan pos untuk belanja, pemasukan, atau transaksi berulang. Pengeluaran memerlukan saldo cukup di keduanya. Periksa jadwal lama jika perlu mengganti sumber dananya dari Tunai.
 4. Buka rincian dompet untuk **Cek saldo** atau melihat riwayat. Dompet tambahan bisa diarsipkan setelah saldo kosong dan jadwal dipindahkan. Riwayatnya tetap tersimpan.
@@ -82,7 +89,7 @@ Cadangkan buku dan perbarui semua perangkat yang memakai akun yang sama sebelum 
 
 ## Smart Budget
 
-Ketuk **Smart Budget** di bawah saldo pada Ringkasan. Misalnya, saldo Jajan Rp150.000 dengan tagihan Rp30.000 dan 12 hari tersisa. Sebelum belanja hari ini, sarannya Rp10.000 per hari. Kalau sudah belanja Rp4.000, saran hari ini tinggal Rp6.000.
+Ketuk **Jatah hari ini** di bawah saldo pada Beranda untuk membuka Smart Budget. Misalnya, saldo Jajan Rp150.000 dengan tagihan Rp30.000 dan 12 hari tersisa. Sebelum belanja hari ini, sarannya Rp10.000 per hari. Kalau sudah belanja Rp4.000, saran hari ini tinggal Rp6.000.
 
 - **Periode dan batas pos** mengikuti tanggal mulai pilihanmu. Tanggal 31 jatuh pada hari terakhir di bulan yang lebih pendek, lalu kembali ke tanggal 31 jika tersedia. Kalender dan laporan tetap mengikuti bulan kalender.
 - **Batas tiap periode** boleh dikosongkan untuk mengikuti saldo. Jika ada riwayat, kamu bisa memakai rata-rata hingga tiga periode sebelumnya. Opsi bawaan menambahkan sisa jatah ke periode baru tanpa menambah uang tunai. Mengubah tanggal mulai atau opsi bawaan mengatur ulang bawaan semua pos. Mengubah batas satu pos mengatur ulang bawaan pos itu saja.
@@ -94,7 +101,7 @@ Jadwal diproses di perangkat saat Saku aktif atau dibuka kembali, termasuk saat 
 
 ## Bersama Piko
 
-Buka **Laporan → Bersama Piko** atau pilih **Bersama Piko** dari Pengaturan. Piko membandingkan tujuh hari terakhir dengan tujuh hari sebelumnya di HP, tanpa akun, koneksi internet, atau panggilan AI. Jika ada beberapa pos dengan pengeluaran di kedua rentang, yang ditampilkan adalah pos dengan selisih rupiah terbesar. Ketuk **Lihat perbandingan** untuk memeriksa tanggal dan nominalnya.
+Buka **Laporan → Pencapaian** atau pilih **Bersama Piko** dari Pengaturan. Piko membandingkan tujuh hari terakhir dengan tujuh hari sebelumnya di HP, tanpa akun, koneksi internet, atau panggilan AI. Jika ada beberapa pos dengan pengeluaran di kedua rentang, yang ditampilkan adalah pos dengan selisih rupiah terbesar. Ketuk **Lihat perbandingan** untuk memeriksa tanggal dan nominalnya.
 
 | Pencapaian | Pengingat anggaran | Malam hari |
 | :---: | :---: | :---: |
@@ -115,7 +122,7 @@ Piko tidur mulai pukul 21.00 sampai sebelum 05.00 sesuai jam perangkat. Matikan 
 - **Catat cepat** memilih pos belanja terakhir yang masih punya saldo. Nominal yang melebihi sisa pos tidak bisa dipilih. Pintasan Catat di widget membuka menu yang sama.
 - **Urungkan** tersedia selama 10 detik setelah mencatat, mengedit, atau menghapus transaksi biasa. Jika buku berubah, periksa riwayat sebelum mencatat lagi.
 - **Riwayat** bisa dicari dengan kata dalam catatan, nama pos, atau nominal tepat seperti `Rp12.000`. Tekan ikon kalender untuk menyaring tanggal awal dan akhir. Filter jenis dan pos tetap bisa dipakai bersamaan.
-- **Mode privasi** bisa diubah lewat ikon mata di Ringkasan atau **Pengaturan → Privasi dan keamanan**. Saat aktif, Saku menyamarkan nominal, catatan, serta nama pos dan dompet. Warna intensitas kalender dan rincian laporan disembunyikan. Kamu masih bisa mencari tanggal, label seperti **Pos 1**, dan jenis transaksi, sedangkan Catat cepat membuka formulir dengan input tersamarkan.
+- **Mode privasi** bisa diubah lewat ikon mata di Beranda atau **Pengaturan → Privasi dan keamanan**. Saat aktif, Saku menyamarkan nominal, catatan, serta nama pos dan dompet. Warna intensitas kalender dan rincian laporan disembunyikan. Kamu masih bisa mencari tanggal, label seperti **Pos 1**, dan jenis transaksi, sedangkan Catat cepat membuka formulir dengan input tersamarkan.
 - **Kunci aplikasi** memakai verifikasi layar Android, termasuk biometrik bila tersedia. Aktifkan dari **Pengaturan → Privasi dan keamanan** setelah mengatur kunci layar HP. Pilihan ini berlaku di perangkat tersebut untuk akun dan buku tamu.
 
 ## Memperbarui Saku

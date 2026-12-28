@@ -41,7 +41,8 @@ const paths={
 const ico=(k,n=20)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const today=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
-const dateStr=(d,full=false)=>new Date(d+'T12:00').toLocaleDateString('id-ID',{day:'numeric',month:full?'long':'short',year:'numeric',weekday:full?'long':undefined});
+const dateLabels=['short','long'].map(month=>new Intl.DateTimeFormat('id-ID',{day:'numeric',month,year:'numeric',weekday:month==='long'?'long':undefined}));
+const dateStr=(d,full=false)=>dateLabels[full?1:0].format(new Date(d+'T12:00'));
 const num=n=>n.toLocaleString('id-ID'),rp=n=>hidden?'••••••':'Rp'+num(n);
 let page='home',month=today().slice(0,7),filter='all',potFilter=0,hidden=false,cache=null,state,view,timer;
 const show=rp;
@@ -115,13 +116,17 @@ function txList(events){
  return `<button class="tx" data-do="${opening?'pot:'+e.id:'detail:'+e.i}">${badge(hidden?{icon:"wallet"}:moving?{icon:'move'}:p)}<span class="rest"><strong>${esc(heading)}</strong><small>${esc(desc)} · ${when}${e.auto?' · Berulang':''}</small></span><strong class="nums ${moving?'':expense?'out':'in'}">${moving?'':expense?'−':'+'}${show(e.n)}</strong></button>`
  }).join('')||'<div class="empty">Belum ada transaksi di sini.</div>';
 }
+let eventBook,eventRows;
 function events(){
- return [...state.entries.map((e,i)=>({...e,i})).reverse(),...state.pots.filter(p=>p.start).map(p=>({type:'start',wallet:p.wallet,id:p.id,n:p.start,date:p.date||state.day}))].sort((a,b)=>b.date.localeCompare(a.date))
+ if(eventBook!==state){
+  eventRows=Timeline.sorted(state);eventBook=state
+ }
+ return eventRows
 }
 function pos(p,budget){
  if(hidden)return `<div class="pos"><div class="row">${badge({icon:'wallet'})}<b class="rest">${esc(potLabel(p))}</b><b>${show(p.left)}</b></div></div>`;
  const g=goalInfo(p);
- if(g.goal)return `<button class="pos" style="${palette(p)}" data-do="pot:${p.id}">
+ if(g.goal)return `<button class="pos${p.left>=10000000?' wideAmount':''}" style="${palette(p)}" data-do="pot:${p.id}">
  <span class="row">${badge(p)}<span class="rest"><strong>${esc(p.name)}</strong><small>Target ${show(g.goal)}</small></span><span class="right"><strong class="price nums">${show(p.left)}</strong><small>terkumpul</small></span></span>
  <span class="track line"><span class="fill" style="width:${g.percent}%"></span></span>
  <span class="split muted"><span>${g.missing?'Kurang '+show(g.missing):'Target tercapai'}</span><b>${g.percent}%</b></span></button>`;
@@ -132,7 +137,7 @@ function pos(p,budget){
  const primary=limited?free:p.left;
  const percent=total?Math.max(0,Math.min(100,Math.round((total-used)*100/total))):0;
  const caption=limited?'Sisa jatah':'Saldo pos';
- return `<button class="pos" style="${palette(p)}" data-do="pot:${p.id}">
+ return `<button class="pos${p.left>=10000000?' wideAmount':''}" style="${palette(p)}" data-do="pot:${p.id}">
  <span class="row">${badge(p)}<span class="rest"><strong>${esc(p.name)}</strong>
  ${limited?'<small>Saldo pos '+show(p.left)+'</small>':reserved?'<small>Dana bebas '+show(free)+'</small>':''}</span>
  <span class="right"><strong class="price nums">${show(primary)}</strong><small>${caption}</small></span></span>
@@ -145,76 +150,36 @@ function dashboard(){
  const budget=Smart.calculate(state,view,today());
  const current=statsFor(state,today().slice(0,7),today());
  const amount=current.daysOut[Number(today().slice(-2))];
-return `<section class="hero"><div class="land" aria-hidden="true"><i class="orb"></i><i class="cloud"></i><i class="starlight"></i><i class="ridge"></i></div><div class="heroLabel">${view.wallets.length>1?'Total saldo':'Sisa uang tunai'}<button data-do="eye" aria-label="${hidden?'Tampilkan':'Sembunyikan'} nominal">${ico(hidden?'hide':'eye')}</button><button type="button" class="walletLink" data-do="wallets">${ico('wallet',17)} Dompet</button></div>
-<h1>${show(view.total)}</h1><button class="daily" data-do="today"><span>Keluar hari ini <b>${show(amount)}</b></span><span>Bulan ini <b>${show(current.out)}</b></span></button><div class="heroActions">${btn('out','Catat cepat','btn','bolt')}${btn('in','Tambah uang','btn alt','cash')}</div></section>
-${newsBanner()}${hidden?'':budgetStrip(budget)}<div id="updateNotice" hidden></div>${signedIn()?'<button id="syncNotice" data-do="account" hidden></button>':''}<div class="grid"><section><div class="split sectionTitle"><h2>Pos anggaran</h2>${btn('add','Tambah pos','link','plus')}</div>
+return `<section class="hero"><div class="land" aria-hidden="true"><i class="orb"></i><i class="cloud"></i><i class="starlight"></i><i class="ridge"></i></div><div class="heroLabel">${view.wallets.length>1?'Total saldo':'Sisa uang tunai'}<button data-do="eye" aria-label="${hidden?'Tampilkan':'Sembunyikan'} nominal">${ico(hidden?'hide':'eye')}</button></div>
+<h1 class="${!hidden&&view.total>=100000000?'largeBalance':''}">${show(view.total)}</h1>
+${hidden?'':budgetStrip(budget)}
+<button class="daily" data-do="today"><span>Keluar hari ini <b>${show(amount)}</b></span><span>Bulan ini <b>${show(current.out)}</b></span></button>
+</section>
+<div class="balanceActions">${btn('wallets','Dompet','link','wallet')}${btn('in','Tambah uang','link','cash')}</div>
+<div id="updateNotice"<div id="updateNotice" hidden></div>${signedIn()?'<button id="syncNotice" data-do="account" hidden></button>':''}<div class="grid"><section><div class="split sectionTitle"><h2>Pos anggaran</h2>${btn('add','Tambah pos','link','plus')}</div>
 ${view.pots.map(p=>pos(p,budget.items.find(x=>x.p.id===p.id))).join('')}<div class="actions budgetActions">${view.pots.length>1?btn('move','Pindah saldo','move','move'):''}${btn('goal','Target tabungan','move','pig')}</div></section>
-<section class="activity"><div class="storyCta" ${hidden?'hidden':''}>${badge({icon:"report"})}<div class="rest"><h3>Jejak bulan ini</h3></div>${btn('storyNow','Rekap','link')}</div><div class="split sectionTitle"><h2>Aktivitas terbaru</h2>${btn('history','Lihat semua','link')}</div><div class="panel">${txList(events().slice(0,4))}</div>
+<section class="activity"><div class="split sectionTitle"><h2>Aktivitas terbaru</h2>${btn('history','Lihat semua','link')}</div><div class="panel">${txList(events().slice(0,4))}</div>
 <div class="split callout"><div><h3>Saldo sudah cocok?</h3></div>${btn('check','Cek dompet')}</div></section></div>
 <footer>${signedIn()?'<span data-sync></span>':'Tersimpan di perangkat ini.'} ${btn('backups','Cadangan data','link')}</footer>`;
 }
-let searchText='',fromDate='',toDate='';
-function clearSearch(){
- searchText='';fromDate='';toDate='';walletFilter=0
-}
-function refreshHistory(){
- const box=$('#results');
- if(!box)return;
- const query={wallet:walletFilter,kind:filter,pot:potFilter,from:fromDate,to:toDate,text:searchText};
- const invalid=fromDate&&toDate&&fromDate>toDate;
- const list=invalid?[]:events().filter(e=>Daily.matches(e,view,query,hidden));
- $('#resultCount').textContent=invalid?'Tanggal awal melewati tanggal akhir.':list.length+' transaksi';
- $('#resetSearch').hidden=!(searchText||fromDate||toDate||potFilter||walletFilter||filter!=='all');
- $('#range').classList.toggle('active',!!(fromDate||toDate));
- box.innerHTML=list.length?txList(list):'<div class="empty">Tidak ada transaksi yang cocok.</div>'
-}
-function historyPage(){
- return `<div class="split top"><h1>Riwayat</h1>${btn('out','Catat cepat','btn','plus')}</div>
- <div class="historyTools">
-  <label class="findTx">${ico('search')}<input type="search" id="find" maxlength="100" autocomplete="off" aria-label="Cari transaksi" value="${esc(searchText)}" placeholder="${hidden?'Cari pos atau jenis transaksi':'Catatan, pos, nominal, tanggal'}"></label>
-  <button type="button" id="range" aria-expanded="${!!(fromDate||toDate)}" aria-controls="rangeDates" aria-label="Filter tanggal">${ico('calendar')}</button>
- </div>
- <div id="rangeDates" ${fromDate||toDate?'':'hidden'}>
-  <label>Dari<input type="date" id="fromDate" max="${today()}" value="${fromDate}"></label>
-  <label>Sampai<input type="date" id="toDate" max="${today()}" value="${toDate}"></label>
- </div>
- <div class="split filters"><div class="chips">${[['all','Semua'],['out','Keluar'],['in','Masuk'],['move','Pindah'],...(view.allWallets.length>1?[['transfer','Transfer']]:[])].map(([v,t])=>btn('filter:'+v,t,'chip '+(v===filter?'active':''))).join('')}</div>
- <select id="filterPot" aria-label="Filter pos">${option(0,'Semua pos',potFilter)+view.all.map(p=>option(p.id,potLabel(p),potFilter)).join('')}</select>
- ${view.allWallets.length>1?`<select id="filterWallet" aria-label="Filter dompet">${option(0,'Semua dompet',walletFilter)+walletOptions(walletFilter,undefined,true)}</select>`:''}</div>
- <div class="split countRow"><small id="resultCount" role="status"></small><button type="button" id="resetSearch" class="link">Atur ulang</button></div>
- <small class="swipeHelp">Geser kanan untuk edit, kiri untuk hapus.</small><div class="panel" id="results"></div>`
-}
-function bindHistory(){
- $('#find').oninput=e=>{searchText=e.target.value;refreshHistory()};
- $('#range').onclick=()=>{
-  $('#rangeDates').hidden=!$('#rangeDates').hidden;
-  $('#range').setAttribute('aria-expanded',String(!$('#rangeDates').hidden))
- };
- $('#fromDate').onchange=e=>{fromDate=e.target.value;refreshHistory()};
- $('#toDate').onchange=e=>{toDate=e.target.value;refreshHistory()};
- $('#resetSearch').onclick=()=>{filter='all';potFilter=0;clearSearch();render()};
- if($('#filterWallet'))$('#filterWallet').onchange=e=>{walletFilter=+e.target.value;refreshHistory()};
- $('#filterPot').onchange=e=>{potFilter=+e.target.value;refreshHistory()};
- refreshHistory()
-}
-function report(){
- if(hidden)return `<h1>Laporan</h1><section class="info"><h3>Mode privasi</h3>
- <p>Nominal dan pola belanja disamarkan.</p>${btn('eye','Tampilkan laporan','btn','eye')}</section>`;
- const list=state.entries.filter(e=>!e.correction&&e.date.startsWith(month)&&['in','out'].includes(e.type));
- const sum=(t,id)=>list.filter(e=>e.type===t&&(!id||id===e.id)).reduce((a,e)=>a+e.n,0);
- const out=sum('out');
- return `<div class="split filters"><h1>Laporan</h1><input aria-label="Bulan laporan" id="month" type="month" max="${today().slice(0,7)}" value="${month}"></div>
- <div class="summary"><div class="panel"><span class="muted">Uang masuk</span><b class="in">${show(sum('in'))}</b></div><div class="panel"><span class="muted">Pengeluaran</span><b>${show(out)}</b></div></div>
- ${reportTools()}${pikoPrompt()}${insightBlock()}<h2 class="sectionTitle">Belanja per pos</h2><div class="panel">${view.all.map(p=>{let n=sum('out',p.id);return `<div class="item" style="${palette(p)}"><div class="row">${badge(p)}<b class="rest">${esc(p.name)}</b><b>${show(n)}</b></div><div class="track"><div class="fill" style="width:${out?n*100/out:0}%"></div></div></div>`}).join('')}</div>
- <p class="muted info">Persentase belanja dihitung dari total pengeluaran bulan ini. Saldo awal, transfer antardompet, dan perpindahan antarpos tidak dihitung. Koreksi baru dicatat terpisah.</p>`
+function navigation(){
+ const tabs=[['home','Beranda','home'],['calendar','Kalender','calendar'],['out','Catat','plus'],['history','Riwayat','history'],['report','Laporan','report']];
+ return tabs.map(([key,name,icon])=>{
+  if(key==='out')return '<button type="button" class="capture" aria-label="Catat cepat" data-do="out"><span>'+ico(icon,24)+'</span>Catat</button>';
+  return '<button type="button" data-do="'+key+'"'+(page===key?' aria-current="page" class="active"':'')+'>'+ico(icon)+name+'</button>'
+ }).join('')
 }
 function render(){
+ const keepScroll=page==='history'&&$('#results')?scrollY:null;
  view=ledger(state);
  if(walletFilter&&!view.allWallets.some(w=>w.id===walletFilter))walletFilter=0;
- $('nav').innerHTML=[['home','Ringkasan','grid'],['calendar','Kalender','calendar'],['history','Riwayat','history'],['report','Laporan','report']].map(([k,t,i])=>btn(k,t,k===page?'active':'',i)).join('');
+ $('nav').innerHTML=navigation();
  updateClock();
  main.innerHTML=({home:dashboard,calendar:calendarPage,history:historyPage,report})[page]();
  paintSync();updater.notice();
- if(page==='history')bindHistory();
+ if(page==='history'){
+  bindHistory();
+  if(keepScroll!==null)scrollTo(0,keepScroll)
+ }
  if($('#month'))$('#month').onchange=e=>{if(e.target.value&&e.target.value<=today().slice(0,7)){month=e.target.value;chosenDay=0}render()}
 }

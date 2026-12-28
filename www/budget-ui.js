@@ -23,11 +23,9 @@ async function runSchedules(opening=false){
  finally{busy=false}
 }
 function budgetStrip(b){
- const alert=b.pending?b.pending+' jadwal tertunda':b.items.some(x=>x.room<0)?'Cek batas pos':b.days+' hari tersisa';
- return `<button type="button" class="smartStrip" data-do="budget">
-  <span class="smartEmblem">${ico('calendar',22)}</span>
-  <span class="rest"><small>Smart Budget · ${alert}</small>
-  <strong>Sisa hari ini ${show(b.daily)}</strong></span>${ico('next',18)}</button>`
+ const alert=b.pending?b.pending+' jadwal tertunda':b.items.some(x=>x.room<0)?'Cek batas pos':'';
+ return `<button type="button" class="allowance" data-do="budget" aria-label="Smart Budget, jatah hari ini ${show(b.daily)} ${alert}">
+  <span>Jatah hari ini <b>${show(b.daily)}</b>${alert?'<small>'+alert+'</small>':''}</span>${ico('next',17)}</button>`
 }
 function budgetPage(){
  if(privacyGate())return;

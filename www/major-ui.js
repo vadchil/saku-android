@@ -19,28 +19,20 @@ function haptic(){if(touchFeedback)device('haptic').catch(()=>{})}
 function appearance(){
  subSettings('Tampilan dan getaran',`<label for="themeMode">Tema</label>
  <select id="themeMode">${option('light','Terang',theme)+option('dark','Gelap',theme)+option('auto','Ikuti perangkat',theme)}</select>
- <p class="smartNote">Pemandangan di Ringkasan tetap mengikuti waktu setempat.</p>
+ <p class="smartNote">Pemandangan di Beranda tetap mengikuti waktu setempat.</p>
  <label class="carryLine"><input id="haptics" type="checkbox" ${touchFeedback?'checked':''}>Getaran singkat saat menyimpan</label>
  <small>Mengikuti pengaturan getaran Android.</small>`);
  $('#themeMode').onchange=e=>{theme=e.target.value;storeOption('theme',theme);themeNow()};
  $('#haptics').onchange=e=>{touchFeedback=e.target.checked;storeOption('haptic',touchFeedback?'on':'off');haptic()}
 }
-let readNews=loadOption('news.2')==='done';
-function markNews(){
- readNews=true;storeOption('news.2','done');$('.newsLine')?.remove()
-}
-function newsBanner(){
- return readNews?'':`<div class="newsLine">${btn('whatsNew','Yang baru di Saku 2.0','link','gift')}${ib('skipNews','Tutup kabar terbaru','close')}</div>`
-}
 function news(){
- markNews();
- modal('Yang baru di Saku 2.0',`<section class="pikoScene">${pikoFigure('cheer')}<div class="rest"><h3>Halo dari Piko!</h3><p>Mulai dari struk belanja atau tanyakan ke mana uangmu pergi.</p></div></section>
+ modal('Yang baru di Saku 2.1',`<p class="muted">Catat cepat kini ada di tengah navigasi. Ketuk pos di Laporan untuk melihat transaksinya.</p>
  <div class="budgetMenu">${preference('askPiko','Tanya Piko','smile')}${preference('scan','Scan struk','scan')}${preference('advanced','Bandingkan dan ekspor','report')}${preference('appearance','Tema gelap dan getaran','settings')}${preference('pin','Pilih ukuran widget','grid')}</div>
  <p class="smartNote">Geser transaksi di Riwayat ke kanan untuk edit atau ke kiri untuk hapus. Ketuk pos untuk mengganti ikon dan warna.</p>`)
 }
 function privacyGate(){
  if(!hidden)return false;
- modal('Mode privasi','<p>Tampilkan nominal dari Ringkasan untuk membuka fitur ini.</p>');return true
+ modal('Mode privasi','<p>Tampilkan nominal dari Beranda untuk membuka fitur ini.</p>');return true
 }
 function scanPage(pot,wallet=1){
  if(privacyGate())return;
@@ -77,7 +69,8 @@ function scanPage(pot,wallet=1){
   scan.replaceWith(review);
   const pickDate=review.querySelector('[data-do="scanDate"]');
   if(pickDate)pickDate.onclick=()=>{date.value=receipt.date;pickDate.remove()};
-  dialog.scrollTop=0
+  dialog.scrollTop=0;
+  $('.entryFields').scrollTop=0
  };
  $('dialog [data-do="receiptManual"]').onclick=()=>fill(null);
  async function scan(source){
@@ -97,18 +90,19 @@ function scanPage(pot,wallet=1){
 }
 function askPiko(){
  if(privacyGate())return;
- const prompts=['Kenapa uangku cepat habis bulan ini?','Berapa jatah hari ini?','Kalau beli sepatu Rp300.000?',...view.pots.filter(p=>p.goal).slice(0,3).map(p=>'Berapa perlu ditabung untuk '+p.name+' dalam 6 bulan?')];
- modal('Tanya Piko',`<section class="pikoScene">${pikoFigure(pikoNight()?'sleep':'ready')}<div class="rest"><h3>Apa yang ingin kamu cek?</h3><p>Aku bisa menghitung dari catatan di HP ini, bahkan saat offline.</p></div></section>
- <div class="promptList">${prompts.map((q,i)=>btn('example:'+i,esc(q),'chip')).join('')}</div>
- <label for="question">Pertanyaanmu</label><input id="question" autocomplete="off" maxlength="180" required placeholder="Berapa belanja minggu ini?">
+ const prompts=['Berapa jatah hari ini?','Kalau beli sepatu Rp300.000?'];
+ modal('Tanya Piko',`<div class="pikoAsk">${pikoFigure(pikoNight()?'sleep':'ready')}<span>Dihitung di HP${page==='report'&&month!==today().slice(0,7)?' · Acuan hari ini':''}</span></div>
+ <div class="promptList">${prompts.map((q,i)=>btn('example:'+(i+1),esc(q),'chip')).join('')}</div>
+ <input id="question" aria-label="Pertanyaanmu" autocomplete="off" maxlength="180" required placeholder="Berapa belanja minggu ini?">
  <section id="reply" aria-live="polite" hidden></section>`,'Tanya Piko',()=>{
   const input=$('#question'),reply=$('#reply');
   if(!input.value.trim())return;
   const question=input.value;
+  $('.promptList').hidden=true;
   function respond(confirmed){
   const answer=Major.answer(question,state,view,today(),confirmed);
   reply.hidden=false;
-  reply.innerHTML=`<h3>${esc(answer.title)}</h3><p>${esc(answer.text)}</p><small>Dihitung di HP · Saldo tetap</small>
+  reply.innerHTML=`<h3>${esc(answer.title)}</h3><p>${esc(answer.text)}</p>
   ${answer.confirm?btn('confirmPrice','Ya, hitung','btn wide'):''}
   ${profile.enabled&&answer.topic!=='help'?btn('reflect','Tinjau bantuan AI','link wide','smile'):''}`;
   const confirm=$('dialog [data-do="confirmPrice"]');
@@ -122,10 +116,10 @@ function askPiko(){
  dialog.querySelectorAll('.promptList button').forEach((b,i)=>b.onclick=()=>{
   $('#question').value=prompts[i];$('dialog form').requestSubmit()
  });
- $('#question').oninput=()=>$('#reply').hidden=true
-}
-function reportTools(){
- return `<div class="reportTools">${btn('askPiko','Tanya Piko','btn soft','smile')}${btn('advanced','Laporan lanjutan','btn','report')}</div>`
+ $('#question').oninput=()=>{
+  $('#reply').hidden=true;
+  $('.promptList').hidden=!!$('#question').value
+ }
 }
 function compareReport(current=month,prior=shiftMonth(current,-1)){
  if(privacyGate())return;
@@ -133,7 +127,7 @@ function compareReport(current=month,prior=shiftMonth(current,-1)){
  const max=Math.max(1,...r.months.flatMap(x=>[x.out,x.income]));
  const changes=rows=>rows.map(x=>`<div class="compareRow"><span>${esc(x.name)}</span><b>${show(x.a)}</b><small>${show(x.b)}</small></div>`).join('')||'<p class="smartNote">Belum ada pengeluaran.</p>';
  const delta=r.out[0]-r.out[1];
- modal('Laporan lanjutan',`<div class="monthPair"><label>Periode<input id="currentMonth" type="month" min="1900-02" max="${today().slice(0,7)}" value="${current}"></label><label>Pembanding<input id="compareMonth" type="month" min="1900-01" max="${shiftMonth(current,-1)}" value="${prior}"></label></div>
+ modal('Bandingkan dan ekspor',`<div class="monthPair"><label>Periode<input id="currentMonth" type="month" min="1900-02" max="${today().slice(0,7)}" value="${current}"></label><label>Pembanding<input id="compareMonth" type="month" min="1900-01" max="${shiftMonth(current,-1)}" value="${prior}"></label></div>
  <section class="budgetSummary"><small>Arus bersih · ${periodName(current)}</small><h3>${show(r.net[0])}</h3><p>Pengeluaran ${delta===0?'sama':(delta>0?'naik ':'turun ')+show(Math.abs(delta))} dibanding tanggal 1–${r.cut} pada ${periodName(prior)}.</p></section>
  <div class="barLegend"><span>Uang masuk</span><span>Pengeluaran</span></div>
  <div class="flowChart">${r.months.map(x=>`<button type="button" data-bar="${x.month}" aria-label="${periodName(x.month)}, masuk ${show(x.income)}, keluar ${show(x.out)}" aria-pressed="${x.month===current}"><span><i style="height:${100*x.income/max}%"></i><i style="height:${100*x.out/max}%"></i></span><small>${periodName(x.month).slice(0,3)}</small></button>`).join('')}</div>
@@ -173,7 +167,6 @@ document.addEventListener('click',event=>{
  switch(action){
   case 'appearance':appearance();break;
   case 'whatsNew':news();break;
-  case 'skipNews':markNews();break;
   case 'askPiko':askPiko();break;
   case 'advanced':compareReport(page==='report'?month:today().slice(0,7));break;
   case 'pin':pinWidget();break;

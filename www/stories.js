@@ -1,15 +1,4 @@
 'use strict';
-function insightBlock(){
- const s=statsFor(state,month,today());
- if(!s.out)return `<section class="analysis"><h3>Belum ada pola belanja</h3><p>Catat pengeluaran di bulan ini untuk melihat perbandingan dan rekap.</p></section>`;
- const top=esc(view.get(s.topId).name);
- const change=s.delta===null?'Belum ada pembanding di bulan sebelumnya.':s.delta===0?'Belanja sekitar sama dengan periode pembanding.':`Belanja ${s.delta>0?'naik':'turun'} ${Math.abs(s.delta)}% dibanding ${month===today().slice(0,7)?'tanggal 1–'+s.cut+' bulan lalu':'bulan lalu'}.`;
- return `<section class="analysis">
- <div class="row"><h3>Pola belanja bulan ini</h3></div>
- <p><b>${top}</b> menyumbang ${s.share}% pengeluaran. Hari dengan belanja terbesar jatuh pada tanggal ${s.peakDay}, sebesar ${show(s.peak)}.</p>
- <p>${change}</p>
- <div class="row">${btn('story','Lihat rekap','btn') }${profile.enabled?btn('ai','Insight AI','link'):''}</div></section>`;
-}
 function aiPreview(topic){
  if(hidden){modal('Mode privasi','Tampilkan nominal dulu untuk memakai Insight AI.');return}
  const s=statsFor(state,topic?today().slice(0,7):month,today()),stats=aiFields(s);

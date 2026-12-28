@@ -35,13 +35,7 @@ function pikoLine(info){
   return g.percent>=100?'Tabungan '+g.name+' sudah mencapai target!':'Tabungan '+g.name+' sudah '+g.percent+'% dari targetmu.'
  }
  const days=info.days.week.filter(x=>x.marked).length;
- return days?'Kamu mencatat sendiri di '+days+' dari 7 hari terakhir.':'Mulai dari satu catatan uang masuk atau belanja. Aku akan menemani dari sini.'
-}
-function pikoPrompt(){
- const info=hidden?null:pikoData();
- const when=month===today().slice(0,7)?'Bersama Piko':'Piko hari ini';
- return btn('piko',pikoFigure(pikoMood(info))+
-  `<span class="rest"><strong>${when}</strong><span>${esc(pikoLine(info))}</span><small>${info?info.count+' dari 3 lencana · ':''}Lihat pencapaian</small></span>${ico('next',18)}`,'pikoPrompt')
+ return days?days+' hari tercatat dalam 7 hari terakhir.':'Mulai dari satu catatan uang masuk atau belanja. Aku akan menemani dari sini.'
 }
 function budgetHint(b){
  const low=!hidden&&Piko.warning(b);
@@ -101,7 +95,7 @@ function showPiko(){
  <div class="split"><h3>Pencapaian</h3><small>${info.count} dari 3</small></div>
  ${info.awards.map(a=>awardRow(a,info)).join('')}
  <p class="smartNote">Dihitung di HP dari catatan, target, dan batas yang ada. Jika kamu mengubahnya, pencapaian ikut diperbarui.</p>`:
- '<p class="smartNote">Untuk melihat progres, tampilkan nominal dari Ringkasan.</p>'}
+ '<p class="smartNote">Untuk melihat progres, tampilkan nominal dari Beranda.</p>'}
  ${btn('askPiko','Tanya Piko','btn soft wide','smile')}
  <label class="carryLine pikoMotion"><input type="checkbox" id="pikoMotion" ${stillPiko?'':'checked'}>Animasi Piko</label>
  <small>Pengaturan kurangi gerakan di perangkat tetap berlaku.</small>`);
@@ -136,8 +130,6 @@ function hidePikoToast(){
  bar.classList.remove('withPiko')
 }
 function refreshPikoClock(){
- const prompt=$('.pikoPrompt');
- if(prompt&&!!prompt.querySelector('.sleep')!==pikoNight())prompt.outerHTML=pikoPrompt();
  // Only the weekly dashboard owns the clock. Other dialogs share its artwork.
  const scene=dialog.querySelector('.pikoScene[data-date]');
  if(dialog.open&&scene&&scene.dataset.date!==today()){showPiko();return}

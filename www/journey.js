@@ -47,7 +47,7 @@ async function authAction(action){
 }
 function setup(){
  main.innerHTML=`<section class="intro setup"><div class="split"><h1>Bagi uang tunai</h1><img src="piko.svg" alt="" width="78"></div>
- <p>Isi uang tunai dulu. Pos boleh kosong. Tambahkan rekening dan e-wallet lewat Dompet di Ringkasan.</p>
+ <p>Isi uang tunai dulu. Pos boleh kosong. Tambahkan rekening dan e-wallet lewat Dompet di Beranda.</p>
  <form id="setup">${state.pots.map(p=>money(esc(p.name),'','start'+p.id).replace('required','')).join('')}
  <div class="split info"><span>Total tunai</span><b id="startTotal">${rp(0)}</b></div><p class="error" role="alert"></p>
  <button class="btn wide" type="submit">Buka ringkasan</button></form>
@@ -85,23 +85,31 @@ function goToday(){
  month=today().slice(0,7);chosenDay=Number(today().slice(-2));page='calendar';render();scrollTo(0,0)
 }
 function monthBar(){
- return `<div class="split period">${ib('prev','Bulan sebelumnya','prev')}<h2>${periodName(month)}</h2>${month<today().slice(0,7)?ib('next','Bulan berikutnya','next'):'<span class="icon"></span>'}</div>`;
+ return `<div class="split period">${ib('prev','Bulan sebelumnya','prev')}<h2>${periodName(month)}</h2>${month<today().slice(0,7)?ib('next','Bulan berikutnya','next'):'<span class="icon" aria-hidden="true"></span>'}</div>`;
 }
+let dateList=false;
 function calendarPage(){
  const s=statsFor(state,month,today()),day=chosenDay&&chosenDay<=s.cut?chosenDay:s.cut;
  const date=month+'-'+String(day).padStart(2,'0');
  const list=events().filter(e=>e.date===date&&e.type!=='start');
  const cells=Array.from({length:s.days},(_,i)=>{
   const d=i+1,v=s.daysOut[d],level=!hidden&&v?Math.ceil(4*v/s.peak):0;
+  if(dateList){
+   if(d>s.cut)return '';
+   const label=new Date(month+'-'+String(d).padStart(2,'0')+'T12:00').toLocaleDateString('id-ID',{weekday:'long'});
+   return `<button class="dayRow" aria-pressed="${day===d}" data-do="date:${d}"><span>${label}, ${d}</span><b>${show(v)}</b>${ico('next',16)}</button>`
+  }
   const text=d>s.cut?'':hidden?'••':v?compact(v):'–';
-  return `<button class="date level${level}" ${d>s.cut?'disabled':''} aria-pressed="${day===d}" data-do="date:${d}" aria-label="${d} ${periodName(month)}, ${show(v)}"><b>${d}</b><small>${text}</small></button>`
+  return `<button class="date level${level}" ${d>s.cut?'disabled':''} aria-pressed="${day===d}" data-do="date:${d}" aria-label="${d} ${periodName(month)}${hidden?'':', keluar '+show(v)}"><b>${d}</b><small>${text}</small></button>`
  }).join('');
- return `<div class="split"><h1>Kalender</h1>${btn('today','Hari ini','link','calendar')}</div>
+ return `<div class="split calendarHead"><h1>Kalender</h1>${btn('dayMode',dateList?'Kalender':'Daftar', 'link',dateList?'calendar':'history')}${btn('today','Hari ini','link','calendar')}</div>
  ${monthBar()}<div class="panel calendar">
  <div class="split"><span>Pengeluaran</span><b>${show(s.out)}</b></div>
+ ${dateList?`<div class="dayRows">${cells}</div>`:`
  <div class="week">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(n=>'<b>'+n+'</b>').join('')}${'<span></span>'.repeat(s.offset)}${cells}</div>
- <p class="muted" ${hidden?'hidden':''}>Makin pekat, makin besar pengeluaran. Ketuk tanggal untuk melihat nominal tepatnya.</p></div>
- <h2 class="dateTitle">${dateStr(date,true)}</h2>
+ ${hidden?'':'<div class="scale">Kecil <i class="level1"></i><i class="level2"></i><i class="level3"></i><i class="level4"></i> Besar</div>'}`}
+ </div>
+ <h2 tabindex="-1" class="dateTitle">${dateStr(date,true)}</h2>
  <div class="summary"><div class="panel"><small>Uang masuk</small><b class="in">${show(s.daysIn[day])}</b></div><div class="panel"><small>Keluar</small><b>${show(s.daysOut[day])}</b></div></div>
  <div class="panel">${txList(list)}</div>${btn('logday:'+day,'Catat untuk tanggal ini','btn wide','plus')}`;
 }
@@ -114,9 +122,14 @@ document.addEventListener('click',e=>{
  case 'account':account();break;
  case 'logout':case 'google':case 'email':authAction(cmd);break;
  case 'prev':case 'next':month=shiftMonth(month,cmd==='prev'?-1:1);chosenDay=0;render();break;
- case 'today':goToday();break;
- case 'date':chosenDay=id;render();break;
- case 'logday':transaction('out');$('#date').value=month+'-'+String(id).padStart(2,'0');break;
+ case 'today':dateList=false;goToday();break;
+ case 'dayMode':dateList=!dateList;render();$('[data-do="dayMode"]').focus({preventScroll:true});break;
+  case 'date':
+   chosenDay=id;render();
+   if(dateList){$('.dateTitle').focus();$('.dateTitle').scrollIntoView({block:'start'})}
+   else $('[data-do="date:'+id+'"]').focus({preventScroll:true});
+   break;
+ case 'logday':transaction('out',undefined,undefined,undefined,1,month+'-'+String(id).padStart(2,'0'));break;
  case 'restorePot':{const n=clone();delete n.pots.find(p=>p.id===id).archived;save(n,'Pos dipulihkan');break}
  }
 });

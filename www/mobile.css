@@ -1,0 +1,153 @@
+:root{--controlBg:#fff;--surface:#f7f9f7}
+:root.dark{--controlBg:#18332b;--surface:#10231f}
+nav .capture{background:#105b44;color:#fff}
+nav .capture span{display:grid;place-items:center}
+nav .capture svg{stroke-width:2.5}
+nav .capture:hover{background:#0a4834}
+nav button:focus-visible,.date:focus-visible{outline:3px solid var(--green);outline-offset:-3px}
+.hero{border-radius:23px 23px 0 0}
+.hero h1{margin:0;max-width:100%;overflow-wrap:anywhere}
+.hero .allowance{min-height:48px;max-width:90%;gap:5px;text-align:left;color:#e6f9ee;font-size:.91rem;font-weight:400}
+.allowance b{color:#d2f88e;white-space:nowrap}
+.allowance small{display:block}
+.hero .daily{display:flex;min-height:48px;margin-top:10px;padding:0;gap:6px 20px}
+.balanceActions,.entryOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.balanceActions{background:var(--controlBg);border:1px solid var(--line);border-top:none;border-radius:0 0 21px 21px}
+.balanceActions .link{font-size:.93rem;min-height:54px;position:relative;gap:9px}
+.balanceActions button+button:before{content:"";width:1px;background:var(--line);height:46%;left:0;position:absolute}
+.entryOptions{margin-top:18px;gap:9px}
+.entryOptions .btn{padding:10px 5px;gap:6px}
+.entryOptions .btn.soft{background:transparent;color:var(--green);border:1px solid var(--line)}
+.promptList[hidden]{display:none}
+.pikoAsk{display:flex;align-items:center;gap:12px;color:var(--muted);margin-bottom:12px}
+.pikoAsk .pikoArt{width:58px}
+.pages{display:flex;align-items:center;justify-content:center;gap:20px}
+.pages:not(:empty){margin:14px 0}
+.pages button{min-height:48px}
+#results .tx{scroll-margin:14px 0 110px}
+#results .tx:focus-visible{outline-offset:-2px}
+#results:empty{display:none}
+#results .tx strong,.shareData b,.flows b{overflow-wrap:anywhere}
+#results .tx span.rest{min-width:0}
+#resultCount{font-variant-numeric:tabular-nums}
+.statement{max-width:700px;margin:auto}
+.reportHead{flex-wrap:wrap;margin:0 0 18px}
+.reportHead input{width:auto;max-width:100%;min-height:48px;padding:8px 10px}
+.flows{display:flex;gap:15px;flex-wrap:wrap;font-weight:500;color:var(--muted);margin-bottom:22px}
+.flows>div{flex:1 1 42%;min-width:min-content;max-width:100%}
+.flows b{color:var(--ink);display:block;font-size:clamp(1.1rem,5vw,1.65rem);letter-spacing:-.03em;line-height:1.45}
+.flows b.in{color:var(--green)}
+.statement h2{font-size:1rem;letter-spacing:-.02em}
+.largest{border-top:1px solid var(--line);padding-top:16px}
+.expenseShare,.peakDay{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:14px 0}
+.expenseShare+.expenseShare,.peakDay,.reportLinks,.reportHelp{border-top:1px solid var(--line)}
+.shareData{flex:1;min-width:0}
+.shareData .split{flex-wrap:wrap;gap:2px 10px}
+.shareData .row{gap:10px;margin-top:5px}
+.shareData .track{flex:1;height:8px;background:var(--line);margin:0}
+.shareData .fill{display:block;min-width:3px}
+.shareData small{color:var(--muted);font-variant-numeric:tabular-nums}
+.expenseShare>svg,.peakDay>svg{color:var(--green)}
+.trend,.reportHelp,.peakDay{font-size:.89rem;color:var(--muted)}
+.peakDay{flex-wrap:wrap;font-weight:400;gap:8px}
+.peakDay span{flex:1 1 135px}
+.peakDay b{color:var(--ink)}
+.statement .reportTools{margin:20px 0 24px}
+.statement .reportTools button{min-height:50px}
+.reportLinks{display:flex;gap:4px 20px;flex-wrap:wrap;justify-content:space-between;padding:6px 0}
+.reportLinks .link{min-height:48px}
+.reportHelp summary{cursor:pointer;padding:14px 0}
+.noExpenses{padding:18px 0;border-block:1px solid var(--line)}
+.noExpenses button{margin-top:14px}
+.calendarHead{flex-wrap:wrap;gap:4px 10px}
+.calendarHead h1{margin-right:auto}
+.calendarHead .link{min-height:48px}
+.week>b,.dark .week>b{color:var(--muted)}
+.scale{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--muted);font-size:.82rem}
+.scale i{width:20px;height:10px;border-radius:3px}
+.dayRow{display:flex;align-items:center;gap:12px;width:100%;font-weight:400;min-height:50px;border-top:1px solid var(--line);padding:5px}
+.dayRow span{flex:1;text-align:left}
+.dayRow[aria-pressed=true]{background:var(--pale);font-weight:bold}
+.date[aria-pressed=true]{outline:2px solid var(--green);outline-offset:-2px}
+.date[aria-pressed=true] b,.dayRow[aria-pressed=true] span{text-decoration:underline;text-underline-offset:3px}
+.dateTitle{scroll-margin:14px}
+@media(min-width:801px) and (max-width:1170px){
+ .bar{gap:8px}
+ .greet{display:none}
+ nav{margin-left:0;gap:0}
+ nav button{padding:10px 7px;gap:4px;font-size:.85rem}
+}
+@media(min-width:801px) and (max-width:920px){nav button{flex-direction:column;padding:5px 7px}}
+@media(max-width:800px){
+ .greet{display:none}
+ nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ nav button{padding:4px 0;min-height:56px;min-width:0;gap:4px;font-size:clamp(11px,3.15vw,13px)}
+ nav button.active,:root.dark nav button.active{background:transparent;color:var(--green)}
+ nav .active svg{stroke-width:2.35}
+ nav .active:before{content:"";position:absolute;top:0;width:30px;height:3px;border-radius:4px;background:currentColor}
+ nav button{position:relative}
+ nav .capture,nav .capture:hover{color:var(--green);background:none;padding:0}
+ nav .capture span{border-radius:50%;width:48px;height:48px;background:#105b44;color:#d2f88e;margin-top:-17px;box-shadow:0 0 0 4px var(--surface)}
+ .dark nav .capture span{background:#d2f88e;color:#103728}
+ main{padding-bottom:calc(115px + env(safe-area-inset-bottom))}
+ #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
+ #tools .icon,.heroLabel button,.period .icon,dialog .icon{min-width:48px;min-height:48px}
+ .hero{padding-top:8px}
+ .hero .daily{gap:5px 18px}
+ dialog[open]:has(.entryFields),form:has(.entryFields){display:flex;flex-direction:column;min-height:0}
+ dialog[open]:has(.entryFields)>.split,form:has(.entryFields)>:is(.error,button){flex-shrink:0}
+ .entryFields{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:8px;margin:0 -5px;padding:4px 5px 10px}
+ .entryFields~button[type=submit]{margin-top:10px}
+ .entryFields~.error:empty{display:none}
+ @media(max-height:480px){
+  dialog[open]:has(.entryFields){padding-block:10px calc(10px + env(safe-area-inset-bottom));max-height:98dvh}
+  dialog[open]:has(.entryFields)>.split{margin-bottom:0}
+ }
+ .calendar.panel{margin-inline:calc(50% - min(50vw,332px));padding:12px 6px;border-radius:14px}
+ .calendar>.split{padding-inline:10px}
+ .week{gap:4px 2px}
+ .week .date{min-height:52px}
+ .week .date small{font-size:clamp(10px,2.95vw,14px)}
+}
+@media(max-width:380px){
+ .reportHead input{font-size:.86rem}
+ .balanceActions .link,.reportLinks .link{font-size:.86rem;gap:5px}
+ .calendarHead .link svg,.statement .reportTools button svg{display:none}
+ .expenseShare{gap:8px}
+ .hero .allowance{font-size:.84rem}
+ .entryOptions .btn{font-size:.86rem}
+}
+
+.monthChoice{position:relative;display:flex;align-items:center;gap:9px;margin:0;min-height:48px;font-weight:700;color:var(--green);font-size:.92rem}
+.monthChoice input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.monthChoice input::-webkit-calendar-picker-indicator{width:100%;height:100%;position:absolute;inset:0;cursor:pointer}
+.monthChoice:focus-within{outline:2px solid var(--green);outline-offset:2px}
+.tipButtons{justify-content:flex-end}
+.tipBody img{aspect-ratio:1;object-fit:contain}
+.period span.icon{visibility:hidden}
+#olderRows button{scroll-margin-bottom:210px}
+body:has(#toast.show button) main:has(#olderRows){padding-bottom:calc(210px + env(safe-area-inset-bottom))}
+
+@media(max-width:540px){
+ .hero:before{background:linear-gradient(90deg,var(--tint) 20%,transparent 92%),linear-gradient(0deg,var(--tint),transparent 56%)}
+ .hero .allowance,.hero .daily{text-shadow:0 1px 4px #11251feb}
+ .period h2{font-size:clamp(17px,5.3vw,21px);text-align:center}
+ #tools .icon{margin:0}
+ .sectionTitle{flex-wrap:wrap;gap:0 6px}
+ .hero .allowance span{overflow-wrap:anywhere}
+ .allowance b{white-space:normal}
+ .calendarHead .link{min-width:48px}
+ .dayRow b,.peakDay b{overflow-wrap:anywhere}
+}
+@media(max-width:355px){
+ .balanceActions .link{font-size:.82rem}
+ .balanceActions button svg{width:17px}
+ .calendarHead h1{font-size:1.27rem}
+}
+
+.hero h1.largeBalance{font-size:clamp(1.25rem,6.3vw,2.65rem);text-shadow:0 1px 6px #091d16}
+@media(max-width:430px){
+ .pos.wideAmount>.row{flex-wrap:wrap}
+ .pos.wideAmount .right{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left}
+ .pos.wideAmount .right small{margin:0}
+}

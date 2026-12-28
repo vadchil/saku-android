@@ -58,7 +58,6 @@ async function shortcut(){
  }catch(e){failure(e)}finally{checking=false}
 }
 async function enterBook(first=false){
- if(first)markNews();
  await runSchedules(true);
  $('header').hidden=false;
  updater.start();
@@ -95,6 +94,7 @@ window.sakuBack=()=>{
   if($('.welcome')&&slide>0){welcome(slide-1);return true}
   return false
  }
+ if(page==='history'&&reportReturn){$('nav [data-do="report"]').click();return true}
  if(page!=='home'){$('nav [data-do="home"]').click();return true}
  return false
 };
